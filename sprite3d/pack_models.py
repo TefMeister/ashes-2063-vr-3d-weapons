@@ -4,6 +4,8 @@ draws them all together, model 0, 1, 2 ... in the order given (2026-11-04, the s
 --grip (2026-11-12): where the hand sits in the model (the engine puts md3 point 30 0 -5 at the controller). The engine
 scales a model about its own origin, not the grip, so a --scale alone drags the grip toward the player (0.7: 9 cm back,
 1.5 cm up; Tefa felt it as "the guns have to sit 6cm forward"). With --grip an Offset line puts the grip back.
+--forward <units> (2026-11-28): moves the whole gun that far forward along the barrel after the grip is put back
+(100 units = 1 m; needs --grip).
 Every job must share the model_path and the classes; each job's frame_pose picks its frame per game frame.
 """
 import json
@@ -16,7 +18,7 @@ def surfaces(modeldef):
     return len(re.findall(r"^\s*SurfaceSkin 0 ", open(modeldef).read().split("}")[0], re.M))
 
 
-def main(jobs, out, pairs, scale=(1.0, 1.0, 1.0), grip=None):
+def main(jobs, out, pairs, scale=(1.0, 1.0, 1.0), grip=None, forward=0.0):
     job = json.load(open(jobs))
     models = []
     for pair in pairs:
@@ -37,7 +39,8 @@ def main(jobs, out, pairs, scale=(1.0, 1.0, 1.0), grip=None):
             # the Offset is added after the scale, in game units: what the scale took off the grip point goes back on
             # (hw_models.cpp, PrepareRenderHUDModel: the model's length axis x runs along the game's -y here, so the
             # length part goes in as minus y; z is up in both; the side part, 0 on every gun so far, as x)
-            lines.append("   Offset %.3f %.3f %.3f" % (grip[1] * (1.0 - scale[1]), -grip[0] * (1.0 - scale[0]),
+            # forward along the barrel is the game's -y, so --forward comes off y
+            lines.append("   Offset %.3f %.3f %.3f" % (grip[1] * (1.0 - scale[1]), -grip[0] * (1.0 - scale[0]) - forward,
                                                     grip[2] * (1.0 - scale[2])))
         for spr, L in frames:
             for i, (j, _, _) in enumerate(models):
@@ -62,4 +65,9 @@ if __name__ == "__main__":
         i = rest.index("--grip")
         grip = tuple(float(v) for v in rest[i + 1:i + 4])
         rest = rest[:i] + rest[i + 4:]
-    main(sys.argv[1], sys.argv[2], rest, scale, grip)
+    forward = 0.0
+    if "--forward" in rest:
+        i = rest.index("--forward")
+        forward = float(rest[i + 1])
+        rest = rest[:i] + rest[i + 2:]
+    main(sys.argv[1], sys.argv[2], rest, scale, grip, forward)

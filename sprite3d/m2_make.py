@@ -2,6 +2,7 @@
     python m2_make.py build <gun> [...]       the .blend and preview pictures (forge_make.py)
     python m2_make.py export <gun> [...]      one pk3 per gun and episode (job from m2_anim, export_pack, pack_models)
     python m2_make.py all <gun> [...]         both
+    python m2_make.py pack <gun> [...]        pack the last export again (sizes, shift; the models unchanged)
     python m2_make.py list
 <gun> is the design's short name (m2_<gun>.py) or "all". Blends go to OUT/blend, pictures to OUT/renders, pk3s to
 OUT/pk3/<episode>/. Every gun is packed at the Meshy shotgun's scale (PACK_SCALE, its grip kept in the hand)."""
@@ -23,6 +24,21 @@ BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 CUBEKIT = os.path.join(HERE, "..", "..", "blender-cubekit")
 PACK_SCALE = 0.7                     # make_job_meshy_pump.py: the Meshy shotgun Tefa wore ("the guns felt amazing")
 PACK_GRIP = (30, 0, -5)
+# 2026-11-28, Tefa after the first headset run: "guns are all too small ... make the handguns 1.7 x the size, all the
+# other guns 1.3x bigger and shifted forward 15 cm all of them". A factor on top of PACK_SCALE, grip kept in the hand,
+# then the whole gun moved forward along the barrel (100 model units = 1 m). Melee, throwables and the lantern are not
+# guns and keep their size and place.
+HANDGUNS = ("handgun", "revolver", "police_pistol", "lazer_gun")
+NOT_GUNS = ("crowbar", "pipe_bomb", "bowling_ball", "jackhammer", "lantern")
+HANDGUN_SIZE, GUN_SIZE = 1.7, 1.3
+GUN_FORWARD = 15.0                   # units (cm) forward along the barrel
+
+
+def pack_size(gun):
+    """(scale factor on PACK_SCALE, forward shift in units) for one gun."""
+    if gun in NOT_GUNS:
+        return 1.0, 0.0
+    return (HANDGUN_SIZE if gun in HANDGUNS else GUN_SIZE), GUN_FORWARD
 
 
 def guns():
@@ -91,28 +107,33 @@ def job_for(gun, ep):
     return build_job(frames, models, hidden, moving, pose, kick, "models/ashes2063/m2/" + short, names, 1.0)
 
 
-def export(gun):
+def export(gun, pack_only=False):
+    """pack_only: only pack the last export again (sizes and shift changed, the models did not)."""
     d = design(gun)
     blend = os.path.join(OUT, "blend", d.NAME + ".blend")
     for ep in d.CLASSES:
         work = os.path.join(OUT, "export", d.NAME, ep)
         os.makedirs(work, exist_ok=True)
         jpath = os.path.join(work, "job.json")
-        json.dump(job_for(gun, ep), open(jpath, "w"), indent=1)
+        if not pack_only:
+            json.dump(job_for(gun, ep), open(jpath, "w"), indent=1)
         pk3dir = os.path.join(OUT, "pk3", ep)
         os.makedirs(pk3dir, exist_ok=True)
         pk3 = os.path.join(pk3dir, "%s.pk3" % d.NAME)
         env = dict(os.environ, BLENDER=BLENDER)
         # export_pack.py, then pack again with the shared scale and grip
-        r = subprocess.run([sys.executable, os.path.join(HERE, "export_pack.py"), blend, jpath, work, pk3],
-                           env=env, capture_output=True, text=True, errors="replace")
-        print(r.stdout[-1500:], r.stderr[-1500:])
-        if r.returncode:
-            raise SystemExit("export failed: " + gun + " " + ep)
+        if not pack_only:
+            r = subprocess.run([sys.executable, os.path.join(HERE, "export_pack.py"), blend, jpath, work, pk3],
+                               env=env, capture_output=True, text=True, errors="replace")
+            print(r.stdout[-1500:], r.stderr[-1500:])
+            if r.returncode:
+                raise SystemExit("export failed: " + gun + " " + ep)
         keys = list(json.load(open(jpath)))
+        size, fwd = pack_size(gun)
         subprocess.run([sys.executable, os.path.join(HERE, "pack_models.py"), jpath, pk3]
                        + ["%s=%s" % (k, os.path.join(work, k)) for k in keys]
-                       + ["--scale"] + [str(PACK_SCALE)] * 3 + ["--grip"] + [str(v) for v in PACK_GRIP], check=True)
+                       + ["--scale"] + [str(PACK_SCALE * size)] * 3 + ["--grip"] + [str(v) for v in PACK_GRIP]
+                       + ["--forward", str(fwd)], check=True)
 
 
 if __name__ == "__main__":
@@ -127,3 +148,5 @@ if __name__ == "__main__":
             build(gun)
         if what in ("export", "all"):
             export(gun)
+        if what == "pack":
+            export(gun, pack_only=True)

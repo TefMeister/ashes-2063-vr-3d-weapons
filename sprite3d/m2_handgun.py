@@ -1,12 +1,14 @@
 """The 9mm Autoloader (a Glock), Meshy 2026-11-27, in the cube look. A forge design (m2_kit.py).
 Measured: slide x 2.5-54.7 above z -25.3, 7 cubes wide (y -4..2); Meshy's own bore at the muzzle y -0.5 z -21.5;
 the grip x 0-18 below z -27, 9 cubes wide.
+- Port on the RIGHT only (Tefa, every gun): the long slot Meshy painted on the left of the slide is painted over
+  with the slide's colour from the right side.
 - The barrel is bored from the chamber to the muzzle.
 - The slide goes back on every shot; the magazine (the column inside the grip and its floor plate) drops out on a
   reload and a fresh one comes up; the trigger moves.
 """
 from m2_anim import Rig
-from m2_kit import bore, cut_scratches, flashes, load, set_part
+from m2_kit import bore, cut_scratches, flashes, load, right_only, set_part
 
 NAME = "m2_handgun"
 FILE = "Handgun"
@@ -18,6 +20,8 @@ TRIGGER = (23, 31, -2, 1, -35, -27)
 GRIP = (0, 18, -56, -27)
 MAG_COLUMN = (4, 15, -3, 2, -52, -27)
 MAG_PLATE_Z, MAG_PLATE_X = -47.5, 17
+SLIDE_MID_Y = -1.0                       # the slide runs y -4..2
+LEFT_SLOT = (33, 56, 0, 4, -25.3, -14)   # the left side of the slide's front half, where Meshy painted the slot
 
 CLASSES = {"ep1": ("Glock.txt", ["Glock"]), "afterglow": ("Glock.txt", ["Glock"])}
 RIG = Rig(recoil={"slide": 7}, mags={"mag": 25}, trigger="trigger", trigger_back=1.0, kick=0.6)
@@ -25,6 +29,8 @@ RIG = Rig(recoil={"slide": 7}, mags={"mag": 25}, trigger="trigger", trigger_back
 
 def build():
     g, m = load(NAME, FILE, LENGTH_M)
+    # Meshy painted a long port slot on the slide's LEFT (front half); the real port is the small one on the right
+    right_only(g, m, LEFT_SLOT, SLIDE_MID_Y)
     bore(m, BORE[3], BORE[4], BORE[0], BORE[1], BORE[2])
     set_part(m, lambda x, y, z: x > SLIDE_X0 and z > SLIDE_Z, "slide")
     a0, a1, b0, b1, c0, c1 = TRIGGER

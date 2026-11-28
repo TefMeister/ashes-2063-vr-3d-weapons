@@ -61,6 +61,15 @@ def _manifest_at_exit(m):
     atexit.register(write)
 
 
+def right_only(g, m, box, mid_y):
+    """Shell ports and guards on the RIGHT only (Tefa, every gun; 2026-11-28 "all guns have them on the right side
+    of the weapon only"): Meshy often painted the port on both sides. Every cell of box (x0, x1, y0, y1, z0, z1) on
+    the gun's left gets the colour the right side has at the mirror spot (mirrored about mid_y), so the left reads as
+    the plain receiver or slide the right side shows there. Pick a box where the right side itself is plain."""
+    for c, v in cells_in(m, box):
+        v[0] = g.col(c[0], 2 * mid_y - c[1], c[2])
+
+
 def cells_in(m, box):
     """Every (centre, value) of the model inside box (x0, x1, y0, y1, z0, z1), whole and quarter cubes."""
     x0, x1, y0, y1, z0, z1 = box
