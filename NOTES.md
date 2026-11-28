@@ -642,3 +642,9 @@ connected - there is a wire that has a gap in it. pump shotgun 10% bigger, sawn 
   Meshy: middle +40 cubes, 2.5 cubes off every side (distance to the Meshy's skin), and the arm's leaning part (above
   z -64) turned about x 212 so the tip points forward. Turning the whole arm left a step at the U: only the leaning
   part turns. `[measured]` on the renders; not worn yet.
+
+### 2026-11-29 — the Episode 1 recheck: sizes settled
+Tefa, after wearing the resized set: *"sizes look pretty damn good now, all now left to do is some little tweaks in
+blender and animations, and hands as well.. but that is for another time."* `[verified-live 2026-11-29, n=1, Tefa's word]`
+- The sizes in `m2_make.SIZE_TUNE` (d8fabea) stay. The crowbar and pipe bomb were in the same run; no complaint.
+- Next, another day: small Blender tweaks (which ones still to be asked, gun by gun), the animations, the hands.
