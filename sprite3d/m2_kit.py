@@ -117,6 +117,14 @@ def right_only(g, m, box, mid_y):
         v[0] = g.col(c[0], 2 * mid_y - c[1], c[2])
 
 
+def cover_from(g, m, box, dx=0.0, dz=0.0):
+    """Paint every cell of box (x0, x1, y0, y1, z0, z1) with the colour the same side has dx, dz away: for a port
+    Meshy painted on BOTH sides (so right_only's mirror would copy it back), the left takes the plain metal next to
+    it (the lever shotgun's receiver window, 2026-11-28)."""
+    for c, v in cells_in(m, box):
+        v[0] = g.col(c[0] + dx, c[1], c[2] + dz)
+
+
 def drop_specks(m, box, max_q=400):
     """Remove loose bits inside box (x0, x1, y0, y1, z0, z1, whole main cubes): every group of quarter cubes that
     touches nothing outside the box (not joined to the gun through the box's faces) and has at most max_q quarter

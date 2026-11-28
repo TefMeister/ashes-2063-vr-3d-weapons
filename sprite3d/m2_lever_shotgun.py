@@ -5,9 +5,11 @@ it; the receiver x 60-125; the lever loop x 28-69 under the wrist (pivot at its 
 - The lever swings down and forward on its pivot and back up over each cycle (the game's Pump states: work the lever
   after a shot, and when loading), the trigger moves on the shot. Only the lever's own metal moves (the wooden wrist
   it wraps round stays).
+- Ports on the RIGHT only (Tefa, every gun): Meshy painted a dark window on the receiver's left (x 96-111, z -37..-30,
+  m2_sidemap.py lum); the left there takes the plain receiver's colour from just behind it (Tefa 2026-11-28: "all 3").
 """
 from m2_anim import Rig
-from m2_kit import bore, cut_scratches, flashes, is_wood, load, set_part
+from m2_kit import bore, cut_scratches, flashes, cover_from, is_wood, load, set_part
 
 NAME = "m2_lever_shotgun"
 FILE = "lever shotgun"
@@ -18,6 +20,9 @@ PIVOT = (68.0, 0.0, -42.0)
 SWING = 48.0                             # degrees: positive takes the loop down
 TRIGGER = (69, 76, -1.5, 1.5, -57, -43)
 GRIP = (34, 72, -46, -26)
+WINDOW_SHIFT = -20                       # ... painted with the plain receiver just behind it (the right side has
+                                         # the same window faintly, so a mirror would copy it back)
+LEFT_WINDOW = (94, 113, 0, 9, -38, -29)  # the window Meshy painted on the receiver's left
 
 CLASSES = {"hardreset": ("Shotgun.txt", ["Leveraction"])}
 RIG = Rig(cycle_hinge={"lever": (SWING, PIVOT, 0)}, trigger="trigger", trigger_back=1.2, kick=1.2,
@@ -26,6 +31,7 @@ RIG = Rig(cycle_hinge={"lever": (SWING, PIVOT, 0)}, trigger="trigger", trigger_b
 
 def build():
     g, m = load(NAME, FILE, LENGTH_M)
+    cover_from(g, m, LEFT_WINDOW, dx=WINDOW_SHIFT)
     bore(m, BORE[3], BORE[4], BORE[0], BORE[1], BORE[2])
     x0, x1, z0, z1 = LEVER
     set_part(m, lambda x, y, z: x0 <= x < x1 and z0 <= z < z1 and not is_wood(g.col(x, y, z)), "lever")

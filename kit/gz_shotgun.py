@@ -127,8 +127,9 @@ SPRITES = [
 # [inferred-static 2026-09-19, class names read from Actors/Weapons/*.txt of Ashes2063Enriched2_23].
 # `pumpaction2` is the Classic shotgun; Ingram2/3 are the upgraded SMGs and inherit from Ingram,
 # which name-matching does not follow, so they are listed.
-LONG_GUNS = ["pumpaction", "pumpaction2", "SawedOff", "Ingram", "Ingram2", "Ingram3",
-             "JunkerMusket", "FAL", "NapalmGun", "JACKHAMMER"]
+# Tefa 2026-11-28: the Machine Pistol (Ingram) "is not a two handed weapon and has to be steered by right hand only",
+# so Ingram, Ingram2 and Ingram3 are off this list (the built helper pk3 was changed to match the same day).
+LONG_GUNS = ["pumpaction", "pumpaction2", "SawedOff", "JunkerMusket", "FAL", "NapalmGun", "JACKHAMMER"]
 
 # OFF by default: two-handed aiming is automatic for every long gun (Tefa, 2026-09-20). The
 # button remains as a way to make it deliberate again, for anyone who wants that.

@@ -5,15 +5,15 @@ barrel y -0.5 z -23.5 r 4.5 to the muzzle at 197, magazine tube under it (z -33.
   right one becomes a pocket 3 cubes deep with the shell guard set in it, which slides back the port's length as the
   pump comes back (Tefa: "shell guard on the shotgun"); the painted window on the left is painted over with the
   receiver's own colour.
-- Dark silver metal with small worn scuffs and 40 cuts (Tefa 2026-11-28); the wood stays.
+- Dark silver metal with small worn scuffs and 40 cuts (Tefa 2026-11-28); the grip and the pump handle all wood,
+  darker and duller than Meshy's, with a clean edge against the metal.
 - The barrel is bored right through from the receiver to the muzzle.
 - The pump slides back its stroke on the game's Pump states; the magazine tube's core stays on the body.
 """
 import math
 
-from forge import mul
+from forge import FINE, hash01, mul
 from m2_anim import Rig
-from forge import FINE
 from m2_kit import cut_scratches, dark_silver, drop_specks, fill_box, flashes, load, move_cells, scuff, set_part, bore, cells_in   # noqa: F401
 from meshy_kit import orangeness
 from meshy_kit import big_shell
@@ -48,12 +48,48 @@ TRIGGER_FORWARD = 4                      # main cubes (about 1.4 cm)
 CLEAN_X = 68                             # a section just behind the port: its outline is copied over the left window
 LEFT_COVER = (70, 98, 0, 8, -31, -18)    # where the left window's dip is filled and painted over
 FRAME_DARK = 0.8                         # the right port's frame: a little darker than the receiver (was 0.35)
+# Tefa 2026-11-28: "pump handle wood looks like it bleeds into the metal, grip should be all wood, and the wood should
+# be darker and duller". Wood is decided by place, not by Meshy's colour: inside the grip and the pump handle every
+# cube is wood, outside them none is (Meshy's orange specks along the barrel's underside go silver).
+WOOD_X = (121, 175)                      # the pump handle's wood (m2_sidemap.py: both sides x 121-174)
+WOOD_MEAN = (95, 61, 40)                 # Meshy's wood on the pump and grip (m2_colprobe.py)
+WOOD_DULL = 0.35                         # share of the way to grey: duller
+WOOD_DARK = 0.8                          # darker
+
+
+def grip_edge(cz):
+    """The grip's front edge (cube x) in cube row cz, where the receiver's metal starts (m2_sidemap.py, both sides)."""
+    if cz > -25:
+        return -999
+    if cz >= -26:
+        return 37
+    if cz == -27:
+        return 38
+    if cz >= -35:
+        return 39
+    return 41
+
+
+def in_wood(x, y, z):
+    ty, tz, tr = TUBE
+    if x < grip_edge(math.floor(z)):
+        return True
+    return WOOD_X[0] <= x < WOOD_X[1] and z < PUMP_TOP_Z and math.hypot(y - ty, z - tz) >= tr
+
+
+def dull_wood(x, y, z, rgb):
+    """Wood darker and duller; a cube Meshy painted grey inside the wood gets the wood's own colour."""
+    if orangeness(rgb) <= 0.3:
+        k = 0.92 + 0.16 * hash01(math.floor(x), math.floor(y), math.floor(z), 41)
+        rgb = tuple(c * k for c in WOOD_MEAN)
+    lum = 0.30 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2]
+    return tuple(int(round((c + (lum - c) * WOOD_DULL) * WOOD_DARK)) for c in rgb)
 
 
 def tint(x, y, z, rgb):
-    """Metal (everything that is not Meshy's orange wood) to dark silver, with scuffs."""
-    if orangeness(rgb) > 0.3:
-        return rgb
+    """Wood where the grip and the pump handle are, everything else dark silver with scuffs."""
+    if in_wood(x, y, z):
+        return dull_wood(x, y, z, rgb)
     return scuff(x, y, z, dark_silver(rgb, METAL_LUM), 31, SCUFFS)
 
 CLASSES = {"ep1": ("Shotgun.txt", ["pumpaction"]), "afterglow": ("Shotgun.txt", ["pumpaction"])}

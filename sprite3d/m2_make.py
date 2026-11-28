@@ -34,10 +34,17 @@ HANDGUN_SIZE, GUN_SIZE = 1.7, 1.3
 GUN_FORWARD = 15.0                   # units (cm) forward along the barrel
 
 
+# Tefa 2026-11-28, the new Machine Pistol: "sized like the pistol, but 1.5x bigger". Read as: its body (receiver to
+# muzzle, x 60-162 of 161.8, the wire stock left out) 1.5 times the 9mm's length in the hand (0.186 m at HANDGUN_SIZE).
+MACHINE_PISTOL_SIZE = round(HANDGUN_SIZE * 1.5 * 0.186 / (0.55 * (161.8 - 60) / 161.8), 2)    # 1.37
+
+
 def pack_size(gun):
     """(scale factor on PACK_SCALE, forward shift in units) for one gun."""
     if gun in NOT_GUNS:
         return 1.0, 0.0
+    if gun == "machine_pistol":
+        return MACHINE_PISTOL_SIZE, GUN_FORWARD
     return (HANDGUN_SIZE if gun in HANDGUNS else GUN_SIZE), GUN_FORWARD
 
 

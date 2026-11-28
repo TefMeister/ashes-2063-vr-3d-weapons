@@ -6,9 +6,12 @@ stock), so it is filled solid in the texture's colours first.
 - The barrel is bored from the receiver to the muzzle.
 - The bullet cover (Tefa: "bullet cover on the junker rifle"), read here as the cream lever on the receiver's right:
   it flips back on its bottom pivot on a reload and while the gun is worked, and shuts again; the trigger moves.
+- The cover on the RIGHT only (Tefa, every gun; 2026-11-28 "all 3"): the filled middle's left face took its colours
+  from the nearest painted surface, which through Meshy's open middle was the lever's own back, so a ghost of the
+  lever showed on the left; that face is painted with the plain receiver ahead of it instead.
 """
 from m2_anim import Rig
-from m2_kit import bore, cut_scratches, fill_box, flashes, load, set_part
+from m2_kit import bore, cover_from, cut_scratches, fill_box, flashes, load, set_part
 
 NAME = "m2_junker_musket"
 FILE = "Junker musket"
@@ -20,6 +23,10 @@ COVER_PIVOT = (90.0, -6.0, -72.0)
 COVER_OPEN = 55.0                        # degrees: positive tips its top back toward the butt
 TRIGGER = (106, 120, -2, 2, -107, -92)
 GRIP = (58, 106, -104, -74)
+GAP_FRONT = (102, 112, -7, 6, -67, -52)  # a smaller hole just ahead of it, behind the lever, filled too
+LEFT_GHOST = (60, 112, 0, 20, -73, -50)  # the left face where the lever's ghost showed (m2_sidemap.py lum)
+LEFT_FOOT = (82, 100, 0, 20, -88, -73)   # ... and where Meshy painted the lever's round foot on the left as well
+GHOST_SHIFT = 52                         # ... painted from the plain receiver this far ahead (past the lever)
 
 CLASSES = {"ep1": ("Musket.txt", ["JunkerMusket"]), "afterglow": ("Musket.txt", ["JunkerMusket"])}
 RIG = Rig(open_hinge={"cover": (COVER_OPEN, COVER_PIVOT, 0)}, cycle_hinge={"cover": (COVER_OPEN, COVER_PIVOT, 0)},
@@ -29,6 +36,9 @@ RIG = Rig(open_hinge={"cover": (COVER_OPEN, COVER_PIVOT, 0)}, cycle_hinge={"cove
 def build():
     g, m = load(NAME, FILE, LENGTH_M)
     fill_box(m, GAP, g.col)
+    fill_box(m, GAP_FRONT, g.col)
+    cover_from(g, m, LEFT_GHOST, dx=GHOST_SHIFT)
+    cover_from(g, m, LEFT_FOOT, dx=GHOST_SHIFT)
     bore(m, BORE[3], BORE[4], BORE[0], BORE[1], BORE[2])
     a0, a1, b0, b1, c0, c1 = COVER
     set_part(m, lambda x, y, z: a0 <= x < a1 and b0 <= y < b1 and c0 <= z < c1, "cover")

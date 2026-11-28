@@ -4,9 +4,11 @@ magazine's base x 3-12 at z -54; trigger x 22-27. The plain pistol and its hollo
 ammunition, PolicePistolHP); the suppressed and upgraded builds are later work.
 - The barrel is bored from the chamber to the muzzle.
 - The slide goes back on every shot; the magazine drops out on a reload and a fresh one comes up; the trigger moves.
+- Ports on the RIGHT only (Tefa, every gun): Meshy painted a dark strip along the slide's foot on the left (x 6-28,
+  z -28..-24, m2_sidemap.py lum); the left there takes the right side's colours (Tefa 2026-11-28: "all 3").
 """
 from m2_anim import Rig
-from m2_kit import bore, cut_scratches, flashes, load, set_part
+from m2_kit import bore, cut_scratches, flashes, load, right_only, set_part
 
 NAME = "m2_police_pistol"
 FILE = "police handhun"
@@ -17,6 +19,8 @@ TRIGGER = (21, 28, -2, 1, -34, -26.5)
 GRIP = (0, 24, -55, -27)
 MAG_COLUMN = (5, 16, -2.5, 0.5, -56, -30)
 MAG_PLATE_Z = -52.5
+SLIDE_MID_Y = -0.5                       # the slide's cells y -3..1
+LEFT_STRIP = (6, 28, 0, 6, -28, -24)     # the left side's dark strip under the slide
 
 CLASSES = {"hardreset": ("PolicePistol.txt", ["PolicePistol", "PolicePistolHP"])}
 RIG = Rig(recoil={"slide": 7}, mags={"mag": 25}, trigger="trigger", trigger_back=1.0, kick=0.6,
@@ -25,6 +29,7 @@ RIG = Rig(recoil={"slide": 7}, mags={"mag": 25}, trigger="trigger", trigger_back
 
 def build():
     g, m = load(NAME, FILE, LENGTH_M)
+    right_only(g, m, LEFT_STRIP, SLIDE_MID_Y)
     bore(m, BORE[3], BORE[4], BORE[0], BORE[1], BORE[2])
     set_part(m, lambda x, y, z: x > SLIDE_X0 and z > SLIDE_Z, "slide")
     a0, a1, b0, b1, c0, c1 = TRIGGER
