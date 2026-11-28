@@ -24,8 +24,14 @@ from sharp_kit import flashes                     # noqa: F401
 MESHY_DIR = os.path.join(os.path.expanduser("~"), "Desktop", "doom and ashes stuff", "Ashes latest from Meshy")
 
 SCRATCH_METAL = (196, 194, 186)     # what a cut through paint or bluing shows
-SCRATCH_MIX = 0.55
-SCRATCH_WOOD_DARK = 0.62            # a cut in wood reads darker
+# Tefa 2026-11-28 (a rule for every gun): "all the scratches have to be just a tinyes bit lighter colour showing in
+# the base and walls of the scratch carve out" - the old 0.55 bright-steel floor read as white lines. Now the floor
+# AND the walls of the cut (the quarter cells beside it) take the surface's own colour nudged a little toward light,
+# on wood as on metal.
+SCRATCH_MIX = 0.12                  # floor of the cut (was 0.55, wood was 0.62 darker)
+SCRATCH_WALL_MIX = 0.12             # the walls of the cut
+RUST = [(74, 46, 30), (92, 58, 36), (58, 38, 28)]
+RUST_SCALE = 7.0                    # main cubes: the size of a rust patch
 BORE_DARK = 0.30                    # the lining deep in the barrel, as a share of its own colour
 BORE_LIP = 0.80                     # ... and right at the muzzle
 BORE_FADE = 12.0                    # main cubes over which it goes from the lip to the deep shade
@@ -59,6 +65,23 @@ def _manifest_at_exit(m):
         os.makedirs(PARTS_DIR, exist_ok=True)
         json.dump(sorted(parts), open(os.path.join(PARTS_DIR, m.name + ".parts.json"), "w"))
     atexit.register(write)
+
+
+def rust_tint(seed, amount, scale=RUST_SCALE):
+    """A Meshy tint (load(..., tint=)) that lays rust over the gun in blocky patches: `amount` is roughly the share of
+    the surface rusted (0.3 = about a third). Per whole cube, three rust tones, the patch edges ragged by a finer
+    noise, and the strongest rust in each patch's middle. Tefa 2026-11-28: "9mm needs more rust on it"."""
+    from sharp_kit import noise
+
+    def tint(x, y, z, rgb):
+        cx, cy, cz = math.floor(x), math.floor(y), math.floor(z)
+        n = 0.7 * noise(cx, cy, cz, seed, scale) + 0.3 * noise(cx, cy, cz, seed + 3, scale / 3.0)
+        over = n - (0.515 + (0.5 - amount) * 0.35)      # the noise's spread, measured: half the cubes are under 0.515
+        if over <= 0:
+            return rgb
+        rust = RUST[int(hash01(cx, cy, cz, seed + 11) * len(RUST)) % len(RUST)]
+        return mix(rgb, rust, min(0.7, 0.3 + over * 2.5))
+    return tint
 
 
 def right_only(g, m, box, mid_y):
@@ -124,10 +147,26 @@ def _cut(m, side, a, b, parts):
     w = m.get_q(*under)
     if w is None:                         # a wall one quarter thin: leave it, a hole would show through
         return False
-    col = w[0]
-    new = mul(col, SCRATCH_WOOD_DARK) if is_wood(col) else mix(col, SCRATCH_METAL, SCRATCH_MIX)
+    lit = m.__dict__.setdefault("_scratch_lit", set())
     m.clear_q(*q)
-    m.put_q(*under, new, w[1], w[2])
+    lit.discard(tuple(q))
+    if tuple(under) not in lit:           # the floor: a touch lighter than itself, once
+        lit.add(tuple(under))
+        m.put_q(*under, mix(w[0], SCRATCH_METAL, SCRATCH_MIX), w[1], w[2])
+    for k in range(3):                    # the walls: the cells beside the cut in the same layer, once each
+        if k == ax:
+            continue
+        for d in (-1, 1):
+            nb = list(q)
+            nb[k] += d
+            nb = tuple(nb)
+            if nb in lit:
+                continue
+            u = m.get_q(*nb)
+            if u is None:
+                continue
+            lit.add(nb)
+            m.put_q(*nb, mix(u[0], SCRATCH_METAL, SCRATCH_WALL_MIX), u[1], u[2])
     return True
 
 

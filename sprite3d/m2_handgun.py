@@ -8,7 +8,7 @@ the grip x 0-18 below z -27, 9 cubes wide.
   reload and a fresh one comes up; the trigger moves.
 """
 from m2_anim import Rig
-from m2_kit import bore, cut_scratches, flashes, load, right_only, set_part
+from m2_kit import bore, cut_scratches, flashes, load, right_only, rust_tint, set_part
 
 NAME = "m2_handgun"
 FILE = "Handgun"
@@ -21,6 +21,7 @@ GRIP = (0, 18, -56, -27)
 MAG_COLUMN = (4, 15, -3, 2, -52, -27)
 MAG_PLATE_Z, MAG_PLATE_X = -47.5, 17
 SLIDE_MID_Y = -1.0                       # the slide runs y -4..2
+RUST_AMOUNT = 0.22                       # Tefa 2026-11-28: "9mm needs more rust on it" (about a fifth)
 LEFT_SLOT = (33, 56, 0, 4, -25.3, -14)   # the left side of the slide's front half, where Meshy painted the slot
 
 CLASSES = {"ep1": ("Glock.txt", ["Glock"]), "afterglow": ("Glock.txt", ["Glock"])}
@@ -28,7 +29,7 @@ RIG = Rig(recoil={"slide": 7}, mags={"mag": 25}, trigger="trigger", trigger_back
 
 
 def build():
-    g, m = load(NAME, FILE, LENGTH_M)
+    g, m = load(NAME, FILE, LENGTH_M, tint=rust_tint(21, RUST_AMOUNT))
     # Meshy painted a long port slot on the slide's LEFT (front half); the real port is the small one on the right
     right_only(g, m, LEFT_SLOT, SLIDE_MID_Y)
     bore(m, BORE[3], BORE[4], BORE[0], BORE[1], BORE[2])
