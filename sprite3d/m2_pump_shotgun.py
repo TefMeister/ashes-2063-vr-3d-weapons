@@ -5,6 +5,7 @@ barrel y -0.5 z -23.5 r 4.5 to the muzzle at 197, magazine tube under it (z -33.
   right one becomes a pocket 3 cubes deep with the shell guard set in it, which slides back the port's length as the
   pump comes back (Tefa: "shell guard on the shotgun"); the painted window on the left is painted over with the
   receiver's own colour.
+- Dark silver metal with small worn scuffs and 40 cuts (Tefa 2026-11-28); the wood stays.
 - The barrel is bored right through from the receiver to the muzzle.
 - The pump slides back its stroke on the game's Pump states; the magazine tube's core stays on the body.
 """
@@ -12,7 +13,8 @@ import math
 
 from forge import mul
 from m2_anim import Rig
-from m2_kit import cut_scratches, fill_box, flashes, load, set_part, bore, cells_in   # noqa: F401
+from m2_kit import cut_scratches, dark_silver, fill_box, flashes, load, scuff, set_part, bore, cells_in   # noqa: F401
+from meshy_kit import orangeness
 from meshy_kit import big_shell
 from smudge_kit import blocky_steel
 
@@ -32,6 +34,17 @@ STROKE = 23                              # the pump's travel = the port's length
 TRIGGER = (44, 51, -1.5, 1.5, -49, -40.5)
 GRIP = (0, 30, -75, -36)                 # x0, x1, z0, z1: the bird's-head grip (the hand's middle)
 SHELL_K = 1.0                            # 12 gauge at real size (big_shell: 5.9 cubes across, 20.5 long)
+# Tefa 2026-11-28: "for the pump action shotgun please also redo the colour to dark silver, add scuffs and cuts to it"
+METAL_LUM = 64                           # the metal's middle brightness as Meshy gives it (blue-grey, m2_colprobe.py)
+SCUFFS = 0.07                            # share of the metal with small worn scuffs
+CUTS = 40                                # scratches cut in (was 22)
+
+
+def tint(x, y, z, rgb):
+    """Metal (everything that is not Meshy's orange wood) to dark silver, with scuffs."""
+    if orangeness(rgb) > 0.3:
+        return rgb
+    return scuff(x, y, z, dark_silver(rgb, METAL_LUM), 31, SCUFFS)
 
 CLASSES = {"ep1": ("Shotgun.txt", ["pumpaction"]), "afterglow": ("Shotgun.txt", ["pumpaction"])}
 RIG = Rig(cycle={"pump": STROKE, "bolt": STROKE}, trigger="trigger", trigger_back=1.5,
@@ -39,7 +52,7 @@ RIG = Rig(cycle={"pump": STROKE, "bolt": STROKE}, trigger="trigger", trigger_bac
 
 
 def build():
-    g, m = load(NAME, FILE, LENGTH_M)
+    g, m = load(NAME, FILE, LENGTH_M, tint=tint)
     x0, x1, z0, z1 = PORT
 
     def clean(x, y, z):                  # the receiver's own colour from behind the port, same height
@@ -66,7 +79,7 @@ def build():
     set_part(m, lambda x, y, z: a0 <= x < a1 and b0 <= y < b1 and c0 <= z < c1, "trigger")
     set_part(m, lambda x, y, z: GRIP[0] <= x < GRIP[1] and GRIP[2] <= z < GRIP[3], "grip")
 
-    cut_scratches(m, 11, 22, sides=("+y", "-y", "+z"), parts={"body", "pump", "grip"})
+    cut_scratches(m, 11, CUTS, sides=("+y", "-y", "+z"), parts={"body", "pump", "grip"})
 
     # the shell pushed up into the loading port under the receiver on a reload (hidden until then; built just under
     # the receiver so it overlaps nothing), and the flashes

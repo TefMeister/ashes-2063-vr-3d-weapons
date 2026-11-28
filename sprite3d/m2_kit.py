@@ -32,6 +32,11 @@ SCRATCH_MIX = 0.12                  # floor of the cut (was 0.55, wood was 0.62 
 SCRATCH_WALL_MIX = 0.12             # the walls of the cut
 RUST = [(74, 46, 30), (92, 58, 36), (58, 38, 28)]
 RUST_SCALE = 7.0                    # main cubes: the size of a rust patch
+# Tefa 2026-11-28: "make the metal bits look dark silver" (the 9mm's slide came out brownish/yellow, the pump blue)
+DARK_SILVER = (56, 59, 64)          # what a metal cube of the gun's middle brightness becomes
+SILVER_SPREAD = (0.6, 1.35)         # darker and lighter cubes keep their share of that, within these bounds
+SCUFF_SCALE = 1.5                   # main cubes: worn scuffs are small
+SCUFF_MIX = 0.14                     # how much lighter a scuff is (toward bare steel)
 BORE_DARK = 0.30                    # the lining deep in the barrel, as a share of its own colour
 BORE_LIP = 0.80                     # ... and right at the muzzle
 BORE_FADE = 12.0                    # main cubes over which it goes from the lip to the deep shade
@@ -82,6 +87,25 @@ def rust_tint(seed, amount, scale=RUST_SCALE):
         rust = RUST[int(hash01(cx, cy, cz, seed + 11) * len(RUST)) % len(RUST)]
         return mix(rgb, rust, min(0.7, 0.3 + over * 2.5))
     return tint
+
+
+def dark_silver(rgb, ref_lum):
+    """A metal colour as dark silver, keeping how much lighter or darker than the metal's middle (ref_lum, measured
+    with m2_colprobe.py) the cube was."""
+    lum = 0.30 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2]
+    f = max(SILVER_SPREAD[0], min(SILVER_SPREAD[1], lum / ref_lum))
+    return tuple(min(255, int(round(c * f))) for c in DARK_SILVER)
+
+
+def scuff(x, y, z, rgb, seed, amount):
+    """Small worn scuffs: about `amount` of the surface a little lighter, in half-cube specks gathered in patches."""
+    from sharp_kit import noise
+    hx, hy, hz = math.floor(x * 2) / 2, math.floor(y * 2) / 2, math.floor(z * 2) / 2
+    n = 0.6 * noise(hx, hy, hz, seed, SCUFF_SCALE) + 0.4 * hash01(math.floor(x * 2), math.floor(y * 2),
+                                                                  math.floor(z * 2), seed + 5)
+    if n < 0.5 + (0.5 - amount) * 0.6:
+        return rgb
+    return mix(rgb, SCRATCH_METAL, SCUFF_MIX)
 
 
 def right_only(g, m, box, mid_y):
