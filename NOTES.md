@@ -625,5 +625,6 @@ Ashes). `[measured]` on the renders and side maps; not seen in the headset.
   handle all wood by place (darker 0.8, duller 0.35), so no orange specks on the barrel and no grey in the wood.
 - **Machine Pistol one-handed** (Tefa: *"not a two handed weapon and has to be steered by right hand only"*): Ingram,
   Ingram2, Ingram3 off `LONG_GUNS` and off the built two-handed helper pk3 (old copy kept in its archive folder).
-- **Held back**: the police pistol and lever shotgun (Hard Reset packs) are built but not exported, because another
-  session is working on Hard Reset VR. Export with `python m2_make.py export police_pistol lever_shotgun`.
+- The police pistol and lever shotgun (Hard Reset packs) were held back while another session worked on Hard Reset
+  VR, then packed once it was done. Tefa on the Uzi's size: *"uzi should be noticably bigger than the 9mm"*; 1.37x
+  (its body 1.5x the 9mm's length) stays.
