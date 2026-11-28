@@ -628,3 +628,17 @@ Ashes). `[measured]` on the renders and side maps; not seen in the headset.
 - The police pistol and lever shotgun (Hard Reset packs) were held back while another session worked on Hard Reset
   VR, then packed once it was done. Tefa on the Uzi's size: *"uzi should be noticably bigger than the 9mm"*; 1.37x
   (its body 1.5x the 9mm's length) stays.
+
+### 2026-11-28 — Tefa's Episode 1 wear of the resized set, and the fixes
+Tefa: *"junker musket is way too big, needs to be 25% smaller. uzi 10% smaller. 9mm 5% bigger . revolver 15% smaller.
+crowbar extended in the middle straight bit and it's too fat - also the pointy part is facing the player and needs to
+be rotated 180 degrees ... pipe bomb needs to be 5% bigger and the wires on it coloured red and yellow, properly
+connected - there is a wire that has a gap in it. pump shotgun 10% bigger, sawn off 20% bigger."*
+`[verified-live 2026-11-28, n=1, Tefa's word]`
+- Sizes: `m2_make.SIZE_TUNE` on top of the group sizes; re-packed.
+- Pipe bomb: Meshy's wire colours cannot be told from the rusty pipe (top colour map), so the raised wire parts are
+  carved off and two clean one-cube wires laid: red left cap -> box, yellow box -> right cap.
+- Crowbar: "the pointy part" is the hook's tip (Tefa chose it of the two readings). Rebuilt through a map from the
+  Meshy: middle +40 cubes, 2.5 cubes off every side (distance to the Meshy's skin), and the arm's leaning part (above
+  z -64) turned about x 212 so the tip points forward. Turning the whole arm left a step at the U: only the leaning
+  part turns. `[measured]` on the renders; not worn yet.
