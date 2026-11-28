@@ -39,13 +39,21 @@ GUN_FORWARD = 15.0                   # units (cm) forward along the barrel
 MACHINE_PISTOL_SIZE = round(HANDGUN_SIZE * 1.5 * 0.186 / (0.55 * (161.8 - 60) / 161.8), 2)    # 1.37
 
 
+# Tefa 2026-11-28 after wearing Episode 1: "junker musket is way too big, needs to be 25% smaller. uzi 10% smaller.
+# 9mm 5% bigger . revolver 15% smaller ... pipe bomb needs to be 5% bigger ... pump shotgun 10% bigger, sawn off 20%
+# bigger". On top of the size above, one gun each.
+SIZE_TUNE = {"junker_musket": 0.75, "machine_pistol": 0.90, "handgun": 1.05, "revolver": 0.85, "pipe_bomb": 1.05,
+             "pump_shotgun": 1.10, "sawn_off": 1.20}
+
+
 def pack_size(gun):
     """(scale factor on PACK_SCALE, forward shift in units) for one gun."""
+    tune = SIZE_TUNE.get(gun, 1.0)
     if gun in NOT_GUNS:
-        return 1.0, 0.0
+        return tune, 0.0
     if gun == "machine_pistol":
-        return MACHINE_PISTOL_SIZE, GUN_FORWARD
-    return (HANDGUN_SIZE if gun in HANDGUNS else GUN_SIZE), GUN_FORWARD
+        return MACHINE_PISTOL_SIZE * tune, GUN_FORWARD
+    return (HANDGUN_SIZE if gun in HANDGUNS else GUN_SIZE) * tune, GUN_FORWARD
 
 
 def guns():
