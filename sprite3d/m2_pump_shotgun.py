@@ -13,7 +13,8 @@ import math
 
 from forge import mul
 from m2_anim import Rig
-from m2_kit import cut_scratches, dark_silver, fill_box, flashes, load, scuff, set_part, bore, cells_in   # noqa: F401
+from forge import FINE
+from m2_kit import cut_scratches, dark_silver, drop_specks, fill_box, flashes, load, move_cells, scuff, set_part, bore, cells_in   # noqa: F401
 from meshy_kit import orangeness
 from meshy_kit import big_shell
 from smudge_kit import blocky_steel
@@ -31,13 +32,22 @@ WALL_Y = -7                              # the receiver's right wall (cell y); t
 POCKET_BACK_Y = -4                       # the pocket's back wall: cells -7, -6, -5 go
 GUARD_Y = -6                             # the guard plate's cell (one in from the wall)
 STROKE = 23                              # the pump's travel = the port's length, so the guard clears the port
-TRIGGER = (44, 51, -1.5, 1.5, -49, -40.5)
+TRIGGER = (46, 50, -2, 1, -48.5, -41)       # the thin blade only (probed 2026-11-28: x 46-49, 3 cubes wide); the wider column behind it is the guard's back post
 GRIP = (0, 30, -75, -36)                 # x0, x1, z0, z1: the bird's-head grip (the hand's middle)
 SHELL_K = 1.0                            # 12 gauge at real size (big_shell: 5.9 cubes across, 20.5 long)
 # Tefa 2026-11-28: "for the pump action shotgun please also redo the colour to dark silver, add scuffs and cuts to it"
 METAL_LUM = 64                           # the metal's middle brightness as Meshy gives it (blue-grey, m2_colprobe.py)
 SCUFFS = 0.07                            # share of the metal with small worn scuffs
 CUTS = 40                                # scratches cut in (was 22)
+# Tefa 2026-11-28 in Blender: "the trigger has to sit forward a bit more and the shell guard at the left side still
+# look like it's there, needs to be covered more" and "the shell guard frame is way too dark, needs to be more like
+# the rest of the gun, maybe just a little darker"
+SPECKS = (40, 50, -5, 3, -52, -42)        # the guard's inside behind the moved trigger: loose bits of its tip go
+TIP_STUBS = (45.5, 49, -4, 2, -50, -42)   # the gap the blade left, down to the ring's top
+TRIGGER_FORWARD = 4                      # main cubes (about 1.4 cm)
+CLEAN_X = 68                             # a section just behind the port: its outline is copied over the left window
+LEFT_COVER = (70, 98, 0, 8, -31, -18)    # where the left window's dip is filled and painted over
+FRAME_DARK = 0.8                         # the right port's frame: a little darker than the receiver (was 0.35)
 
 
 def tint(x, y, z, rgb):
@@ -58,13 +68,20 @@ def build():
     def clean(x, y, z):                  # the receiver's own colour from behind the port, same height
         return g.col(x - 30, y, z)
 
-    # the left window: paint the receiver's colour over it
-    for c, v in cells_in(m, (x0, x1, 3, 9, z0, z1)):
+    # the left window: Meshy dipped it one cube into the wall as well as painting it, so first fill the dip out to
+    # the wall's outline just behind the port (row by row), then paint all of it the receiver's colour
+    a0, a1, b0, b1, c0, c1 = LEFT_COVER
+
+    def outline(z):
+        ys = [y for y in range(b0, b1) if g.inside(CLEAN_X + 0.5, y + 0.5, z + 0.5)]
+        return (b0, max(ys) + 1) if ys else (b0, b0)
+    fill_box(m, (a0, a1, b0, b1, c0, c1), clean, rows=outline)
+    for c, v in cells_in(m, (a0, a1, 2, b1, c0, c1)):
         v[0] = clean(*c)
     # the right port: a pocket, the guard plate in it
     m.box(x0, x1, WALL_Y - 2, POCKET_BACK_Y, z0, z1, None, size=1.0, carve=True)
     for c, v in cells_in(m, (x0 - 1, x1 + 1, WALL_Y - 2, POCKET_BACK_Y + 1, z0 - 1, z1 + 1)):
-        v[0] = mul(clean(*c), 0.35)
+        v[0] = mul(clean(*c), FRAME_DARK)
     m.part = "bolt"
     m.box(x0, x1, GUARD_Y, GUARD_Y + 1, z0, z1, blocky_steel(4.0), size=1.0)
 
@@ -77,6 +94,16 @@ def build():
     set_part(m, lambda x, y, z: px0 <= x < px1 and z < PUMP_TOP_Z and math.hypot(y - ty, z - tz) >= tr, "pump")
     a0, a1, b0, b1, c0, c1 = TRIGGER
     set_part(m, lambda x, y, z: a0 <= x < a1 and b0 <= y < b1 and c0 <= z < c1, "trigger")
+    move_cells(m, lambda x, y, z: a0 <= x < a1 and b0 <= y < b1 and c0 <= z < c1, dx=TRIGGER_FORWARD)
+    drop_specks(m, SPECKS)
+    # the stubs where the blade's tip met the ring's bottom (they touch the ring, so drop_specks keeps them)
+    a0, a1, b0, b1, c0, c1 = TIP_STUBS
+    for qx in range(math.floor(a0 * FINE), math.ceil(a1 * FINE)):
+        for qy in range(math.floor(b0 * FINE), math.ceil(b1 * FINE)):
+            for qz in range(math.floor(c0 * FINE), math.ceil(c1 * FINE)):
+                v = m.get_q(qx, qy, qz)
+                if v is not None and v[2] != "trigger":
+                    m.clear_q(qx, qy, qz)
     set_part(m, lambda x, y, z: GRIP[0] <= x < GRIP[1] and GRIP[2] <= z < GRIP[3], "grip")
 
     cut_scratches(m, 11, CUTS, sides=("+y", "-y", "+z"), parts={"body", "pump", "grip"})

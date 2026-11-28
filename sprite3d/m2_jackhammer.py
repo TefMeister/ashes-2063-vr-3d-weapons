@@ -10,7 +10,8 @@ NAME = "m2_jackhammer"
 FILE = "Jackhammer"
 LENGTH_M = 0.85
 HEAD_X = 171.5
-TRIGGER = (20, 37, -15, 15, -80, -70.5)  # the red throttle plate under the loop's top barGRIP = (8, 56, -71, -54)
+TRIGGER = (20, 37, -15, 15, -80, -70.5)  # the red throttle plate under the loop's top bar
+GRIP = (8, 56, -71, -54)
 
 CLASSES = {"ep1": ("Hammer.txt", ["JACKHAMMER"]), "afterglow": ("Hammer.txt", ["JACKHAMMER"])}
 RIG = Rig(forward={"chisel": 16}, trigger="trigger", trigger_back=1.5, flashes=[], kick=0.4)

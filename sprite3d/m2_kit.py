@@ -117,6 +117,48 @@ def right_only(g, m, box, mid_y):
         v[0] = g.col(c[0], 2 * mid_y - c[1], c[2])
 
 
+def drop_specks(m, box, max_q=400):
+    """Remove loose bits inside box (x0, x1, y0, y1, z0, z1, whole main cubes): every group of quarter cubes that
+    touches nothing outside the box (not joined to the gun through the box's faces) and has at most max_q quarter
+    cubes goes. Left behind when a part is moved out of a curved shape (the pump's trigger tip, 2026-11-28)."""
+    x0, x1, y0, y1, z0, z1 = box
+    q0 = (x0 * FINE, y0 * FINE, z0 * FINE)
+    q1 = (x1 * FINE, y1 * FINE, z1 * FINE)
+    occ = set()
+    for x in range(x0, x1):
+        for y in range(y0, y1):
+            for z in range(z0, z1):
+                if (x, y, z) in m.full:
+                    occ.update((x * FINE + i, y * FINE + j, z * FINE + k)
+                               for i in range(FINE) for j in range(FINE) for k in range(FINE))
+                for (i, j, k) in m.fine.get((x, y, z), {}):
+                    occ.add((x * FINE + i, y * FINE + j, z * FINE + k))
+    seen, dropped = set(), 0
+    for start in occ:
+        if start in seen:
+            continue
+        group, stack, edge = [], [start], False
+        seen.add(start)
+        while stack:
+            q = stack.pop()
+            group.append(q)
+            if any(q[a] in (q0[a], q1[a] - 1) for a in range(3)):
+                edge = True
+            for a in range(3):
+                for d in (-1, 1):
+                    n = list(q)
+                    n[a] += d
+                    n = tuple(n)
+                    if n in occ and n not in seen:
+                        seen.add(n)
+                        stack.append(n)
+        if not edge and len(group) <= max_q:
+            for q in group:
+                m.clear_q(*q)
+            dropped += len(group)
+    return dropped
+
+
 def cells_in(m, box):
     """Every (centre, value) of the model inside box (x0, x1, y0, y1, z0, z1), whole and quarter cubes."""
     x0, x1, y0, y1, z0, z1 = box
