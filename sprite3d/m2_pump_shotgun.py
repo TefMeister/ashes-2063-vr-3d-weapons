@@ -82,6 +82,9 @@ def build():
     m.box(x0, x1, WALL_Y - 2, POCKET_BACK_Y, z0, z1, None, size=1.0, carve=True)
     for c, v in cells_in(m, (x0 - 1, x1 + 1, WALL_Y - 2, POCKET_BACK_Y + 1, z0 - 1, z1 + 1)):
         v[0] = mul(clean(*c), FRAME_DARK)
+    # the channel between the guard plate and the pocket's back wall was open at the top (Tefa 2026-11-28: "gap on
+    # top of the shell guard for shotgun has to be closed"): a lid one cube thick in the receiver's colour over it
+    fill_box(m, (x0, x1, GUARD_Y + 1, POCKET_BACK_Y, z1 - 1, z1), clean)
     m.part = "bolt"
     m.box(x0, x1, GUARD_Y, GUARD_Y + 1, z0, z1, blocky_steel(4.0), size=1.0)
 
