@@ -604,3 +604,26 @@ look great just need their sizes adjusted, but not today"*. `[verified-live 2026
   episode's start (a map script that clears the inventory and hands out the ball after the command-line gives), or
   the give order (BowlBallWeapon last). `[hypothesis]`
 - Tefa: no game starts tonight; continue tomorrow.
+
+### 2026-11-28 — sizes, right-side ports, the scratch rule, dark silver, the new Machine Pistol (Build PC, Opus, Blender only)
+All built and packed in background Blender; nothing worn yet (Tefa: the game check comes last, and ask before starting
+Ashes). `[measured]` on the renders and side maps; not seen in the headset.
+- **Sizes** (Tefa: *"handguns 1.7 x the size, all the other guns 1.3x bigger and shifted forward 15 cm all of them"*):
+  `m2_make.py pack_size`, the grip kept in the hand, then 15 units forward along the barrel. Melee, throwables and
+  the lantern keep theirs. The new Machine Pistol: *"sized like the pistol, but 1.5x bigger"*, read as its body
+  (receiver to muzzle, stock left out) 1.5x the 9mm's length in the hand: 1.37x. Ask Tefa if that reading is right.
+- **Ports and guards on the right only** (Tefa, every gun): 9mm (mirror), pump (pocket on the right, the left window
+  filled and painted; the gap over the guard lidded), police pistol (dark strip, mirror), lever shotgun (window
+  painted from the receiver behind it: the right has it faintly too, so a mirror copies it back), Junker Musket (the
+  lever's "ghost" on the left was the filled middle taking the lever's colour through Meshy's open receiver; painted
+  plain, its foot too, and a hole behind the lever filled), Machine Pistol (left window and slots painted with the
+  flank's mean colour per height). Tool: `m2_sidemap.py` (wood/metal or `lum` map of one side) finds them.
+- **Scratches** only a tiny bit lighter, floor and walls (a rule for every game, PREFERENCES.md).
+- **Dark silver** metal for the 9mm and the pump; rust on the 9mm's metal, not the trigger guard; scuffs and 40 cuts
+  on the pump. Tefa: pump *"colour is great"*; 9mm *"still too bright but colour way better"* (DARK_SILVER 56,59,64).
+- **Pump clean-up**: trigger 4 cubes forward, the right port frame only a little darker (0.8), and the grip and pump
+  handle all wood by place (darker 0.8, duller 0.35), so no orange specks on the barrel and no grey in the wood.
+- **Machine Pistol one-handed** (Tefa: *"not a two handed weapon and has to be steered by right hand only"*): Ingram,
+  Ingram2, Ingram3 off `LONG_GUNS` and off the built two-handed helper pk3 (old copy kept in its archive folder).
+- **Held back**: the police pistol and lever shotgun (Hard Reset packs) are built but not exported, because another
+  session is working on Hard Reset VR. Export with `python m2_make.py export police_pistol lever_shotgun`.
