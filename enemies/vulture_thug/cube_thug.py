@@ -90,7 +90,29 @@ VARIANTS = {
              'boots_z': 0.36,         # metres: below this the boots go brown
              'hair': True, 'cut_thin': True, 'goggles': True},
 }
-MIX_NEAR = 0.25                   # cubes: in the mixed fill a point this close to the surface counts as inside (thin parts)
+# --anim: the moments of Meshy's moves that become the game's frames (picked from the move sheet, 2026-11-29; the game
+# holds each for its tics and steps to the next: stop-motion). (action, frame at 24 a second).
+MESHY_COMMON = {
+    'stand': ('Idle', 0),
+    'walk1': ('Casual_Walk_inplace', 0), 'walk2': ('Casual_Walk_inplace', 25),
+    'walk3': ('Casual_Walk_inplace', 50), 'walk4': ('Casual_Walk_inplace', 75),
+    'pain1': ('Gunshot_Reaction', 10), 'pain2': ('Gunshot_Reaction', 21),
+    'fall1': ('Shot_and_Fall_Backward', 36), 'fall2': ('Shot_and_Fall_Backward', 48),
+    'lying': ('Shot_and_Fall_Backward', 84),
+    'thrown': ('Shot_and_Blown_Back', 9),                        # the wall throw: in the air
+    'slide': ('dying_backwards', 15), 'sit': ('dying_backwards', 23),   # ... sliding down the wall, sat against it
+}
+MESHY_AIM = {
+    'thug': {'aimhalf': ('Cowboy_Quick_Draw_Shooting', 25), 'aim': ('Walk_Forward_While_Shooting_inplace', 0),
+             'fire': ('Walk_Forward_While_Shooting_inplace', 11)},
+    'goon': {'aimhalf': ('Cowboy_Quick_Draw_Shooting', 25), 'aim': ('Walk_Forward_While_Shooting_inplace', 0),
+             'fire': ('Walk_Forward_While_Shooting_inplace', 11)},   # the quick draw's aim held the gun across the chest
+}
+MESHY_FRAMES = {'V': 'stand', 'A': 'walk1', 'B': 'walk2', 'C': 'walk3', 'D': 'walk4', 'W': 'aimhalf', 'E': 'aim',
+                'F': 'fire', 'G': 'pain1', 'H': 'pain2', 'I': 'fall1', 'J': 'fall2'}
+MESHY_FRAMES.update({f: 'lying' for f in 'KLMNOPQRSTU'})
+MESHY_BODY = {'A': 'thrown', 'B': 'pain1', 'C': 'slide', 'D': 'sit', 'E': 'lying'}   # B: slammed flat, arms flung up
+MIX_NEAR = 0.25                  # cubes: in the mixed fill a point this close to the surface counts as inside (thin parts)
 MIX_THIN_NBRS = 3                 # a cell with this few solid neighbours or fewer is kept whole (thin bars and their bends)
 # the goon's goggles, in the standing head's metres (eyes measured from close-up pictures of the smooth body); front_y
 # (the face's front at the eyes) is measured from the mesh when the script runs
@@ -113,21 +135,63 @@ THIN_AREAS = (((0.04, 0.80), (-0.40, 0.40), (0.30, 0.86)),            # x, y, z:
               ((0.10, 0.60), (-0.40, 0.40), (1.28, 1.64)),            # his left shoulder
               ((-0.60, -0.10), (-0.40, 0.40), (1.28, 1.64)))          # his right shoulder
 
-glb, out = sys.argv[sys.argv.index("--") + 1:][:2]
-VARIANT = (sys.argv[sys.argv.index("--") + 1:] + ['thug'] * 3)[2]
+_args = sys.argv[sys.argv.index("--") + 1:]
+glb, out = _args[:2]
+VARIANT = (_args + ['thug'] * 3)[2]
+# --anim <animated.glb>: Meshy's rigged and animated hand-over (enemies/README.md, "Real motion from Meshy"). Each game
+# frame is then one moment of a Meshy move (MESHY_POSES), turned into cubes on its own: stop-motion, the game steps
+# from one to the next with no blending (Tefa 2026-11-29: "enemy movement needs to be framey and not smooth").
+ANIM = _args[_args.index('--anim') + 1] if '--anim' in _args else None
 V = VARIANTS[VARIANT]
 EXTRAS = bool(V.get('hair') or V.get('goggles'))
 os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=glb)
-src = [o for o in bpy.data.objects if o.type == 'MESH'][0]
-rest = bmesh.new(); rest.from_mesh(src.data); rest.transform(src.matrix_world)
-bpy.data.objects.remove(src)
-zs = [v.co.z for v in rest.verts]; k = HEIGHT_M / (max(zs) - min(zs)); z0 = min(zs)
-for v in rest.verts:
-    v.co = Vector((v.co.x * k, v.co.y * k, (v.co.z - z0) * k))
-bmesh.ops.remove_doubles(rest, verts=rest.verts, dist=WELD_M)
-bmesh.ops.triangulate(rest, faces=rest.faces)
+
+
+def evaluated(ob):
+    """The object's mesh as the armature bends it right now, in world space."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    eo = ob.evaluated_get(dg)
+    bm = bmesh.new(); bm.from_mesh(eo.to_mesh()); bm.transform(ob.matrix_world)
+    eo.to_mesh_clear()
+    return bm
+
+
+if ANIM:
+    bpy.ops.import_scene.gltf(filepath=ANIM)
+    ARM = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
+    SRC = max((o for o in bpy.data.objects if o.type == 'MESH'), key=lambda o: len(o.data.polygons))
+    for t in ARM.animation_data.nla_tracks:
+        t.mute = True                                  # only the chosen move plays
+    ARM.animation_data.action = None
+    for pb in ARM.pose.bones:
+        pb.matrix_basis.identity()                     # the rest pose: Meshy keeps the model's own stance there
+    bpy.context.view_layer.update()
+    rest = evaluated(SRC)
+    zs = [v.co.z for v in rest.verts]; k = HEIGHT_M / (max(zs) - min(zs)); z0 = min(zs)
+    SCALE = Matrix.Translation((0, 0, -z0 * k)) @ Matrix.Scale(k, 4)
+    if V.get('slim'):                                  # slim the skin before the skeleton bends it
+        to_m = SCALE @ SRC.matrix_world; back = to_m.inverted()
+        for v in SRC.data.vertices:
+            w = to_m @ v.co
+            s = 1.0 if w.z > SLIM_RAMP[1] else (V['slim'] if w.z < SLIM_RAMP[0] else
+                                                V['slim'] + (1 - V['slim']) * (w.z - SLIM_RAMP[0]) / (SLIM_RAMP[1] - SLIM_RAMP[0]))
+            v.co = back @ Vector((w.x * s, SLIM_Y_MID + (w.y - SLIM_Y_MID) * s, w.z))
+        SRC.data.update(); bpy.context.view_layer.update()
+        rest.free(); rest = evaluated(SRC)
+    rest.transform(SCALE)
+    bmesh.ops.triangulate(rest, faces=rest.faces)
+    REST_HIPS = SCALE @ ARM.matrix_world @ ARM.pose.bones['Hips'].head
+else:
+    bpy.ops.import_scene.gltf(filepath=glb)
+    src = [o for o in bpy.data.objects if o.type == 'MESH'][0]
+    rest = bmesh.new(); rest.from_mesh(src.data); rest.transform(src.matrix_world)
+    bpy.data.objects.remove(src)
+    zs = [v.co.z for v in rest.verts]; k = HEIGHT_M / (max(zs) - min(zs)); z0 = min(zs)
+    for v in rest.verts:
+        v.co = Vector((v.co.x * k, v.co.y * k, (v.co.z - z0) * k))
+    bmesh.ops.remove_doubles(rest, verts=rest.verts, dist=WELD_M)
+    bmesh.ops.triangulate(rest, faces=rest.faces)
 rest.verts.ensure_lookup_table(); rest.faces.ensure_lookup_table()
 
 
@@ -196,7 +260,7 @@ def slim_at(z):
     return s + (1.0 - s) * t
 
 
-if V.get('slim'):                 # after the parts are decided, so the cuts stay where they were measured
+if V.get('slim') and not ANIM:    # after the parts are decided, so the cuts stay where they were measured
     for v in rest.verts:
         s = slim_at(v.co.z)
         v.co = Vector((v.co.x * s, SLIM_Y_MID + (v.co.y - SLIM_Y_MID) * s, v.co.z))
@@ -251,7 +315,29 @@ def rot(name, spec):
     return Matrix.Translation(c) @ R @ Matrix.Translation(-c)
 
 
+def posed_meshy(spec):
+    """One moment of a Meshy move: (action name, frame). The skin as the skeleton bends it, scaled like the rest pose,
+    slid back over the spot (the game moves the enemy itself, so a move's own travel is taken out at the hips), and
+    the head's transform for the variant's added shapes (hair, goggles)."""
+    action, frame = spec
+    ARM.animation_data.action = bpy.data.actions[action]
+    bpy.context.scene.frame_set(frame)
+    bpy.context.view_layer.update()
+    bm = evaluated(SRC); bm.transform(SCALE)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    hips = SCALE @ ARM.matrix_world @ ARM.pose.bones['Hips'].head
+    D = Matrix.Translation((REST_HIPS.x - hips.x, REST_HIPS.y - hips.y, 0))
+    bm.transform(D)
+    pb = ARM.pose.bones['Head']
+    head = D @ SCALE @ ARM.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted() @ ARM.matrix_world.inverted() \
+        @ SCALE.inverted()
+    bm.verts.ensure_lookup_table(); bm.normal_update()
+    return BVHTree.FromBMesh(bm), bm, head
+
+
 def posed_tree(pose):
+    if ANIM:
+        return posed_meshy(pose)
     mats = {}
     for name in PIVOT:
         m = rot(name, pose[name]) if name in pose else Matrix.Identity(4)
@@ -499,6 +585,9 @@ def to_objects(models):
 
 
 SKIN = VARIANT + "_skin.png"
+if ANIM:
+    POSES = dict(MESHY_COMMON, **MESHY_AIM[VARIANT])
+    TIPS = {'stand': 0}
 objs = to_objects({name: cubes(name) for name in POSES})
 
 # ---- MD3: GZDoom world models want +X forward, +Y left, +Z up. He faces Blender -y, his left is Blender +x.
@@ -541,6 +630,8 @@ FRAMES = {'V': ('stand', 'stand'), 'A': ('walk1', None), 'B': ('walk2', None), '
           'G': ('stand', 'flinch'), 'H': ('stand', 'flinch'), 'I': ('stand', 'fall1'), 'J': ('stand', 'fall2')}
 for f in 'KLMNOPQRSTU':
     FRAMES[f] = ('stand', 'lying')
+if ANIM:
+    FRAMES = {f: (n, None) for f, n in MESHY_FRAMES.items()}
 # One Model block per pose model: with all models in one block the engine drew every one of them on every frame
 # (seen in the game 2026-11-29: eight thugs on top of each other). Each block knows only its own model 0.
 lines = ["// Vulture Thug cube test (%s, 2026-11-29). Generated by cube_thug.py." % VARIANT]
@@ -554,7 +645,10 @@ for i, (n, _) in enumerate(models):
         lines += ['   SurfaceSkin 0 %d "%s"' % (s, SKIN) for s in range(nsurfs[i])]
         lines += ["   Scale 1.0 1.0 1.0", "   AngleOffset 0", "   NOINTERPOLATION"] + fl + ["}", ""]
 # the wall fake's cube body (zscript.txt: CubeThugBody) on its own sprite name CTHG
-BODY = {'A': ('thrown', 0), 'B': ('wallhit', 0), 'C': ('slide', 0), 'D': ('sit', 0), 'E': ('stand', tip['lying'])}
+if ANIM:
+    BODY = {f: (n, 0) for f, n in MESHY_BODY.items()}
+else:
+    BODY = {'A': ('thrown', 0), 'B': ('wallhit', 0), 'C': ('slide', 0), 'D': ('sit', 0), 'E': ('stand', tip['lying'])}
 for f, (n, fr) in sorted(BODY.items()):
     lines += ["Model %s" % V['body'][0], "{", '   Path "%s"' % PATH, '   Model 0 "%s.md3"' % n]
     lines += ['   SurfaceSkin 0 %d "%s"' % (s, SKIN) for s in range(nsurfs[idx[n]])]
