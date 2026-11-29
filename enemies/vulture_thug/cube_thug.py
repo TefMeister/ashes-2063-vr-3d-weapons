@@ -19,6 +19,10 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "sprite3d"))
 import forge_bl                                     # cubekit: _material (unlit picture material, as every cube model)
 import sharp_kit                                    # the guns' mixed cubes: start, chunky
 exec(open(os.path.join(KIT, "gz_md3.py")).read())   # write_md3
+# GZDoom reads at most 32 surfaces per MD3 (MD3_MAX_SURFACES, src/common/models/model.h); the mixed-cube thugs at the
+# kit's 4000 vertices a surface needed up to 44, and the game hung while loading (2026-11-29). The engine indexes
+# with 32-bit numbers, so a surface may be much bigger (tools/gz_left_hand.py uses 60000 too).
+MAX_SURFACE_VERTS = 60000
 
 # ---- settings -------------------------------------------------------------------------------------------------
 CUBE_M = 0.0034 * 8          # 8x the project cube (3.4 mm): 27.2 mm, about one pixel of the VUL1 sprite
