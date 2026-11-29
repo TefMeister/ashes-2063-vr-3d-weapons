@@ -1,5 +1,6 @@
 # Vulture Thug (the 9mm enemy) as an animated cube model, from a Meshy .glb. THROWAWAY TEST (2026-11-29, Workshop).
-#   blender -b --factory-startup --python cube_thug.py -- <meshy.glb> <out folder>
+#   blender -b --factory-startup --python cube_thug.py -- <meshy.glb> <out folder> [thug|goon]
+# goon = the revolver Vulture Thug from the same body (VARIANTS below; Build PC 2026-11-29).
 # The smooth Meshy body is cut into parts (thighs, shins, upper arms, forearms) by where each vertex is, each pose turns
 # the parts at measured joints, and every pose is turned into cubes on its own (stop-motion: fresh cubes each frame).
 # Shape: a cube is solid if its centre is inside the mesh (6-ray vote) or within NEAR cubes of the surface.
@@ -70,7 +71,36 @@ WELD_M = 0.0005                  # Meshy vertices closer than this are joined be
 # whole-body tips of the standing pose (degrees back about the heels), all frames of stand.md3
 TIPS = {'stand': 0, 'flinch': 8, 'fall1': 35, 'fall2': 65, 'lying': 90}
 
+# ---- variants: the same Meshy body for both Vulture Thugs of the game ---------------------------------------------
+# goon = the revolver one (RevolverThug, sprite VUL2). Tefa 2026-11-29: "make the revolver goon look like this too, just
+# with different hair colour and all over head, not just a mohawk - the one game uses, thinner and brown boots, no
+# shoulder spikes" and "no crowbar in hand!".
+VARIANTS = {
+    'thug': {'path': 'models/cubethug', 'sprite': 'VUL1', 'body': ('CubeThugBody', 'CTHG'), 'pk3': 'thug_test.pk3',
+             'classes': ('PistolThug', 'ThugTalkative', 'ThugTalkative3', 'DeadThug'), 'logic': True},
+    'goon': {'path': 'models/cubegoon', 'sprite': 'VUL2', 'body': ('CubeGoonBody', 'CTGN'), 'pk3': 'goon_test.pk3',
+             'classes': ('RevolverThug', 'ThugTalkative2'), 'logic': False,
+             'slim': 0.88,            # body width and depth below the neck (the head keeps its size)
+             'boots_z': 0.36,         # metres: below this the boots go brown
+             'hair': True, 'cut_thin': True},
+}
+SLIM_RAMP = (1.45, 1.55)          # metres: the slimming fades out from here up to the neck
+SLIM_Y_MID = 0.08                 # the body's front-to-back middle, what the depth is slimmed toward
+BOOT_BROWN = (1.55, 1.00, 0.55)   # a boot's brightness times these, plus BOOT_LIFT: leather brown
+BOOT_LIFT = (22, 12, 4)
+HAIR = ((96, 58, 28), (150, 92, 44))     # dark and light ginger-brown, from the game's VUL2 sprite
+HAIR_PAD = 1.0                    # cubes of hair outside the skull
+HAIRLINE = (1.70, 1.56, 0.04, 0.16)      # hair above z 1.70 at the front (y <= 0.04), down to 1.56 at the back (y >= 0.16)
+SKULL_Z = 1.60                    # the skull's middle height, for the hair cap's round shape
+# thin bits shaved off (cubes only one or two thick, inside these areas of the standing body): the crowbar below the
+# left fist and the spikes on the shoulder pads
+THIN_AREAS = (((0.04, 0.80), (-0.40, 0.40), (0.30, 0.86)),            # x, y, z: the crowbar (it runs at fist height)
+              ((0.10, 0.60), (-0.40, 0.40), (1.28, 1.64)),            # his left shoulder
+              ((-0.60, -0.10), (-0.40, 0.40), (1.28, 1.64)))          # his right shoulder
+
 glb, out = sys.argv[sys.argv.index("--") + 1:][:2]
+VARIANT = (sys.argv[sys.argv.index("--") + 1:] + ['thug'] * 3)[2]
+V = VARIANTS[VARIANT]
 os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=glb)
@@ -144,6 +174,26 @@ face_col = [COLOURS[region(f.calc_center_median())] for f in rest.faces]
 vert_part = [part(v.co) for v in rest.verts]
 
 
+def slim_at(z):
+    s = V.get('slim', 1.0)
+    t = min(1.0, max(0.0, (z - SLIM_RAMP[0]) / (SLIM_RAMP[1] - SLIM_RAMP[0])))
+    return s + (1.0 - s) * t
+
+
+if V.get('slim'):                 # after the parts are decided, so the cuts stay where they were measured
+    for v in rest.verts:
+        s = slim_at(v.co.z)
+        v.co = Vector((v.co.x * s, SLIM_Y_MID + (v.co.y - SLIM_Y_MID) * s, v.co.z))
+    for name, (x, y, z) in list(JOINT.items()):
+        s = slim_at(z)
+        JOINT[name] = (x * s, SLIM_Y_MID + (y - SLIM_Y_MID) * s, z)
+face_rest = [f.calc_center_median() for f in rest.faces]     # where each face sits on the standing body
+# the skull as a round shape for the hair cap, measured from close-up pictures of the smooth body (2026-11-29): forehead
+# at y -0.05, back of the head at 0.16, the sides at x +-0.10, the shaved crown at z 1.75. A fit to the head's points
+# took in the nose and came out a hat brim.
+SKULL = (Vector((0.0, 0.055, SKULL_Z)), Vector((0.10, 0.105, 0.15)))
+
+
 def _byte(c):
     return int(round(255 * min(1.0, max(0.0, c))))
 
@@ -191,15 +241,75 @@ def posed_tree(pose):
     for v, pname in zip(bm.verts, vert_part):
         if pname in mats:
             v.co = mats[pname] @ v.co
+    head = mats['head']
     if pose.get('_tilt'):
         c = Vector(TILT_PIVOT)
         T = Matrix.Translation(c) @ Matrix.Rotation(math.radians(-pose['_tilt']), 4, 'X') @ Matrix.Translation(-c)
         for v in bm.verts: v.co = T @ v.co
+        head = T @ head
     if pose.get('_ground'):
         low = min(v.co.z for v in bm.verts)
         for v in bm.verts: v.co.z -= low
+        head = Matrix.Translation((0, 0, -low)) @ head
     bm.normal_update()
-    return BVHTree.FromBMesh(bm), bm
+    return BVHTree.FromBMesh(bm), bm, head
+
+
+def _lum(c):
+    return 0.30 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+def _hash01(i, j, k, seed=0):
+    return ((i * 73856093 ^ j * 19349663 ^ k * 83492791 ^ seed * 2654435761) % 1000) / 999.0
+
+
+NB6 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+
+
+def in_box(p, box):
+    return all(lo <= p[a] <= hi for a, (lo, hi) in enumerate(box))
+
+
+def goon_cells(cells, head):
+    """The goon's changes on one pose's cells {(i, j, k): (colour, face)}: thin bits shaved, mohawk out, hair cap on,
+    brown boots. Areas are tested on the standing body (each cube's nearest face's place there)."""
+    if V.get('cut_thin'):
+        solid = set(cells)
+        core = {c for c in solid if all((c[0] + d[0], c[1] + d[1], c[2] + d[2]) in solid for d in NB6)}
+        kept = core | {(c[0] + d[0], c[1] + d[1], c[2] + d[2]) for c in core for d in NB6}
+        gone = [c for c in solid if c not in kept and any(in_box(face_rest[cells[c][1]], b) for b in THIN_AREAS)]
+        for c in gone:
+            del cells[c]
+        print("   shaved thin cubes:", len(gone))
+    if V.get('hair') and SKULL:
+        centre, radii = SKULL
+        pad = HAIR_PAD * CUBE_M
+        rx, ry, rz = radii.x + pad, radii.y + pad, radii.z + pad
+        inv = head.inverted()
+        for c in [c for c, (col, fi) in cells.items()
+                  if face_rest[fi].z > 1.50 and col[1] > 1.25 * col[0] and col[1] > 1.25 * col[2]]:
+            del cells[c]                                  # the green mohawk
+        hp = head @ centre; r = max(rx, ry, rz) / CUBE_M + 1
+        ci, cj, ck = int((hp.x - LO.x) / CUBE_M), int((hp.y - LO.y) / CUBE_M), int((hp.z - LO.z) / CUBE_M)
+        f0, f1, b0, b1 = HAIRLINE
+        n = 0
+        for i in range(int(ci - r), int(ci + r) + 1):
+            for j in range(int(cj - r), int(cj + r) + 1):
+                for k in range(max(0, int(ck - r)), int(ck + r) + 1):
+                    q = inv @ (LO + Vector(((i + 0.5) * CUBE_M, (j + 0.5) * CUBE_M, (k + 0.5) * CUBE_M)))
+                    e = ((q.x - centre.x) / rx) ** 2 + ((q.y - centre.y) / ry) ** 2 + ((q.z - centre.z) / rz) ** 2
+                    t = min(1.0, max(0.0, (q.y - b0) / (b1 - b0)))
+                    if e <= 1.0 and q.z > f0 + (f1 - f0) * t:
+                        h = 0.55 * _hash01(i // 2, j // 2, k // 2, 3) + 0.45 * _hash01(i, j, k, 7)
+                        col = tuple(int(HAIR[0][a] + (HAIR[1][a] - HAIR[0][a]) * h) for a in range(3))
+                        cells[(i, j, k)] = (col, cells.get((i, j, k), (None, 0))[1])
+                        n += 1
+        print("   hair cubes:", n)
+    if V.get('boots_z'):
+        for c, (col, fi) in list(cells.items()):
+            if face_rest[fi].z < V['boots_z']:
+                l = _lum(col)
+                cells[c] = (tuple(min(255, int(l * BOOT_BROWN[a] + BOOT_LIFT[a])) for a in range(3)), fi)
 
 
 DIRS = [Vector(d) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
@@ -207,13 +317,13 @@ LO = Vector(GRID_LO)
 
 
 def cubes(pose_name):
-    tree, bm = posed_tree(POSES[pose_name])
+    tree, bm, head = posed_tree(POSES[pose_name])
     bm.faces.ensure_lookup_table()
     xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; zz = [v.co.z for v in bm.verts]
     i0, i1 = int((min(xs) - LO.x) / CUBE_M) - 1, int((max(xs) - LO.x) / CUBE_M) + 1
     j0, j1 = int((min(ys) - LO.y) / CUBE_M) - 1, int((max(ys) - LO.y) / CUBE_M) + 1
     k1 = int((max(zz) - LO.z) / CUBE_M) + 1
-    vox = {}
+    cells = {}
     for i in range(i0, i1 + 1):
         for j in range(j0, j1 + 1):
             for kz in range(0, k1 + 1):
@@ -228,19 +338,22 @@ def cubes(pose_name):
                         if hit[0] is not None and hit[1].dot(d) > 0: inside += 1
                     ok = inside >= 4
                 if ok:
-                    # cubekit Space: voxel (px, py, pz) -> Blender (-py, px, pz)
-                    vox[(j, -i, kz)] = cube_colour(tree, bm, (i, j, kz), p) if TEX else face_col[fi]
+                    cells[(i, j, kz)] = (cube_colour(tree, bm, (i, j, kz), p) if TEX else face_col[fi], fi)
     bm.free()
+    if VARIANT != 'thug':
+        goon_cells(cells, head)
+    vox = {(j, -i, kz): col for (i, j, kz), (col, fi) in cells.items()}   # cubekit Space: (px, py, pz) -> (-py, px, pz)
     print("pose", pose_name, "cubes", len(vox))
     return vox
 
 
 specs = [(name, cubes(name), (0, 0, 0)) for name in POSES]
-objs = ckbl.make_objects(specs, None, os.path.join(out, "thug_skin.png"), ckbl.Space(CUBE_M, (0, 0, 0)))
+objs = ckbl.make_objects(specs, None, os.path.join(out, VARIANT + "_skin.png"), ckbl.Space(CUBE_M, (0, 0, 0)))
 
 # ---- MD3: GZDoom world models want +X forward, +Y left, +Z up. He faces Blender -y, his left is Blender +x.
 unit = GAME_HEIGHT / ACTOR_SCALE / HEIGHT_M
-PATH = "models/cubethug"
+PATH = V['path']
+SKIN = VARIANT + "_skin.png"
 
 
 def export(name, tips):
@@ -260,7 +373,7 @@ def export(name, tips):
                     frames[fi].append(((-q.y * unit, q.x * unit, q.z * unit), (-nn.y, nn.x, nn.z)))
                 uvs.append(tuple(uvl[li].uv))
     tris = [(a, a + 1, a + 2) for a in range(0, len(uvs), 3)]
-    nsurf, nv, nt = write_md3(os.path.join(out, name + ".md3"), name, frames, (tris, uvs), PATH + "/thug_skin.png")
+    nsurf, nv, nt = write_md3(os.path.join(out, name + ".md3"), name, frames, (tris, uvs), PATH + "/" + SKIN)
     print("md3", name, len(frames), "frames", nsurf, "surfaces", nt, "tris")
     return nsurf
 
@@ -269,7 +382,7 @@ models = [('stand', list(TIPS.values()))] + [(n, [0]) for n in POSES if n != 'st
 nsurfs = [export(n, tips) for n, tips in models]
 for i, name in enumerate(POSES):                    # side by side in the .blend, for looking at
     objs[name].location = LO + Vector((i * 1.4, 0, 0))
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "thug_test.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, VARIANT + "_test.blend"))
 idx = {n: i for i, (n, _) in enumerate(models)}
 tip = {n: i for i, n in enumerate(TIPS)}
 FRAMES = {'V': ('stand', 'stand'), 'A': ('walk1', None), 'B': ('walk2', None), 'C': ('walk3', None),
@@ -279,33 +392,41 @@ for f in 'KLMNOPQRSTU':
     FRAMES[f] = ('stand', 'lying')
 # One Model block per pose model: with all models in one block the engine drew every one of them on every frame
 # (seen in the game 2026-11-29: eight thugs on top of each other). Each block knows only its own model 0.
-lines = ["// Vulture Thug cube test (2026-11-29). Generated by cube_thug.py."]
+lines = ["// Vulture Thug cube test (%s, 2026-11-29). Generated by cube_thug.py." % VARIANT]
 for i, (n, _) in enumerate(models):
     fl = ["   FrameIndex VUL1 %s 0 %d" % (f, tip[t] if t else 0) for f, (m, t) in sorted(FRAMES.items()) if m == n]
     if not fl:
         continue                                    # the wall poses: only the cube body uses them
-    lines += ["Model PistolThug", "{", '   Path "%s"' % PATH, '   Model 0 "%s.md3"' % n]
-    lines += ['   SurfaceSkin 0 %d "thug_skin.png"' % s for s in range(nsurfs[i])]
-    lines += ["   Scale 1.0 1.0 1.0", "   AngleOffset 0", "   NOINTERPOLATION"] + fl + ["}", ""]
+    fl = [l.replace("VUL1", V['sprite']) for l in fl]
+    for cls in V['classes']:                         # the game's subclasses each get the blocks (talkative, dead)
+        lines += ["Model %s" % cls, "{", '   Path "%s"' % PATH, '   Model 0 "%s.md3"' % n]
+        lines += ['   SurfaceSkin 0 %d "%s"' % (s, SKIN) for s in range(nsurfs[i])]
+        lines += ["   Scale 1.0 1.0 1.0", "   AngleOffset 0", "   NOINTERPOLATION"] + fl + ["}", ""]
 # the wall fake's cube body (zscript.txt: CubeThugBody) on its own sprite name CTHG
 BODY = {'A': ('thrown', 0), 'B': ('wallhit', 0), 'C': ('slide', 0), 'D': ('sit', 0), 'E': ('stand', tip['lying'])}
 for f, (n, fr) in sorted(BODY.items()):
-    lines += ["Model CubeThugBody", "{", '   Path "%s"' % PATH, '   Model 0 "%s.md3"' % n]
-    lines += ['   SurfaceSkin 0 %d "thug_skin.png"' % s for s in range(nsurfs[idx[n]])]
+    lines += ["Model %s" % V['body'][0], "{", '   Path "%s"' % PATH, '   Model 0 "%s.md3"' % n]
+    lines += ['   SurfaceSkin 0 %d "%s"' % (s, SKIN) for s in range(nsurfs[idx[n]])]
     lines += ["   Scale 1.0 1.0 1.0", "   AngleOffset 0", "   NOINTERPOLATION",
-              "   FrameIndex CTHG %s 0 %d" % (f, fr), "}", ""]
+              "   FrameIndex %s %s 0 %d" % (V['body'][1], f, fr), "}", ""]
 import struct, zlib
 def png_chunk(tag, data):
     return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
 PIXEL = (b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
          + png_chunk(b"IDAT", zlib.compress(bytes(5))) + png_chunk(b"IEND", b""))   # MODELDEF needs the sprite to exist
-with zipfile.ZipFile(os.path.join(out, "thug_test.pk3"), "w", zipfile.ZIP_DEFLATED) as z:
-    z.writestr("modeldef.cubethug", "\n".join(lines))
+# the zscript (both cube bodies and the wall throw for both thugs) rides in the thug's pack only: load both packs
+with zipfile.ZipFile(os.path.join(out, V['pk3']), "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("modeldef.cube" + VARIANT, "\n".join(lines))
     for f in BODY:
-        z.writestr("sprites/CTHG%s0.png" % f, PIXEL)
-    z.write(os.path.join(HERE, "zscript.txt"), "zscript.txt")
-    z.write(os.path.join(HERE, "mapinfo.txt"), "mapinfo.txt")
+        z.writestr("sprites/%s%s0.png" % (V['body'][1], f), PIXEL)
+    if V['logic']:
+        for other in VARIANTS.values():               # every cube body's sprite exists even without its own pack
+            for f in BODY:
+                if other['body'][1] != V['body'][1]:
+                    z.writestr("sprites/%s%s0.png" % (other['body'][1], f), PIXEL)
+        z.write(os.path.join(HERE, "zscript.txt"), "zscript.txt")
+        z.write(os.path.join(HERE, "mapinfo.txt"), "mapinfo.txt")
     for n, _ in models:
         z.write(os.path.join(out, n + ".md3"), "%s/%s.md3" % (PATH, n))
-    z.write(os.path.join(out, "thug_skin.png"), PATH + "/thug_skin.png")
-print("pk3", os.path.join(out, "thug_test.pk3"))
+    z.write(os.path.join(out, SKIN), PATH + "/" + SKIN)
+print("pk3", os.path.join(out, V['pk3']))

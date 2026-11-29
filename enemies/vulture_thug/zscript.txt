@@ -83,6 +83,26 @@ class CubeThugBody : Actor
 	}
 }
 
+// The revolver Vulture Thug's cube body (2026-11-29, Build PC): the same throw, slam, slide and sit, on its own model
+// (sprite name CTGN, MODELDEF in goon_test.pk3).
+class CubeGoonBody : CubeThugBody
+{
+	States
+	{
+	Spawn:
+		CTGN A -1;
+		Stop;
+	Wall:
+		CTGN B 6;
+		CTGN C 8;
+		CTGN D -1;
+		Stop;
+	Land:
+		CTGN E -1;
+		Stop;
+	}
+}
+
 class CubeThugEvents : EventHandler
 {
 	Array<Actor> hidden;
@@ -107,17 +127,29 @@ class CubeThugEvents : EventHandler
 		return w.IndexOf("pump") >= 0 || w.IndexOf("sawed") >= 0 || w.IndexOf("shotgun") >= 0;
 	}
 
+	// Which cube body a dying thug becomes: the revolver one (and its talkative copy) the goon's, the 9mm ones the
+	// thug's; any other enemy (the shotgun thug derives from PistolThug but has its own look) none.
+	static Name BodyFor(Actor t)
+	{
+		if (t is 'RevolverThug') return 'CubeGoonBody';
+		Name c = t.GetClassName();
+		if (c == 'PistolThug' || c == 'ThugTalkative' || c == 'ThugTalkative3') return 'CubeThugBody';
+		return 'None';
+	}
+
 	// Fired just before the engine calls Die() on a kill (p_interaction.cpp), so the body still stands here.
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		Actor t = e.Thing;
-		if (!t || t.health > 0 || t.bINVISIBLE || t.GetClassName() != 'PistolThug') return;
+		if (!t || t.health > 0 || t.bINVISIBLE) return;
+		Name body = BodyFor(t);
+		if (body == 'None') return;
 		Actor src = e.DamageSource;
 		if (!IsShotgunKill(e)) return;
 		double dist = src.Distance2D(t);
 		double push = clamp(16 - dist / 40, 6, 16);                      // close range throws him harder
 		Vector2 dir = (t.pos.xy - src.pos.xy).Unit();
-		Actor b = Actor.Spawn("CubeThugBody", t.pos);
+		Actor b = Actor.Spawn(body, t.pos);
 		if (!b) return;
 		b.angle = t.AngleTo(src);                                       // facing the shooter, flying backwards
 		b.vel = (dir * push, 5);

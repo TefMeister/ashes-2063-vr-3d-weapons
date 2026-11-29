@@ -61,6 +61,17 @@ the headset `[hypothesis]`.
 - The body is put against the wall while still in the air, and the wall check is one ray at chest height: thin posts
   and door frames can be missed.
 
+## The revolver Vulture Thug (`RevolverThug`, sprite `VUL2`): the goon
+
+Built 2026-11-29 on the Build PC from the same Meshy body (`cube_thug.py ... goon`; Tefa: "make the revolver goon look like this too, just with different hair colour and all over head, not just a mohawk - the one game uses, thinner and brown boots, no shoulder spikes", "no crowbar in hand!"):
+- **thinner:** width and depth below the neck times 0.88 (the head keeps its size); the joints move with it;
+- **hair:** the green mohawk cubes go, and a round cap of ginger-brown hair (the VUL2 sprite's colour) one cube outside a skull shape measured from the smooth body, down to a hairline that is high at the forehead and low at the back; it turns with the head in every pose;
+- **brown boots:** below 0.36 m the cubes keep their brightness but turn leather brown;
+- **no spikes, no crowbar:** they are part of the one Meshy mesh (no separate pieces) and their paint is not distinct enough to cut by colour (tried, `[disproved 2026-11-29]`), so cubes only one or two thick are shaved off inside three areas: the left hand's crowbar and both shoulders;
+- own models (`models/cubegoon`), MODELDEF for `RevolverThug` and `ThugTalkative2`, its own cube body `CubeGoonBody` (sprite `CTGN`) for the shotgun wall throw. The zscript rides in `thug_test.pk3` only: load both packs.
+
+![the goon](vulture_thug/renders/goon_views.png)
+
 ## Install for a test (not a release)
 
 Into the Ashes 2063 folder that holds `3DWeapons\`: the built `thug_test.pk3` in `3DWeapons\enemies\`, and a launcher
