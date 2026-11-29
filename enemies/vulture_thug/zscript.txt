@@ -87,6 +87,18 @@ class CubeThugEvents : EventHandler
 {
 	Array<Actor> hidden;
 
+	// A shotgun kill: the shooter holds a shotgun AND the damage came from its pellets. The game's shotguns are hitscan
+	// (A_FireBullets with "hitpuff"), so the inflictor is the shooter, the puff or nothing - never a missile - and the
+	// damage never carries DMG_EXPLOSION. This keeps a barrel, grenade or rocket kill (shotgun in hand) off the wall throw.
+	// Not told apart: a kick or punch while holding a shotgun (see the README, "Guessed / not done").
+	static bool IsShotgunKill(WorldEvent e)
+	{
+		if (e.DamageFlags & DMG_EXPLOSION) return false;
+		Actor inf = e.Inflictor;
+		if (inf && inf != e.DamageSource && inf.bMISSILE) return false;
+		return IsShotgun(e.DamageSource);
+	}
+
 	static bool IsShotgun(Actor src)
 	{
 		if (!src || !src.player || !src.player.ReadyWeapon) return false;
@@ -101,7 +113,7 @@ class CubeThugEvents : EventHandler
 		Actor t = e.Thing;
 		if (!t || t.health > 0 || t.bINVISIBLE || t.GetClassName() != 'PistolThug') return;
 		Actor src = e.DamageSource;
-		if (!IsShotgun(src)) return;
+		if (!IsShotgunKill(e)) return;
 		double dist = src.Distance2D(t);
 		double push = clamp(16 - dist / 40, 6, 16);                      // close range throws him harder
 		Vector2 dir = (t.pos.xy - src.pos.xy).Unit();

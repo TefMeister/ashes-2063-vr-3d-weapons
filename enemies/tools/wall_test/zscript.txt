@@ -4,6 +4,9 @@ version "4.0"
 // t=5: the player gets the pump shotgun and is invisible to monsters; a Vulture Thug stands 90 units ahead.
 // t=175: the thug is killed by the player with the shotgun in hand (the game's own damage call).
 // Every frame change and position of the cube body goes to the log ("walltest:"), so the sequence can be read.
+// t=400 / t=450: two more thugs (behind the player) die with the shotgun still in hand, one by an explosion
+//   (barrel as inflictor, DMG_EXPLOSION) and one by a missile (a rocket as inflictor). Neither may be thrown:
+//   the log line "walltest: bodies after explosion and missile kills N" must say 1 (only the shotgun kill's body).
 // t=600: a row of cube bodies frozen on frames A-E (thrown, wall hit, slide, sit, lying) for a picture.
 class WallTest : EventHandler
 {
@@ -11,6 +14,7 @@ class WallTest : EventHandler
 	Actor body;
 	int t;
 	int lastFrame;
+	Actor boomThug, missileThug;
 
 	override void WorldTick()
 	{
@@ -38,6 +42,31 @@ class WallTest : EventHandler
 			thug = Actor.Spawn("PistolThug", p.Vec3Angle(at, p.angle - 35));   // off to the right: the gun hides the middle (no cvar: it would be saved)
 			if (thug) thug.angle = p.angle + 180;
 			Console.Printf("walltest: solid wall at %.0f units (angle %.0f), thug at %.0f", bestDist, best, at);
+		}
+		if (t == 6)
+		{
+			boomThug = Actor.Spawn("PistolThug", p.Vec3Angle(120, p.angle + 150));
+			missileThug = Actor.Spawn("PistolThug", p.Vec3Angle(120, p.angle - 150));
+		}
+		if (t == 400 && boomThug)
+		{
+			let barrel = Actor.Spawn("ExplosiveBarrel", boomThug.pos);
+			boomThug.DamageMobj(barrel, p, 200, 'None', DMG_EXPLOSION);
+			if (barrel) barrel.Destroy();
+		}
+		if (t == 450 && missileThug)
+		{
+			let rocket = Actor.Spawn("Rocket", missileThug.pos);
+			missileThug.DamageMobj(rocket, p, 200, 'None');
+			if (rocket) rocket.Destroy();
+		}
+		if (t == 500)
+		{
+			int n = 0;
+			let it = ThinkerIterator.Create("CubeThugBody");
+			while (it.Next()) n++;
+			Console.Printf("walltest: bodies after explosion and missile kills %d (want 1); explosion thug health %d, missile thug health %d (want <= 0)",
+				n, boomThug ? boomThug.health : 999, missileThug ? missileThug.health : 999);
 		}
 		if (t == 175 && thug)
 		{

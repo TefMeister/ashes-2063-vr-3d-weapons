@@ -12,7 +12,7 @@ random -9..9 degrees. Death G-L, gib death M-U.
 
 ![the poses](vulture_thug/renders/poses_side.png)
 
-**What is built** `[verified-live 2026-11-29, n=1, flat, from the game log and screenshots]`:
+**What is built** `[measured 2026-11-29, n=3, flat, from the game log and screenshots]`:
 - `vulture_thug/cube_thug.py` (background Blender, about 3.5 minutes): the Meshy .glb in cubes of 27.2 mm (8 times the
   weapons' 3.4 mm cube, about one pixel of the sprite; the weapons' cube would make a man millions of cubes). The
   smooth body is cut into thighs, shins, upper arms, forearms and head at joints measured from the mesh, each pose turns
@@ -25,7 +25,25 @@ random -9..9 degrees. Death G-L, gib death M-U.
   it looks ahead along its flight; at a wall (solid, or a ledge higher than 40 units) its back is put against it, a
   blood decal goes on the wall, and it plays hit, slide, sit. Without a wall it lands on its back. A close shotgun
   kill would gib him: the plain death is used instead so no gibs fly off the cube body. In the test it hit the wall
-  at t+6 tics, slid at +11, sat at +19, 11 units from the wall.
+  at t+6 tics, slid at +11, sat at +19, 11 units from the wall, the same tic for tic in all 3 runs.
+  Only a kill by the shotgun's own pellets throws him: damage marked as an explosion (barrel, grenade) or dealt by a
+  missile (rocket) does not, even with a shotgun in hand. The test kills one thug each way; neither was thrown.
+
+**Size, per pose** (printed by the cube build; solid cubes before merging, triangles as drawn; stand.md3 holds the 5
+frames of the fall at the same size):
+
+| Pose | Cubes | Triangles | | Pose | Cubes | Triangles |
+| --- | ---: | ---: | --- | --- | ---: | ---: |
+| stand | 9,366 | 6,234 | | fire | 9,763 | 6,786 |
+| walk1 | 9,600 | 6,820 | | thrown | 10,188 | 7,896 |
+| walk2 | 9,383 | 6,582 | | wallhit | 11,709 | 9,524 |
+| walk3 | 9,551 | 6,674 | | slide | 11,019 | 8,212 |
+| walk4 | 9,451 | 6,454 | | sit | 10,443 | 8,042 |
+| aimhalf | 9,609 | 6,504 | | | | |
+| aim | 9,708 | 6,664 | | | | |
+
+One thug on screen draws one pose: about 6,200-9,500 triangles, so ten thugs are under 100,000. Not yet measured in
+the headset `[hypothesis]`.
 
 ![the wall poses](vulture_thug/renders/wall_poses_side.png)
 
@@ -35,6 +53,9 @@ random -9..9 degrees. Death G-L, gib death M-U.
   tilts a little up. Meshy's own rigging could give smoother poses to voxelise.
 - Not worn in the headset yet. Whether the throw and timing feel right in VR is the open question.
 - The thug's dropped pistol stays where he died, not where the body lands.
+- A kick or punch while a shotgun is in hand is not told apart from a shotgun shot, so it would throw him too.
+- The body is put against the wall while still in the air, and the wall check is one ray at chest height: thin posts
+  and door frames can be missed.
 
 ## Install for a test (not a release)
 
@@ -44,13 +65,14 @@ matters where `NoDefaultCurrentDirectoryInExePath` is set: cmd then will not run
 
 ## Test tools (`tools/`)
 
-- `ashes_shot.ps1`: start the game flat in a window, wait for the map, take pictures of the window. The game draws with
-  OpenGL, so a window capture (PrintWindow) is black and `+wait ... +screenshot` on the command line never ran; a screen
-  copy of the window works. Console commands typed with SendKeys did not reach the game: drive tests with a small
-  ZScript pack instead.
+- `ashes_shot.ps1`: start the game flat in a window, wait for the map, take pictures of the window, close the game by
+  its own window close. It TAKES THE FOCUS for each picture. Steps are only `SHOT:<name>` and `WAIT:<seconds>`; the
+  game is driven by a ZScript test pack given with `-Extra` (console commands typed into the game never arrived). The
+  game draws with OpenGL, so a window capture (PrintWindow) is black; a screen copy of the window works.
 - `thug_preview/`: a row of thugs frozen on each frame, in front of the player.
 - `wall_test/`: gives the pump shotgun, kills a thug in front of a wall through the game's own damage call, and logs
-  every frame of the cube body (`walltest:` lines in the log). Pack a folder's two files into a .pk3 to use it.
+  every frame of the cube body (`walltest:` lines in the log). Two more thugs die with the shotgun in hand, one by an
+  explosion and one by a missile; the log line `bodies after explosion and missile kills` must say 1. Pack a folder's two files into a .pk3 to use it.
 - `repack.py`: replace files inside a built pk3 (a script change does not need the 3.5-minute cube rebuild).
 
 ## To do
