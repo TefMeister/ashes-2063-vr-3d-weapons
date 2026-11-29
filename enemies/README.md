@@ -1,0 +1,61 @@
+# Ashes 2063 enemies in 3D cubes (work in progress, test stage)
+
+The enemies' own notes. The weapons keep theirs in `../NOTES.md`; this folder has its own so the two never edit the same
+file. Started 2026-11-29 on the Workshop PC. Fan project: no Ashes 2063 files are in here. The enemy's look comes from
+VR Workshop's own Meshy model; the game's sprites were used only as a reference, on that PC, and are not committed.
+
+## The Vulture Thug (the 9mm enemy, `PistolThug`, sprite `VUL1`)
+
+From the game's own actor (Ashes2063Enriched2_23.pk3, `Actors/Enemies/Enemies.txt`): health 30, speed 8, radius 15,
+height 58, mass 80, scale 0.8. Missile: two shots of `BulletTracerSmall` (speed 125, fast 160, damage 6-12), spread
+random -9..9 degrees. Death G-L, gib death M-U.
+
+![the poses](vulture_thug/renders/poses_side.png)
+
+**What is built** `[verified-live 2026-11-29, n=1, flat, from the game log and screenshots]`:
+- `vulture_thug/cube_thug.py` (background Blender, about 3.5 minutes): the Meshy .glb in cubes of 27.2 mm (8 times the
+  weapons' 3.4 mm cube, about one pixel of the sprite; the weapons' cube would make a man millions of cubes). The
+  smooth body is cut into thighs, shins, upper arms, forearms and head at joints measured from the mesh, each pose turns
+  them, and every pose is made into cubes on its own (stop-motion). One MD3 per pose, one skin, MODELDEF on the game's
+  own VUL1 frames: idle V, walk A-D, half aim W, aim E, fire F, pain G-H, falling I-J, lying K-U.
+  `blender -b --factory-startup --python cube_thug.py -- <meshy.glb> <out folder>` (needs blender-cubekit beside this
+  repo, or set `CUBEKIT`).
+- **The wall fake** (`vulture_thug/zscript.txt`): a thug killed by a shotgun (`pumpaction`, `pumpaction2`, `SawedOff`)
+  is hidden and a cube body (`CubeThugBody`) is thrown away from the shooter, 6-16 units a tic by distance. Every tic
+  it looks ahead along its flight; at a wall (solid, or a ledge higher than 40 units) its back is put against it, a
+  blood decal goes on the wall, and it plays hit, slide, sit. Without a wall it lands on its back. A close shotgun
+  kill would gib him: the plain death is used instead so no gibs fly off the cube body. In the test it hit the wall
+  at t+6 tics, slid at +11, sat at +19, 11 units from the wall.
+
+![the wall poses](vulture_thug/renders/wall_poses_side.png)
+
+**Guessed / not done** `[hypothesis]`:
+- The colours are PLACEHOLDERS by body area (the Meshy file had no texture). A textured Meshy export fixes it.
+- The pose angles are by eye; joints split cleanly, so knees and shoulders can look torn close up. The aimed pistol
+  tilts a little up. Meshy's own rigging could give smoother poses to voxelise.
+- Not worn in the headset yet. Whether the throw and timing feel right in VR is the open question.
+- The thug's dropped pistol stays where he died, not where the body lands.
+
+## Install for a test (not a release)
+
+Into the Ashes 2063 folder that holds `3DWeapons\`: the built `thug_test.pk3` in `3DWeapons\enemies\`, and a launcher
+that calls the 3D Weapons one by its full path with `-file ".\3DWeapons\enemies\thug_test.pk3"`. (The full path
+matters where `NoDefaultCurrentDirectoryInExePath` is set: cmd then will not run a .bat by its bare name.)
+
+## Test tools (`tools/`)
+
+- `ashes_shot.ps1`: start the game flat in a window, wait for the map, take pictures of the window. The game draws with
+  OpenGL, so a window capture (PrintWindow) is black and `+wait ... +screenshot` on the command line never ran; a screen
+  copy of the window works. Console commands typed with SendKeys did not reach the game: drive tests with a small
+  ZScript pack instead.
+- `thug_preview/`: a row of thugs frozen on each frame, in front of the player.
+- `wall_test/`: gives the pump shotgun, kills a thug in front of a wall through the game's own damage call, and logs
+  every frame of the cube body (`walltest:` lines in the log). Pack a folder's two files into a .pk3 to use it.
+- `repack.py`: replace files inside a built pk3 (a script change does not need the 3.5-minute cube rebuild).
+
+## To do
+
+- Split `cubes()` and `export()` in `cube_thug.py` into helpers (Inspector I-0002, I-0003: nested 6 deep). On its
+  own, with the outputs compared byte for byte before and after.
+- A textured Meshy export, then real colours instead of `region()`.
+- Wear the wall fake in the headset; tune the throw (6-16 units a tic), the pose timing and the wall gap.

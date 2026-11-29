@@ -1,0 +1,89 @@
+version "4.0"
+
+// wall_test: a TEST helper for the wall fake (2026-11-29, Workshop), loaded only for tests, never shipped.
+// t=5: the player gets the pump shotgun and is invisible to monsters; a Vulture Thug stands 90 units ahead.
+// t=175: the thug is killed by the player with the shotgun in hand (the game's own damage call).
+// Every frame change and position of the cube body goes to the log ("walltest:"), so the sequence can be read.
+// t=600: a row of cube bodies frozen on frames A-E (thrown, wall hit, slide, sit, lying) for a picture.
+class WallTest : EventHandler
+{
+	Actor thug;
+	Actor body;
+	int t;
+	int lastFrame;
+
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		t++;
+		if (t == 5)
+		{
+			p.player.cheats |= CF_NOTARGET;
+			p.A_GiveInventory("pumpaction");
+			let w = Weapon(p.FindInventory("pumpaction"));
+			if (w) p.player.PendingWeapon = w;
+			// turn to the nearest real (one-sided) wall 128-320 units away; the thug stands 64 units in front of it
+			double best = -1, bestDist = 0;
+			for (double a = 0; a < 360; a += 5)
+			{
+				FLineTraceData d;
+				p.LineTrace(a, 400, 0, TRF_THRUACTORS, 24, data: d);
+				if (d.HitType == FLineTraceData.TRACE_HitWall && d.HitLine && !d.HitLine.backsector
+					&& d.Distance > 128 && d.Distance < 320 && (best < 0 || d.Distance < bestDist))
+				{ best = a; bestDist = d.Distance; }
+			}
+			if (best >= 0) p.angle = best;
+			double at = best >= 0 ? bestDist - 64 : 90;
+			thug = Actor.Spawn("PistolThug", p.Vec3Angle(at, p.angle - 35));   // off to the right: the gun hides the middle (no cvar: it would be saved)
+			if (thug) thug.angle = p.angle + 180;
+			Console.Printf("walltest: solid wall at %.0f units (angle %.0f), thug at %.0f", bestDist, best, at);
+		}
+		if (t == 175 && thug)
+		{
+			Console.Printf("walltest: weapon in hand %s", p.player.ReadyWeapon ? p.player.ReadyWeapon.GetClassName() : 'none');
+			thug.DamageMobj(null, p, 200, 'None');
+			lastFrame = -1;
+		}
+		if (t > 175 && t < 300)
+		{
+			if (!body)
+			{
+				let it = ThinkerIterator.Create("CubeThugBody");
+				body = Actor(it.Next());
+			}
+			if (body && body.frame != lastFrame)
+			{
+				lastFrame = body.frame;
+				Console.Printf("walltest: t=%d frame %c pos (%.0f %.0f %.0f) floor %.0f angle %.0f dist from player %.0f",
+					t, 65 + body.frame, body.pos.x, body.pos.y, body.pos.z, body.floorz, body.angle, body.Distance2D(p));
+			}
+			if (t == 176 && !body) Console.Printf("walltest: NO cube body was spawned");
+			if (t == 176 && body)
+			{   // what lies ahead of the flying body, from its own chest height
+				FLineTraceData d;
+				body.LineTrace(VectorAngle(body.vel.x, body.vel.y), 300, 0, TRF_THRUACTORS, 24, data: d);
+				Line l = d.HitLine;
+				Console.Printf("walltest: ahead of the body: type %d at %.0f, part %d, two-sided %d, flags %x", d.HitType, d.Distance,
+					d.LinePart, l && l.backsector ? 1 : 0, l ? l.flags : 0);
+				if (l && l.backsector)
+					Console.Printf("walltest:   front floor %.0f ceil %.0f / back floor %.0f ceil %.0f, hit z %.0f",
+						l.frontsector.floorplane.ZatPoint(d.HitLocation.xy), l.frontsector.ceilingplane.ZatPoint(d.HitLocation.xy),
+						l.backsector.floorplane.ZatPoint(d.HitLocation.xy), l.backsector.ceilingplane.ZatPoint(d.HitLocation.xy), d.HitLocation.z);
+			}
+		}
+		if (t == 600)
+		{
+			for (int i = 0; i < 5; i++)
+			{
+				double side = (i - 2) * 40;
+				let b = CubeThugBody(Actor.Spawn("CubeThugBody", p.Vec3Angle(110, p.angle) + (Actor.AngleToVector(p.angle - 90, side), 0)));
+				if (!b) continue;
+				b.done = true;
+				b.angle = p.angle + 180;
+				b.frame = i;
+				b.tics = -1;
+			}
+		}
+	}
+}
