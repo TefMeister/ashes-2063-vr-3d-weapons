@@ -1,0 +1,252 @@
+# Vulture Thug (the 9mm enemy) as an animated cube model, from a Meshy .glb. THROWAWAY TEST (2026-11-29, Workshop).
+#   blender -b --factory-startup --python cube_thug.py -- <meshy.glb> <out folder>
+# The smooth Meshy body is cut into parts (thighs, shins, upper arms, forearms) by where each vertex is, each pose turns
+# the parts at measured joints, and every pose is turned into cubes on its own (stop-motion: fresh cubes each frame).
+# Shape: a cube is solid if its centre is inside the mesh (6-ray vote) or within NEAR cubes of the surface.
+# Colour: the Meshy file has none (untextured generate step), so PLACEHOLDER colours by body region, from the sprite.
+# Out: thug_test.pk3 = one MD3 per pose + one skin + MODELDEF on the game's own VUL1 frames.
+import bpy, bmesh, sys, os, math, zipfile
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KIT = os.path.join(HERE, "..", "..", "kit")         # this repo's weapons kit (gz_md3.py)
+CUBEKIT = os.environ.get("CUBEKIT", os.path.join(os.path.expanduser("~"), "github-backups", "blender-cubekit"))
+sys.path.insert(0, CUBEKIT)
+import bl as ckbl                                   # cubekit: Space, make_objects (greedy quads + one atlas)
+exec(open(os.path.join(KIT, "gz_md3.py")).read())   # write_md3
+
+# ---- settings -------------------------------------------------------------------------------------------------
+CUBE_M = 0.0034 * 8          # 8x the project cube (3.4 mm): 27.2 mm, about one pixel of the VUL1 sprite
+HEIGHT_M = 1.80              # the thug standing, mohawk included
+NEAR = 0.45                  # a cell within this many cubes of the surface counts as solid (thin parts)
+GAME_HEIGHT = 56.0           # map units, after the actor's own Scale 0.8 (sprite VUL1A1 is 68 px * 0.8 = 54)
+ACTOR_SCALE = 0.8            # PistolThug's Scale; the engine multiplies the model by it (models.cpp:78)
+COLOURS = {                  # sRGB 0-255, picked by eye from VUL1A1
+    'mohawk': (70, 150, 55), 'skin': (176, 120, 84), 'leather': (38, 36, 38), 'trousers': (52, 52, 56),
+    'belt': (92, 64, 38), 'boots': (28, 26, 26), 'metal': (88, 90, 96)}
+# joints, Blender metres with the feet on z = 0; he faces -y, his right is -x (measured from the mesh, 2026-11-29)
+JOINT = {'hip_r': (-0.12, 0.08, 0.88), 'hip_l': (0.12, 0.08, 0.88), 'knee_r': (-0.24, 0.05, 0.48),
+         'knee_l': (0.26, 0.05, 0.48), 'sho_r': (-0.22, 0.10, 1.40), 'sho_l': (0.24, 0.10, 1.40),
+         'elb_r': (-0.32, 0.10, 1.08), 'elb_l': (0.36, 0.12, 1.08), 'neck': (0.0, 0.08, 1.50)}
+PARENT = {'shin_r': 'thigh_r', 'shin_l': 'thigh_l', 'fore_r': 'arm_r', 'fore_l': 'arm_l'}
+PIVOT = {'thigh_r': 'hip_r', 'thigh_l': 'hip_l', 'shin_r': 'knee_r', 'shin_l': 'knee_l',
+         'arm_r': 'sho_r', 'arm_l': 'sho_l', 'fore_r': 'elb_r', 'fore_l': 'elb_l', 'head': 'neck'}
+# a pose: {part: degrees about the side-to-side axis (negative = forward/up in front of him), or a tuple
+# (that, about the up axis, out to his side)}. Options: '_tilt' = whole body tipped back this many degrees about the
+# hips; '_ground' = lowered until the lowest cube touches the floor (sitting, sliding).
+POSES = {
+    'stand': {},
+    'walk1': {'thigh_r': -24, 'thigh_l': 20, 'shin_l': 28, 'arm_r': 16, 'arm_l': -16, 'fore_l': -10},
+    'walk2': {'thigh_r': -6, 'thigh_l': 6, 'shin_r': 34, 'arm_r': 4, 'arm_l': -4},
+    'walk3': {'thigh_r': 20, 'thigh_l': -24, 'shin_r': 28, 'arm_r': -16, 'arm_l': 16, 'fore_r': -10},
+    'walk4': {'thigh_r': 6, 'thigh_l': -6, 'shin_l': 34, 'arm_r': -4, 'arm_l': 4},
+    'aimhalf': {'arm_r': (-30, 8), 'fore_r': -20},     # 2026-11-29: -82 put the hand at head height; now shoulder height
+    'aim': {'arm_r': (-62, 12), 'fore_r': -8},
+    'fire': {'arm_r': (-66, 12), 'fore_r': -20},         # the kick: forearm up a little more
+    # the wall fake (2026-11-29): thrown backwards, slammed against the wall, sliding down it, sitting slumped
+    'thrown': {'arm_r': -70, 'arm_l': -70, 'fore_r': -20, 'fore_l': -20, 'thigh_r': -25, 'thigh_l': -12,
+               'shin_r': 30, 'shin_l': 18, 'head': 25, '_tilt': 30},
+    'wallhit': {'arm_r': (-20, 0, 55), 'arm_l': (-20, 0, 55), 'fore_r': -10, 'fore_l': -10, 'head': 30},
+    'slide': {'thigh_r': -55, 'thigh_l': -48, 'shin_r': 75, 'shin_l': 68, 'arm_r': (0, 0, 30), 'arm_l': (0, 0, 30),
+              'head': 10, '_ground': True},
+    'sit': {'thigh_r': -88, 'thigh_l': -82, 'shin_r': 6, 'shin_l': 12, 'arm_r': (-10, 0, 15), 'arm_l': (-10, 0, 15),
+            'fore_r': -10, 'fore_l': -10, 'head': -35, '_ground': True},
+}
+WALL_POSES = ('thrown', 'wallhit', 'slide', 'sit')         # only the cube body (CubeThugBody) uses these
+# where the standing body is cut into parts (metres, feet on z = 0; measured from the body's width per height)
+CUT = {
+    'head_z': 1.50, 'head_halfwidth': 0.16,              # above the neck and within the head's width: the head
+    'arm_z': (0.60, 1.42),                               # arms hang between these heights
+    'arm_reach': ((0.95, 0.31), (1.10, 0.24), (None, 0.21)),   # (below this height, the arm starts this far out)
+    'elbow_z': 1.08,                                     # below: forearm and hand; above: upper arm
+    'hip_z': 0.88, 'knee_z': 0.48,                       # below the hip: thigh; below the knee: shin
+}
+TILT_PIVOT = (0.0, 0.10, 0.90)   # the hips: '_tilt' tips the whole body back about here
+GRID_LO = (-0.75, -1.0, 0.0)     # one cube grid for every pose (its low corner), so cubes line up between frames
+WELD_M = 0.0005                  # Meshy vertices closer than this are joined before cutting
+# region(): the placeholder colour bands stay inline on purpose; they go when a textured Meshy export arrives
+# whole-body tips of the standing pose (degrees back about the heels), all frames of stand.md3
+TIPS = {'stand': 0, 'flinch': 8, 'fall1': 35, 'fall2': 65, 'lying': 90}
+
+glb, out = sys.argv[sys.argv.index("--") + 1:][:2]
+os.makedirs(out, exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=glb)
+src = [o for o in bpy.data.objects if o.type == 'MESH'][0]
+rest = bmesh.new(); rest.from_mesh(src.data); rest.transform(src.matrix_world)
+bpy.data.objects.remove(src)
+zs = [v.co.z for v in rest.verts]; k = HEIGHT_M / (max(zs) - min(zs)); z0 = min(zs)
+for v in rest.verts:
+    v.co = Vector((v.co.x * k, v.co.y * k, (v.co.z - z0) * k))
+bmesh.ops.remove_doubles(rest, verts=rest.verts, dist=WELD_M)
+rest.verts.ensure_lookup_table(); rest.faces.ensure_lookup_table()
+
+
+def region(p):
+    """Placeholder colour by where a point is on the STANDING body."""
+    h = p.z / HEIGHT_M; ax = abs(p.x)
+    if h > 0.93: return 'mohawk' if ax < 0.05 else 'skin'
+    if h > 0.84: return 'skin' if ax < 0.11 else 'leather'
+    if h > 0.555: return 'skin' if ax > 0.21 else 'leather'
+    if h > 0.50: return 'skin' if ax > 0.30 else 'belt'
+    if ax > 0.33: return 'metal'
+    if h > 0.10: return 'trousers'
+    return 'boots'
+
+
+def part(p):
+    """Which body part a standing-pose vertex belongs to."""
+    x, z = p.x, p.z
+    side = 'r' if x < 0 else 'l'
+    if z > CUT['head_z'] and abs(x) < CUT['head_halfwidth']:
+        return 'head'
+    reach = next(r for below, r in CUT['arm_reach'] if below is None or z < below)
+    if CUT['arm_z'][0] < z < CUT['arm_z'][1] and abs(x) > reach:
+        return ('fore_' if z < CUT['elbow_z'] else 'arm_') + side
+    if z < CUT['hip_z']:
+        return ('shin_' if z < CUT['knee_z'] else 'thigh_') + side
+    return 'body'
+
+
+face_col = [COLOURS[region(f.calc_center_median())] for f in rest.faces]
+vert_part = [part(v.co) for v in rest.verts]
+
+
+def rot(name, spec):
+    """Matrix turning a part about its own joint; spec is degrees about x, or (about x, about z[, out to the side])."""
+    t = tuple(spec) if isinstance(spec, tuple) else (spec,)
+    ax, az, ay = (t + (0, 0))[:3]
+    c = Vector(JOINT[PIVOT[name]])
+    side = 1 if name.endswith('_r') else -1
+    R = Matrix.Rotation(math.radians(ay * side), 4, 'Y') @ Matrix.Rotation(math.radians(az * side), 4, 'Z') \
+        @ Matrix.Rotation(math.radians(ax), 4, 'X')
+    return Matrix.Translation(c) @ R @ Matrix.Translation(-c)
+
+
+def posed_tree(pose):
+    mats = {}
+    for name in PIVOT:
+        m = rot(name, pose[name]) if name in pose else Matrix.Identity(4)
+        mats[name] = mats[PARENT[name]] @ m if name in PARENT else m
+    bm = rest.copy()
+    bm.verts.ensure_lookup_table()
+    for v, pname in zip(bm.verts, vert_part):
+        if pname in mats:
+            v.co = mats[pname] @ v.co
+    if pose.get('_tilt'):
+        c = Vector(TILT_PIVOT)
+        T = Matrix.Translation(c) @ Matrix.Rotation(math.radians(-pose['_tilt']), 4, 'X') @ Matrix.Translation(-c)
+        for v in bm.verts: v.co = T @ v.co
+    if pose.get('_ground'):
+        low = min(v.co.z for v in bm.verts)
+        for v in bm.verts: v.co.z -= low
+    bm.normal_update()
+    return BVHTree.FromBMesh(bm), bm
+
+
+DIRS = [Vector(d) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+LO = Vector(GRID_LO)
+
+
+def cubes(pose_name):
+    tree, bm = posed_tree(POSES[pose_name])
+    xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; zz = [v.co.z for v in bm.verts]
+    i0, i1 = int((min(xs) - LO.x) / CUBE_M) - 1, int((max(xs) - LO.x) / CUBE_M) + 1
+    j0, j1 = int((min(ys) - LO.y) / CUBE_M) - 1, int((max(ys) - LO.y) / CUBE_M) + 1
+    k1 = int((max(zz) - LO.z) / CUBE_M) + 1
+    vox = {}
+    for i in range(i0, i1 + 1):
+        for j in range(j0, j1 + 1):
+            for kz in range(0, k1 + 1):
+                p = LO + Vector(((i + 0.5) * CUBE_M, (j + 0.5) * CUBE_M, (kz + 0.5) * CUBE_M))
+                loc, nrm, fi, dist = tree.find_nearest(p)
+                if loc is None: continue
+                ok = dist < NEAR * CUBE_M
+                if not ok:
+                    inside = 0
+                    for d in DIRS:
+                        hit = tree.ray_cast(p, d)
+                        if hit[0] is not None and hit[1].dot(d) > 0: inside += 1
+                    ok = inside >= 4
+                if ok:
+                    vox[(j, -i, kz)] = face_col[fi]   # cubekit Space: voxel (px, py, pz) -> Blender (-py, px, pz)
+    bm.free()
+    print("pose", pose_name, "cubes", len(vox))
+    return vox
+
+
+specs = [(name, cubes(name), (0, 0, 0)) for name in POSES]
+objs = ckbl.make_objects(specs, None, os.path.join(out, "thug_skin.png"), ckbl.Space(CUBE_M, (0, 0, 0)))
+
+# ---- MD3: GZDoom world models want +X forward, +Y left, +Z up. He faces Blender -y, his left is Blender +x.
+unit = GAME_HEIGHT / ACTOR_SCALE / HEIGHT_M
+PATH = "models/cubethug"
+
+
+def export(name, tips):
+    ob = objs[name]; me = ob.data; uvl = me.uv_layers.active.data
+    pts = [v.co + LO for v in me.vertices]          # cubekit put grid cell (i, j, k) at (i, j, k) * CUBE_M
+    back = max(q.y for q in pts)                    # falling backwards turns about the back of the heels
+    frames = [[] for _ in tips]; uvs = []
+    for poly in me.polygons:
+        loops = list(poly.loop_indices)
+        for t in range(1, len(loops) - 1):
+            for li in (loops[0], loops[t], loops[t + 1]):
+                p = pts[me.loops[li].vertex_index]
+                for fi, deg in enumerate(tips):
+                    T = Matrix.Translation((0, back, 0)) @ Matrix.Rotation(math.radians(-deg), 4, 'X') \
+                        @ Matrix.Translation((0, -back, 0))
+                    q = T @ p; nn = (T.to_3x3() @ poly.normal).normalized()
+                    frames[fi].append(((-q.y * unit, q.x * unit, q.z * unit), (-nn.y, nn.x, nn.z)))
+                uvs.append(tuple(uvl[li].uv))
+    tris = [(a, a + 1, a + 2) for a in range(0, len(uvs), 3)]
+    nsurf, nv, nt = write_md3(os.path.join(out, name + ".md3"), name, frames, (tris, uvs), PATH + "/thug_skin.png")
+    print("md3", name, len(frames), "frames", nsurf, "surfaces", nt, "tris")
+    return nsurf
+
+
+models = [('stand', list(TIPS.values()))] + [(n, [0]) for n in POSES if n != 'stand']
+nsurfs = [export(n, tips) for n, tips in models]
+for i, name in enumerate(POSES):                    # side by side in the .blend, for looking at
+    objs[name].location = LO + Vector((i * 1.4, 0, 0))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "thug_test.blend"))
+idx = {n: i for i, (n, _) in enumerate(models)}
+tip = {n: i for i, n in enumerate(TIPS)}
+FRAMES = {'V': ('stand', 'stand'), 'A': ('walk1', None), 'B': ('walk2', None), 'C': ('walk3', None),
+          'D': ('walk4', None), 'W': ('aimhalf', None), 'E': ('aim', None), 'F': ('fire', None),
+          'G': ('stand', 'flinch'), 'H': ('stand', 'flinch'), 'I': ('stand', 'fall1'), 'J': ('stand', 'fall2')}
+for f in 'KLMNOPQRSTU':
+    FRAMES[f] = ('stand', 'lying')
+# One Model block per pose model: with all models in one block the engine drew every one of them on every frame
+# (seen in the game 2026-11-29: eight thugs on top of each other). Each block knows only its own model 0.
+lines = ["// Vulture Thug cube test (2026-11-29). Generated by cube_thug.py."]
+for i, (n, _) in enumerate(models):
+    fl = ["   FrameIndex VUL1 %s 0 %d" % (f, tip[t] if t else 0) for f, (m, t) in sorted(FRAMES.items()) if m == n]
+    if not fl:
+        continue                                    # the wall poses: only the cube body uses them
+    lines += ["Model PistolThug", "{", '   Path "%s"' % PATH, '   Model 0 "%s.md3"' % n]
+    lines += ['   SurfaceSkin 0 %d "thug_skin.png"' % s for s in range(nsurfs[i])]
+    lines += ["   Scale 1.0 1.0 1.0", "   AngleOffset 0", "   NOINTERPOLATION"] + fl + ["}", ""]
+# the wall fake's cube body (zscript.txt: CubeThugBody) on its own sprite name CTHG
+BODY = {'A': ('thrown', 0), 'B': ('wallhit', 0), 'C': ('slide', 0), 'D': ('sit', 0), 'E': ('stand', tip['lying'])}
+for f, (n, fr) in sorted(BODY.items()):
+    lines += ["Model CubeThugBody", "{", '   Path "%s"' % PATH, '   Model 0 "%s.md3"' % n]
+    lines += ['   SurfaceSkin 0 %d "thug_skin.png"' % s for s in range(nsurfs[idx[n]])]
+    lines += ["   Scale 1.0 1.0 1.0", "   AngleOffset 0", "   NOINTERPOLATION",
+              "   FrameIndex CTHG %s 0 %d" % (f, fr), "}", ""]
+import struct, zlib
+def png_chunk(tag, data):
+    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+PIXEL = (b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+         + png_chunk(b"IDAT", zlib.compress(bytes(5))) + png_chunk(b"IEND", b""))   # MODELDEF needs the sprite to exist
+with zipfile.ZipFile(os.path.join(out, "thug_test.pk3"), "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("modeldef.cubethug", "\n".join(lines))
+    for f in BODY:
+        z.writestr("sprites/CTHG%s0.png" % f, PIXEL)
+    z.write(os.path.join(HERE, "zscript.txt"), "zscript.txt")
+    z.write(os.path.join(HERE, "mapinfo.txt"), "mapinfo.txt")
+    for n, _ in models:
+        z.write(os.path.join(out, n + ".md3"), "%s/%s.md3" % (PATH, n))
+    z.write(os.path.join(out, "thug_skin.png"), PATH + "/thug_skin.png")
+print("pk3", os.path.join(out, "thug_test.pk3"))

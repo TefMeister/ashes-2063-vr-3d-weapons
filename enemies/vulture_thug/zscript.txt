@@ -1,0 +1,141 @@
+version "4.0"
+
+// The wall fake (2026-11-29, Workshop, TEST). A Vulture Thug killed by a shotgun is thrown away from the shooter as a
+// cube body; if it reaches a wall it is put with its back against it and slides down to sit; if not, it lands on
+// its back. Ashes' own actor is not changed: its body is hidden and the cube body is a separate actor.
+
+class CubeThugBody : Actor
+{
+	const BACK_GAP = 11;        // map units from the wall to the body's centre: his back (0.34 m) at 31 units a metre
+	const CHEST = 24;           // height the look-ahead for walls is made at
+	const SLIDE_TICS = 8;       // how long each of the hit and slide poses is held
+	bool done;
+
+	Default
+	{
+		Radius 8;
+		Height 16;
+		Scale 0.8;              // the PistolThug's own scale; the model was sized for it
+		Mass 80;
+		Gravity 1.0;
+		-SOLID
+		+DROPOFF
+		+NOTELEPORT
+		+NOBLOCKMONST
+		+MOVEWITHSECTOR
+	}
+
+	States
+	{
+	Spawn:
+		CTHG A -1;              // thrown backwards through the air
+		Stop;
+	Wall:
+		CTHG B 6;               // slammed flat against the wall
+		CTHG C 8;               // sliding down it
+		CTHG D -1;              // sitting slumped against it
+		Stop;
+	Land:
+		CTHG E -1;              // no wall: on his back on the floor
+		Stop;
+	}
+
+	const MIN_WALL = 40;        // a step lower than this is not a wall to sit against (2026-11-29: a dirt mound's edge was)
+
+	// Is what the look-ahead hit something to be slammed against? Solid walls and high ledges are; low steps are not.
+	bool IsWall(FLineTraceData d)
+	{
+		Line l = d.HitLine;
+		if (!l || !l.backsector) return true;
+		if (d.LinePart != Side.bottom) return true;
+		double f1 = l.frontsector.floorplane.ZatPoint(d.HitLocation.xy);
+		double f2 = l.backsector.floorplane.ZatPoint(d.HitLocation.xy);
+		return max(f1, f2) - floorz > MIN_WALL;
+	}
+
+	override void Tick()
+	{
+		if (!done)
+		{
+			double sp = vel.xy.Length();
+			if (sp > 0.5)
+			{
+				FLineTraceData d;
+				double ang = VectorAngle(vel.x, vel.y);
+				if (LineTrace(ang, sp + BACK_GAP, 0, TRF_THRUACTORS, CHEST, data: d) && d.HitType == FLineTraceData.TRACE_HitWall && IsWall(d))
+				{
+					Vector2 n = (d.HitLine.delta.y, -d.HitLine.delta.x).Unit();
+					if (n dot (cos(ang), sin(ang)) > 0) n = -n;         // the side of the wall he came from
+					SetOrigin((d.HitLocation.xy + n * BACK_GAP, pos.z), true);
+					vel = (0, 0, min(vel.z, 0.));
+					angle = VectorAngle(n.x, n.y);                        // facing out of the wall
+					A_SprayDecal("BloodSplat", 64, (0, 0, CHEST), (-n.x, -n.y, 0));
+					done = true;
+					SetStateLabel("Wall");
+				}
+			}
+			if (!done && pos.z <= floorz && sp < 4 && !InStateSequence(CurState, ResolveState("Land")))
+			{
+				SetStateLabel("Land");                                   // landed and nearly stopped: lie there
+			}
+		}
+		Super.Tick();
+	}
+}
+
+class CubeThugEvents : EventHandler
+{
+	Array<Actor> hidden;
+
+	// A shotgun kill: the shooter holds a shotgun AND the damage came from its pellets. The game's shotguns are hitscan
+	// (A_FireBullets with "hitpuff"), so the inflictor is the shooter, the puff or nothing - never a missile - and the
+	// damage never carries DMG_EXPLOSION. This keeps a barrel, grenade or rocket kill (shotgun in hand) off the wall throw.
+	// Not told apart: a kick or punch while holding a shotgun (see the README, "Guessed / not done").
+	static bool IsShotgunKill(WorldEvent e)
+	{
+		if (e.DamageFlags & DMG_EXPLOSION) return false;
+		Actor inf = e.Inflictor;
+		if (inf && inf != e.DamageSource && inf.bMISSILE) return false;
+		return IsShotgun(e.DamageSource);
+	}
+
+	static bool IsShotgun(Actor src)
+	{
+		if (!src || !src.player || !src.player.ReadyWeapon) return false;
+		String w = src.player.ReadyWeapon.GetClassName();
+		w = w.MakeLower();
+		return w.IndexOf("pump") >= 0 || w.IndexOf("sawed") >= 0 || w.IndexOf("shotgun") >= 0;
+	}
+
+	// Fired just before the engine calls Die() on a kill (p_interaction.cpp), so the body still stands here.
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		Actor t = e.Thing;
+		if (!t || t.health > 0 || t.bINVISIBLE || t.GetClassName() != 'PistolThug') return;
+		Actor src = e.DamageSource;
+		if (!IsShotgunKill(e)) return;
+		double dist = src.Distance2D(t);
+		double push = clamp(16 - dist / 40, 6, 16);                      // close range throws him harder
+		Vector2 dir = (t.pos.xy - src.pos.xy).Unit();
+		Actor b = Actor.Spawn("CubeThugBody", t.pos);
+		if (!b) return;
+		b.angle = t.AngleTo(src);                                       // facing the shooter, flying backwards
+		b.vel = (dir * push, 5);
+		t.bINVISIBLE = true;
+		t.A_SetRenderStyle(0, STYLE_None);
+		hidden.Push(t);
+	}
+
+	override void WorldTick()
+	{
+		for (int i = hidden.Size() - 1; i >= 0; i--)
+		{
+			Actor t = hidden[i];
+			if (!t) { hidden.Delete(i); continue; }
+			// a close shotgun kill would gib him (XDeath): keep the plain death instead, so no gibs fly off the cube body
+			State x = t.ResolveState("XDeath");
+			if (x && t.InStateSequence(t.CurState, x)) t.SetStateLabel("Death");
+			hidden.Delete(i);
+		}
+	}
+}

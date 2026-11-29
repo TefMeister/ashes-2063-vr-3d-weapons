@@ -1,0 +1,39 @@
+version "4.0"
+
+// thug_preview: a TEST helper (2026-11-29, Workshop), loaded only by the test launcher, never shipped.
+// Puts a row of Vulture Thugs in front of the player, each held still on one sprite frame, so every
+// model frame can be looked at in one picture. Phase 1 (first 5 s): idle, walk 1-4, half aim, aim, fire.
+// Phase 2: pain, falling 1, falling 2, lying, lying. The player is made invisible to monsters.
+class ThugPreview : EventHandler
+{
+	Array<Actor> row;
+	int t;
+
+	void Show(string frames, PlayerPawn p)
+	{
+		for (int i = 0; i < row.Size(); i++) if (row[i]) row[i].Destroy();
+		row.Clear();
+		int n = frames.Length();
+		for (int i = 0; i < n; i++)
+		{
+			double side = (i - (n - 1) / 2.0) * 36;
+			Vector3 pos = p.Vec3Angle(120, p.angle) + (Actor.AngleToVector(p.angle - 90, side), 0);
+			Actor a = Actor.Spawn("PistolThug", pos);
+			if (!a) continue;
+			a.angle = p.angle + 180;
+			a.frame = frames.ByteAt(i) - 65;
+			a.tics = -1;
+			row.Push(a);
+		}
+	}
+
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		t++;
+		if (t == 5) { p.player.cheats |= CF_NOTARGET; Show("VABCDWEF", p); }
+		if (t == 175) Show("GIJLL", p);
+		for (int i = 0; i < row.Size(); i++) if (row[i]) row[i].tics = -1;
+	}
+}
