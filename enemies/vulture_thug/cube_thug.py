@@ -15,7 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, "..", "..", "kit")         # this repo's weapons kit (gz_md3.py)
 CUBEKIT = os.environ.get("CUBEKIT", os.path.join(os.path.expanduser("~"), "github-backups", "blender-cubekit"))
 sys.path.insert(0, CUBEKIT)
-import bl as ckbl                                   # cubekit: Space, make_objects (greedy quads + one atlas)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "sprite3d"))
+import forge_bl                                     # cubekit: _material (unlit picture material, as every cube model)
+import sharp_kit                                    # the guns' mixed cubes: start, chunky
 exec(open(os.path.join(KIT, "gz_md3.py")).read())   # write_md3
 
 # ---- settings -------------------------------------------------------------------------------------------------
@@ -82,8 +84,17 @@ VARIANTS = {
              'classes': ('RevolverThug', 'ThugTalkative2'), 'logic': False,
              'slim': 0.88,            # body width and depth below the neck (the head keeps its size)
              'boots_z': 0.36,         # metres: below this the boots go brown
-             'hair': True, 'cut_thin': True},
+             'hair': True, 'cut_thin': True, 'goggles': True},
 }
+MIX_NEAR = 0.25                   # cubes: in the mixed fill a point this close to the surface counts as inside (thin parts)
+MIX_THIN_NBRS = 3                 # a cell with this few solid neighbours or fewer is kept whole (thin bars and their bends)
+# the goon's goggles, in the standing head's metres (eyes measured from close-up pictures of the smooth body); front_y
+# (the face's front at the eyes) is measured from the mesh when the script runs
+GOGGLES = {'eye_x': 0.036, 'eye_z': 1.655, 'lens_r': 0.022, 'rim_r': 0.030, 'bridge_h': 0.006,
+           'stand_out': 0.016,    # how far the lenses stand in front of the face
+           'sink': 0.012,         # and how far they reach back into it (so no gap shows)
+           'strap_z': (1.641, 1.669), 'strap_out': 0.014,
+           'lens': (26, 32, 30), 'shine': (112, 124, 118), 'rim': (78, 76, 62), 'strap': (74, 70, 40)}
 SLIM_RAMP = (1.45, 1.55)          # metres: the slimming fades out from here up to the neck
 SLIM_Y_MID = 0.08                 # the body's front-to-back middle, what the depth is slimmed toward
 BOOT_BROWN = (1.55, 1.00, 0.55)   # a boot's brightness times these, plus BOOT_LIFT: leather brown
@@ -101,6 +112,7 @@ THIN_AREAS = (((0.04, 0.80), (-0.40, 0.40), (0.30, 0.86)),            # x, y, z:
 glb, out = sys.argv[sys.argv.index("--") + 1:][:2]
 VARIANT = (sys.argv[sys.argv.index("--") + 1:] + ['thug'] * 3)[2]
 V = VARIANTS[VARIANT]
+EXTRAS = bool(V.get('hair') or V.get('goggles'))
 os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=glb)
@@ -192,6 +204,10 @@ face_rest = [f.calc_center_median() for f in rest.faces]     # where each face s
 # at y -0.05, back of the head at 0.16, the sides at x +-0.10, the shaved crown at z 1.75. A fit to the head's points
 # took in the nose and came out a hat brim.
 SKULL = (Vector((0.0, 0.055, SKULL_Z)), Vector((0.10, 0.105, 0.15)))
+_ev = [v.co.y for v in rest.verts
+       if abs(abs(v.co.x) - GOGGLES['eye_x']) < 0.012 and abs(v.co.z - GOGGLES['eye_z']) < 0.012]
+GOGGLES['front_y'] = min(_ev) if _ev else -0.05
+print("face front at the eyes, y =", round(GOGGLES['front_y'], 3))
 
 
 def _byte(c):
@@ -270,6 +286,61 @@ def in_box(p, box):
     return all(lo <= p[a] <= hi for a, (lo, hi) in enumerate(box))
 
 
+CORNERS9 = [(0.5, 0.5, 0.5)] + [(a, b, c) for a in (0.05, 0.95) for b in (0.05, 0.95) for c in (0.05, 0.95)]
+
+
+def hair_at(q):
+    """The goon's hair cap at a point of the standing head (q), or None: a round cap one HAIR_PAD outside the skull,
+    down to the hairline; ginger-brown in half-cube flecks."""
+    centre, radii = SKULL
+    pad = HAIR_PAD * CUBE_M
+    e = ((q.x - centre.x) / (radii.x + pad)) ** 2 + ((q.y - centre.y) / (radii.y + pad)) ** 2 \
+        + ((q.z - centre.z) / (radii.z + pad)) ** 2
+    f0, f1, b0, b1 = HAIRLINE
+    t = min(1.0, max(0.0, (q.y - b0) / (b1 - b0)))
+    if e > 1.0 or q.z <= f0 + (f1 - f0) * t:
+        return None
+    hx, hy, hz = (int(math.floor(v / (CUBE_M * 0.5))) for v in q)
+    h = 0.55 * _hash01(hx // 2, hy // 2, hz // 2, 3) + 0.45 * _hash01(hx, hy, hz, 7)
+    return tuple(int(HAIR[0][a] + (HAIR[1][a] - HAIR[0][a]) * h) for a in range(3))
+
+
+def goggles_at(q):
+    """The goon's basic goggles at a point of the standing head (q), or None (Tefa 2026-11-29: "the revolver thug needs
+    basic goggles", as the game's VUL2 wears): two round dark lenses in rims over the eyes, a bridge, a strap round
+    the head."""
+    g = GOGGLES
+    y0, y1 = g['front_y'] - g['stand_out'], g['front_y'] + g['sink']
+    if y0 <= q.y <= y1:
+        for sx in (-1, 1):
+            d = math.hypot(q.x - sx * g['eye_x'], q.z - g['eye_z'])
+            if d < g['lens_r']:
+                shine = (q.x - sx * g['eye_x']) * sx > g['lens_r'] * 0.3 and q.z - g['eye_z'] > g['lens_r'] * 0.3
+                return g['shine'] if shine and q.y < y0 + g['stand_out'] * 0.5 else g['lens']
+            if d < g['rim_r']:
+                return g['rim']
+        if abs(q.x) < g['eye_x'] and abs(q.z - g['eye_z']) < g['bridge_h']:
+            return g['rim']
+    if g['strap_z'][0] < q.z < g['strap_z'][1] and q.y > y0 + g['stand_out']:
+        centre, radii = SKULL
+        pad = g['strap_out']
+        e = ((q.x - centre.x) / (radii.x + pad)) ** 2 + ((q.y - centre.y) / (radii.y + pad)) ** 2
+        if 0.70 <= e <= 1.0:
+            return g['strap']
+    return None
+
+
+def extra_at(q):
+    """What the variant adds at a point of the standing body: goggles over hair, else None."""
+    if V.get('goggles'):
+        c = goggles_at(q)
+        if c:
+            return c
+    if V.get('hair'):
+        return hair_at(q)
+    return None
+
+
 def goon_cells(cells, head):
     """The goon's changes on one pose's cells {(i, j, k): (colour, face)}: thin bits shaved, mohawk out, hair cap on,
     brown boots. Areas are tested on the standing body (each cube's nearest face's place there)."""
@@ -281,33 +352,29 @@ def goon_cells(cells, head):
         for c in gone:
             del cells[c]
         print("   shaved thin cubes:", len(gone))
-    if V.get('hair') and SKULL:
-        centre, radii = SKULL
-        pad = HAIR_PAD * CUBE_M
-        rx, ry, rz = radii.x + pad, radii.y + pad, radii.z + pad
-        inv = head.inverted()
+    if V.get('hair'):
         for c in [c for c, (col, fi) in cells.items()
                   if face_rest[fi].z > 1.50 and col[1] > 1.25 * col[0] and col[1] > 1.25 * col[2]]:
             del cells[c]                                  # the green mohawk
-        hp = head @ centre; r = max(rx, ry, rz) / CUBE_M + 1
+    if EXTRAS:                                            # hair cap and goggles: cells they reach become solid
+        inv = head.inverted()
+        hp = head @ SKULL[0]; r = (max(SKULL[1]) + (HAIR_PAD + 1) * CUBE_M) / CUBE_M + 1
         ci, cj, ck = int((hp.x - LO.x) / CUBE_M), int((hp.y - LO.y) / CUBE_M), int((hp.z - LO.z) / CUBE_M)
-        f0, f1, b0, b1 = HAIRLINE
         n = 0
         for i in range(int(ci - r), int(ci + r) + 1):
             for j in range(int(cj - r), int(cj + r) + 1):
                 for k in range(max(0, int(ck - r)), int(ck + r) + 1):
-                    q = inv @ (LO + Vector(((i + 0.5) * CUBE_M, (j + 0.5) * CUBE_M, (k + 0.5) * CUBE_M)))
-                    e = ((q.x - centre.x) / rx) ** 2 + ((q.y - centre.y) / ry) ** 2 + ((q.z - centre.z) / rz) ** 2
-                    t = min(1.0, max(0.0, (q.y - b0) / (b1 - b0)))
-                    if e <= 1.0 and q.z > f0 + (f1 - f0) * t:
-                        h = 0.55 * _hash01(i // 2, j // 2, k // 2, 3) + 0.45 * _hash01(i, j, k, 7)
-                        col = tuple(int(HAIR[0][a] + (HAIR[1][a] - HAIR[0][a]) * h) for a in range(3))
-                        cells[(i, j, k)] = (col, cells.get((i, j, k), (None, 0))[1])
-                        n += 1
-        print("   hair cubes:", n)
+                    if (i, j, k) in cells:
+                        continue
+                    for a, b, c in CORNERS9:
+                        col = extra_at(inv @ (LO + Vector(((i + a) * CUBE_M, (j + b) * CUBE_M, (k + c) * CUBE_M))))
+                        if col:
+                            cells[(i, j, k)] = (col, -1); n += 1
+                            break
+        print("   hair and goggle cubes added:", n)
     if V.get('boots_z'):
         for c, (col, fi) in list(cells.items()):
-            if face_rest[fi].z < V['boots_z']:
+            if fi >= 0 and face_rest[fi].z < V['boots_z']:
                 l = _lum(col)
                 cells[c] = (tuple(min(255, int(l * BOOT_BROWN[a] + BOOT_LIFT[a])) for a in range(3)), fi)
 
@@ -342,13 +409,93 @@ def cubes(pose_name):
     bm.free()
     if VARIANT != 'thug':
         goon_cells(cells, head)
-    vox = {(j, -i, kz): col for (i, j, kz), (col, fi) in cells.items()}   # cubekit Space: (px, py, pz) -> (-py, px, pz)
-    print("pose", pose_name, "cubes", len(vox))
-    return vox
+    m = mixed(pose_name, cells, tree, head)
+    print("pose", pose_name, "cells", len(cells), "cubes by size", m.counts())
+    return m
 
 
-specs = [(name, cubes(name), (0, 0, 0)) for name in POSES]
-objs = ckbl.make_objects(specs, None, os.path.join(out, VARIANT + "_skin.png"), ckbl.Space(CUBE_M, (0, 0, 0)))
+def mixed(pose_name, cells, tree, head):
+    """The pose in the guns' mixed cubes (sprite3d/sharp_kit.chunky; Tefa 2026-11-29: "when we mod these older games
+    and create assets like these, i always mean different size cubes"): double cubes inside and on flat parts, whole
+    cubes on flat surfaces, half cubes on curves. Forge units are this grid's cells: x = i, y = j, z = k.
+    The shape is the cells (after the variant's cuts) refined by the posed mesh and the variant's added shapes."""
+    m = sharp_kit.start(VARIANT + "_" + pose_name)
+    inv = head.inverted()
+
+    def world(x, y, z):
+        return LO + Vector((x * CUBE_M, y * CUBE_M, z * CUBE_M))
+
+    def inside(x, y, z):
+        c = (math.floor(x), math.floor(y), math.floor(z))
+        if c not in cells:
+            return False
+        nbrs = sum(1 for d in NB6 if (c[0] + d[0], c[1] + d[1], c[2] + d[2]) in cells)
+        if nbrs == 6:
+            return True
+        if nbrs <= MIX_THIN_NBRS:                         # a thin bit (the crowbar's bar): the cell stays whole
+            return True
+        p = world(x, y, z)
+        if EXTRAS and extra_at(inv @ p):
+            return True
+        loc, nrm, fi, dist = tree.find_nearest(p)
+        if loc is None:
+            return False
+        if dist < MIX_NEAR * CUBE_M:
+            return True
+        return sum(1 for d in DIRS if (lambda h: h[0] is not None and h[1].dot(d) > 0)(tree.ray_cast(p, d))) >= 4
+
+    def col(x, y, z):
+        if EXTRAS:
+            e = extra_at(inv @ world(x, y, z))
+            if e:
+                return e
+        c = (math.floor(x), math.floor(y), math.floor(z))
+        return cells[c][0] if c in cells else (60, 60, 60)
+
+    ks = list(cells)
+    lo = [min(c[a] for c in ks) - 1 for a in range(3)]
+    hi = [max(c[a] for c in ks) + 2 for a in range(3)]
+    sharp_kit.chunky(m, inside, (lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]), col, part='body')
+    return m
+
+
+def to_objects(models):
+    """Every pose's model as one Blender object, all on one palette picture (the skin), like forge_bl.build."""
+    faces = {n: m.faces() for n, m in models.items()}
+    pal = {}
+    for fs in faces.values():
+        for _, _, _, rgb in fs:
+            pal.setdefault(tuple(int(round(c)) for c in rgb), len(pal))
+    side = max(1, math.ceil(math.sqrt(len(pal))))
+    img = bpy.data.images.new(VARIANT + "_palette", side, side, alpha=False)
+    px = [0.0] * (side * side * 4)
+    for rgb, i in pal.items():
+        px[i * 4:i * 4 + 4] = [rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0, 1.0]
+    img.pixels.foreach_set(px)
+    img.filepath_raw = os.path.join(out, SKIN); img.file_format = 'PNG'; img.save()
+    mat = forge_bl._material(VARIANT + "_cubes", img)
+    objs = {}
+    for n, fs in faces.items():
+        verts, polys, uvs = [], [], []
+        for _, corners, d, rgb in fs:
+            i = pal[tuple(int(round(c)) for c in rgb)]
+            uv = ((i % side) + 0.5) / side, ((i // side) + 0.5) / side
+            pts = [Vector(c) * CUBE_M for c in corners]
+            if (pts[1] - pts[0]).cross(pts[2] - pts[0]).dot(Vector(d)) < 0:
+                pts.reverse()
+            polys.append([len(verts) + t for t in range(4)]); verts += pts; uvs += [uv] * 4
+        me = bpy.data.meshes.new(VARIANT + "_" + n)
+        me.from_pydata([tuple(p) for p in verts], [], polys); me.update()
+        me.uv_layers.new(name="UVMap").data.foreach_set("uv", [c for uv in uvs for c in uv])
+        me.materials.append(mat)
+        ob = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(ob)
+        objs[n] = ob
+    print("palette colours", len(pal), "skin", side, "x", side)
+    return objs
+
+
+SKIN = VARIANT + "_skin.png"
+objs = to_objects({name: cubes(name) for name in POSES})
 
 # ---- MD3: GZDoom world models want +X forward, +Y left, +Z up. He faces Blender -y, his left is Blender +x.
 unit = GAME_HEIGHT / ACTOR_SCALE / HEIGHT_M

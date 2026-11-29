@@ -72,6 +72,16 @@ Built 2026-11-29 on the Build PC from the same Meshy body (`cube_thug.py ... goo
 
 ![the goon](vulture_thug/renders/goon_views.png)
 
+## Mixed cube sizes and the goon's goggles (2026-11-29, Build PC)
+
+Tefa: "when we mod these older games and create assets like these, i always mean different size cubes". Both thugs now go through the guns' mixed fill (`sprite3d/sharp_kit.chunky`): double cubes inside and on flat parts, whole cubes on flat faces, half cubes on curves. The one-size cells still decide the shape (cuts, hair, boots); inside them the posed mesh and the added shapes decide each half cube. Cells with three or fewer solid neighbours stay whole, so thin bars (the crowbar) do not break up. The goon got basic goggles (Tefa: "the revolver thug needs basic goggles"): two round dark lenses with rims and a shine, a bridge, an olive strap round the head (`goggles_at`, `GOGGLES`).
+
+Cost: about 30,000-50,000 triangles a pose (the one-size build was 6,000-9,500) in 23-37 MD3 surfaces. Not yet measured in the headset with several on screen.
+
+![mixed thug](vulture_thug/renders/mixed_thug.png) ![mixed goon](vulture_thug/renders/mixed_goon.png)
+
+**Next: real motion from Meshy.** The Meshy desktop agent rigs a human or four-legged model and animates it from its motion-capture library; a skill on the Build PC (`~/.meshy/skills/ashes-enemy-handoff`) tells it which actions and where to save (`D:/Ashes 2063/3D blender/meshy handoff/<enemy>/`). The builder will then sample those frames instead of the hand-bent poses.
+
 ## Install for a test (not a release)
 
 Into the Ashes 2063 folder that holds `3DWeapons\`: the built `thug_test.pk3` in `3DWeapons\enemies\`, and a launcher
