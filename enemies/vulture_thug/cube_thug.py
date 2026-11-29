@@ -3,7 +3,8 @@
 # The smooth Meshy body is cut into parts (thighs, shins, upper arms, forearms) by where each vertex is, each pose turns
 # the parts at measured joints, and every pose is turned into cubes on its own (stop-motion: fresh cubes each frame).
 # Shape: a cube is solid if its centre is inside the mesh (6-ray vote) or within NEAR cubes of the surface.
-# Colour: the Meshy file has none (untextured generate step), so PLACEHOLDER colours by body region, from the sprite.
+# Colour: from Meshy's own texture when the .glb has one (the "texture" export; 2026-11-29 Build PC, read like the
+# guns'); the untextured "generate" export falls back to PLACEHOLDER colours by body region, from the sprite.
 # Out: thug_test.pk3 = one MD3 per pose + one skin + MODELDEF on the game's own VUL1 frames.
 import bpy, bmesh, sys, os, math, zipfile
 from mathutils import Vector, Matrix
@@ -80,7 +81,37 @@ zs = [v.co.z for v in rest.verts]; k = HEIGHT_M / (max(zs) - min(zs)); z0 = min(
 for v in rest.verts:
     v.co = Vector((v.co.x * k, v.co.y * k, (v.co.z - z0) * k))
 bmesh.ops.remove_doubles(rest, verts=rest.verts, dist=WELD_M)
+bmesh.ops.triangulate(rest, faces=rest.faces)
 rest.verts.ensure_lookup_table(); rest.faces.ensure_lookup_table()
+
+
+def base_colour_image(ob_mats):
+    """The image feeding the material's Base Color, or None (the untextured 'generate' export)."""
+    for m in ob_mats:
+        if not (m and m.node_tree):
+            continue
+        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if b and b.inputs[0].links and getattr(b.inputs[0].links[0].from_node, 'image', None):
+            return b.inputs[0].links[0].from_node.image
+    return None
+
+
+# ---- Meshy's own paint, read the way the guns are (sprite3d/meshy_kit.py, Tefa 2026-11-29: "the same sort of style
+# as the weapons"): the texture shrunk, read at the nearest surface point, half the cube's own colour and half its
+# BLOCK's, so it reads blocky and not photo-smooth; plus the guns' small cube-to-cube brightness wobble.
+TEX_SIDE = 512               # the 2048 texture shrunk to this before reading (the guns: 256 for a much smaller thing)
+SMUDGE = 0.5                 # share of the cube's own colour; the rest is its block's (meshy_kit.SMUDGE)
+BLOCK = 2                    # cubes per colour block (a thug cube is already about one sprite pixel; the guns use 3)
+WOBBLE = 0.05                # each cube a little lighter or darker than its neighbour, up to this share
+_img = base_colour_image(bpy.data.materials)
+TEX = None
+if _img is not None:
+    small = _img.copy(); small.scale(TEX_SIDE, TEX_SIDE)
+    _px = small.pixels[:]
+    TEX = [(_px[i], _px[i + 1], _px[i + 2]) for i in range(0, len(_px), 4)]
+    _uv = rest.loops.layers.uv.active
+    face_uv = [tuple(lp[_uv].uv.copy().to_3d() for lp in f.loops) for f in rest.faces]
+print("colour:", "Meshy texture" if TEX else "placeholder regions (untextured file)")
 
 
 def region(p):
@@ -111,6 +142,32 @@ def part(p):
 
 face_col = [COLOURS[region(f.calc_center_median())] for f in rest.faces]
 vert_part = [part(v.co) for v in rest.verts]
+
+
+def _byte(c):
+    return int(round(255 * min(1.0, max(0.0, c))))
+
+
+def tex_at(tree, bm, p):
+    """Meshy's paint at the surface point nearest p, on the POSED mesh (its faces keep the rest pose's UVs)."""
+    from mathutils.geometry import barycentric_transform
+    loc, nrm, fi, dist = tree.find_nearest(p)
+    a, b, c = (lp.vert.co for lp in bm.faces[fi].loops)
+    ua, ub, uc = face_uv[fi]
+    u = barycentric_transform(loc, a, b, c, ua, ub, uc)
+    s = min(TEX_SIDE - 1, max(0, int((u.x % 1.0) * TEX_SIDE)))
+    t = min(TEX_SIDE - 1, max(0, int((u.y % 1.0) * TEX_SIDE)))
+    return TEX[t * TEX_SIDE + s]
+
+
+def cube_colour(tree, bm, cell, p):
+    """One cube's colour from the texture: half its own, half its block's, then the wobble."""
+    i, j, kz = cell
+    bc = LO + Vector(((math.floor(i / BLOCK) + 0.5) * BLOCK * CUBE_M, (j + 0.5) * CUBE_M,
+                      (math.floor(kz / BLOCK) + 0.5) * BLOCK * CUBE_M))
+    own, blk = tex_at(tree, bm, p), tex_at(tree, bm, bc)
+    w = 1.0 + WOBBLE * (2.0 * ((i * 73856093 ^ j * 19349663 ^ kz * 83492791) % 1000) / 999.0 - 1.0)
+    return tuple(_byte((blk[n] * (1 - SMUDGE) + own[n] * SMUDGE) * w) for n in range(3))
 
 
 def rot(name, spec):
@@ -151,6 +208,7 @@ LO = Vector(GRID_LO)
 
 def cubes(pose_name):
     tree, bm = posed_tree(POSES[pose_name])
+    bm.faces.ensure_lookup_table()
     xs = [v.co.x for v in bm.verts]; ys = [v.co.y for v in bm.verts]; zz = [v.co.z for v in bm.verts]
     i0, i1 = int((min(xs) - LO.x) / CUBE_M) - 1, int((max(xs) - LO.x) / CUBE_M) + 1
     j0, j1 = int((min(ys) - LO.y) / CUBE_M) - 1, int((max(ys) - LO.y) / CUBE_M) + 1
@@ -170,7 +228,8 @@ def cubes(pose_name):
                         if hit[0] is not None and hit[1].dot(d) > 0: inside += 1
                     ok = inside >= 4
                 if ok:
-                    vox[(j, -i, kz)] = face_col[fi]   # cubekit Space: voxel (px, py, pz) -> Blender (-py, px, pz)
+                    # cubekit Space: voxel (px, py, pz) -> Blender (-py, px, pz)
+                    vox[(j, -i, kz)] = cube_colour(tree, bm, (i, j, kz), p) if TEX else face_col[fi]
     bm.free()
     print("pose", pose_name, "cubes", len(vox))
     return vox

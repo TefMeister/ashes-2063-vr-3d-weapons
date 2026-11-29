@@ -47,8 +47,12 @@ the headset `[hypothesis]`.
 
 ![the wall poses](vulture_thug/renders/wall_poses_side.png)
 
+**Real colours (2026-11-29, Build PC):** the textured Meshy export (`Meshy_AI_9mm_punk_20261129_texture.glb`, same mesh as the generate export, so every joint and pose carries over) is read the way the guns are: the texture shrunk to 512, read at the nearest surface point of each posed cube, half the cube's own colour and half its 2-cube block's, and a small cube-to-cube brightness wobble. The untextured file still gets the placeholder colours. Pictures: `vulture_thug/renders/textured_*.png`.
+
+![textured, six views](vulture_thug/renders/textured_six_views.png)
+
 **Guessed / not done** `[hypothesis]`:
-- The colours are PLACEHOLDERS by body area (the Meshy file had no texture). A textured Meshy export fixes it.
+- Colours: from the texture since 2026-11-29 (above); not yet seen in the game or the headset.
 - The pose angles are by eye; joints split cleanly, so knees and shoulders can look torn close up. The aimed pistol
   tilts a little up. Meshy's own rigging could give smoother poses to voxelise.
 - Not worn in the headset yet. Whether the throw and timing feel right in VR is the open question.
