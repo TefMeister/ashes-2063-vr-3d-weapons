@@ -1,0 +1,99 @@
+version "4.10"
+
+// light_test: a TEST helper (2026-11-29, Build PC), loaded only for the lighting comparison, never shipped.
+// At the map's start the player looks in four directions (0, 90, 180, 270 degrees), holds each for two seconds,
+// the frame times of the second half are averaged ("lighttest: view ..." in the log), then the engine's own
+// screenshot is taken (Level.MakeScreenShot, so it works behind other windows). "lighttest: done" at the end.
+class LightTest : EventHandler
+{
+	const HOLD = 70;            // tics per view
+	const FIRST = 35;           // the first view starts here (the level has settled)
+	const VIEWS = 4;
+
+	Actor src;                  // the light source the views circle round (none: the four turns at the start)
+
+	// The nearest burning thing that carries a light (the fire-lights pack) or a light placed in the map.
+	void FindLight(PlayerPawn p)
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		double best = 1e9;
+		while (a = Actor(it.Next()))
+		{
+			Name c = a.GetClassName();
+			if (c == 'PROPBurningDrum' || c == 'FirePatch' || c == 'Firewood' || a is 'DynamicLight')
+			{
+				double d = p.Distance3D(a);
+				if (d < best) { best = d; src = a; }
+			}
+		}
+		if (!src || best > 1024)
+		{   // none near the start (MAP01): put one of the game's burning drums 160 units ahead, for the test only
+			src = Actor.Spawn("PROPBurningDrum", p.Vec3Angle(160, p.angle));
+			if (src) Console.Printf("lighttest: placed a burning drum 160 units ahead");
+		}
+		if (src) Console.Printf("lighttest: light source %s at (%.0f %.0f %.0f), %.0f units away", src.GetClassName(), src.pos.x, src.pos.y, src.pos.z, p.Distance3D(src));
+		else Console.Printf("lighttest: no light source found, turning at the start");
+	}
+
+	// Stand on one of four sides of the light, as far as fits (192, 144 or 96 units), looking at it.
+	void Orbit(PlayerPawn p, int v)
+	{
+		static const double DIST[] = { 192, 144, 96 };
+		for (int i = 0; i < 3; i++)
+		{
+			Vector3 at = src.Vec3Angle(DIST[i], v * 90 + 45);
+			at.z = p.CurSector ? Level.PointInSector(at.xy).floorplane.ZatPoint(at.xy) : at.z;
+			if (p.pos.xy != at.xy && p.TeleportMove(at, true, false) && p.CheckSight(src)) break;
+		}
+		p.angle = p.AngleTo(src);
+		p.pitch = 8;
+	}
+
+	ui double lastMs;
+	ui double sumMs;
+	ui int frames;
+	ui int phase;
+
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		int t = level.maptime;
+		if (t == 2)
+		{
+			p.player.cheats |= CF_NOTARGET | CF_GODMODE;
+			FindLight(p);
+		}
+		if (t < FIRST) return;
+		int v = (t - FIRST) / HOLD;
+		if (v < VIEWS)
+		{
+			if (src) Orbit(p, v);
+			else { p.angle = v * 90; p.pitch = 0; }
+			p.vel = (0, 0, p.vel.z);
+			if ((t - FIRST) % HOLD == HOLD - 2) Level.MakeScreenShot();
+		}
+		if (t == FIRST + VIEWS * HOLD + 10) Console.Printf("lighttest: done");
+	}
+
+	override void RenderOverlay(RenderEvent e)
+	{
+		double now = MSTimeF();
+		int t = level.maptime;
+		int v = (t - FIRST) / HOLD;
+		int inView = (t - FIRST) % HOLD;
+		if (t >= FIRST && v < VIEWS && inView > HOLD / 2 && inView < HOLD - 3 && lastMs > 0)
+		{
+			if (v != phase) { phase = v; sumMs = 0; frames = 0; }
+			sumMs += now - lastMs;
+			frames++;
+		}
+		if (t >= FIRST && v < VIEWS && inView == HOLD - 3 && frames > 0)
+		{
+			Console.Printf("lighttest: view %d angle %d avg %.2f ms (%.0f fps) over %d frames", v, v * 90, sumMs / frames, 1000.0 * frames / sumMs, frames);
+			frames = 0; sumMs = 0;
+		}
+		lastMs = now;
+	}
+}
