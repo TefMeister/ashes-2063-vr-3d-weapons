@@ -103,6 +103,25 @@ class CubeGoonBody : CubeThugBody
 	}
 }
 
+// The red shotgun thug's cube body (2026-12-01, Build PC): the same throw, on its own model (sprite CTRD, red_test.pk3).
+class CubeRedBody : CubeThugBody
+{
+	States
+	{
+	Spawn:
+		CTRD A -1;
+		Stop;
+	Wall:
+		CTRD B 6;
+		CTRD C 8;
+		CTRD D -1;
+		Stop;
+	Land:
+		CTRD E -1;
+		Stop;
+	}
+}
+
 class CubeThugEvents : EventHandler
 {
 	Array<Actor> hidden;
@@ -128,11 +147,12 @@ class CubeThugEvents : EventHandler
 	}
 
 	// Which cube body a dying thug becomes: the revolver one (and its talkative copy) the goon's, the 9mm ones the
-	// thug's; any other enemy (the shotgun thug derives from PistolThug but has its own look) none.
+	// thug's, the shotgun thug (red jacket, own model since 2026-12-01) its own; any other enemy none.
 	static Name BodyFor(Actor t)
 	{
 		if (t is 'RevolverThug') return 'CubeGoonBody';
 		Name c = t.GetClassName();
+		if (c == 'shotgunthug') return 'CubeRedBody';     // the red shotgun thug (2026-12-01)
 		if (c == 'PistolThug' || c == 'ThugTalkative' || c == 'ThugTalkative3') return 'CubeThugBody';
 		return 'None';
 	}

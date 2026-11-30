@@ -89,7 +89,20 @@ VARIANTS = {
              'slim': 0.88,            # body width and depth below the neck (the head keeps its size)
              'boots_z': 0.36,         # metres: below this the boots go brown
              'hair': True, 'cut_thin': True, 'goggles': True},
+    # red = the shotgun thug (shotgunthug, sprite VUL3; DeadBandit and GibbedBandit show its death frames). Tefa
+    # 2026-12-01: his own Meshy body (red leather jacket, A-pose, rigged and animated by the Meshy app) and "the red one
+    # needs a pump action shotgun and some animations like the other thugs". The Meshy pump shotgun is put between his
+    # hands in every frame (gun_place).
+    'red': {'path': 'models/cubered', 'sprite': 'VUL3', 'body': ('CubeRedBody', 'CTRD'), 'pk3': 'red_test.pk3',
+            'classes': ('shotgunthug', 'DeadBandit', 'GibbedBandit'), 'logic': False,
+            'gun': os.path.join(HERE, '..', '..', 'sprite3d', 'meshy', 'ashes_shotgun_meshy_2026-11-15.glb')},
 }
+# the red thug's gun (metres; Meshy guns point the muzzle down -x with the gun's right toward +y: meshy_kit.Meshy)
+GUN_LEN = 0.95                    # a pump shotgun, stock to muzzle
+GUN_GRIP = (0.30, -0.18)          # where the right hand holds it: this share of the length from the stock end, and this
+                                  # share of its height below the middle (the pistol grip behind the trigger); by eye
+PALM_M = 0.07                     # from the wrist (the hand bone's start) along the hand to the middle of the palm
+TWO_HANDS_M = (0.12, 0.75)        # hands this far apart: both on the gun, it points from the right hand to the left
 # --anim: the moments of Meshy's moves that become the game's frames (picked from the move sheet, 2026-11-29; the game
 # holds each for its tics and steps to the next: stop-motion). (action, frame at 24 a second).
 MESHY_COMMON = {
@@ -107,6 +120,16 @@ MESHY_AIM = {
              'fire': ('Walk_Forward_While_Shooting_inplace', 11)},
     'goon': {'aimhalf': ('Cowboy_Quick_Draw_Shooting', 25), 'aim': ('Walk_Forward_While_Shooting_inplace', 0),
              'fire': ('Walk_Forward_While_Shooting_inplace', 11)},   # the quick draw's aim held the gun across the chest
+}
+# the red thug's own moves (Meshy library, rifle moves for an unseen gun; ordered from the Meshy app 2026-12-01).
+# (part of the move's name, share of the way through it): names are matched loosely, whatever the export calls them.
+MESHY_RED = {
+    'stand': ('Lower_Weapon', 0.0),                       # ready stance, gun held low across the body
+    'walk1': ('Slow_Walk_Reload_inplace', 0.0), 'walk2': ('Slow_Walk_Reload_inplace', 0.25),
+    'walk3': ('Slow_Walk_Reload_inplace', 0.5), 'walk4': ('Slow_Walk_Reload_inplace', 0.75),
+    'aim': ('Walk_Backward_with_Gun', 0.0),
+    'fire': ('Run_and_Shoot', 0.35),
+    'aimhalf': ('Slow_Walk_Reload', 0.5),                 # W: the pump after each shot (the game plays SHOTGR there)
 }
 MESHY_FRAMES = {'V': 'stand', 'A': 'walk1', 'B': 'walk2', 'C': 'walk3', 'D': 'walk4', 'W': 'aimhalf', 'E': 'aim',
                 'F': 'fire', 'G': 'pain1', 'H': 'pain2', 'I': 'fall1', 'J': 'fall2'}
@@ -287,11 +310,14 @@ def tex_at(tree, bm, p):
     from mathutils.geometry import barycentric_transform
     loc, nrm, fi, dist = tree.find_nearest(p)
     a, b, c = (lp.vert.co for lp in bm.faces[fi].loops)
-    ua, ub, uc = face_uv[fi]
+    gun = fi >= NBODY
+    if gun and not GUN_TEX:
+        return (0.12, 0.11, 0.10)                     # an untextured gun: dark metal
+    ua, ub, uc = GUN_FACE_UV[fi - NBODY] if gun else face_uv[fi]
     u = barycentric_transform(loc, a, b, c, ua, ub, uc)
     s = min(TEX_SIDE - 1, max(0, int((u.x % 1.0) * TEX_SIDE)))
     t = min(TEX_SIDE - 1, max(0, int((u.y % 1.0) * TEX_SIDE)))
-    return TEX[t * TEX_SIDE + s]
+    return (GUN_TEX if gun else TEX)[t * TEX_SIDE + s]
 
 
 def cube_colour(tree, bm, cell, p):
@@ -315,12 +341,81 @@ def rot(name, spec):
     return Matrix.Translation(c) @ R @ Matrix.Translation(-c)
 
 
+def find_action(key):
+    """An action by name, or the shortest whose name holds key (case, spaces and underscores ignored)."""
+    if key in bpy.data.actions:
+        return bpy.data.actions[key]
+    norm = lambda t: ''.join(ch for ch in t.lower() if ch.isalnum())
+    k = norm(key)
+    hits = sorted((a for a in bpy.data.actions if k in norm(a.name)), key=lambda a: (len(a.name), a.name))
+    if not hits:
+        raise SystemExit("no Meshy move named like %r; the moves in the file: %s" % (key, [a.name for a in bpy.data.actions]))
+    return hits[0]
+
+
+GUN = None
+if V.get('gun'):
+    # the gun in its own place: origin at the grip, +x to the muzzle, +y its left, +z its top, GUN_LEN long
+    _before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=V['gun'])
+    _gobs = [o for o in bpy.data.objects if o not in _before and o.type == 'MESH']
+    GUN = bmesh.new()
+    for o in _gobs:
+        _me = o.data.copy(); _me.transform(o.matrix_world); GUN.from_mesh(_me); bpy.data.meshes.remove(_me)
+    _gimg = base_colour_image([sl.material for o in _gobs for sl in o.material_slots])
+    for o in [o for o in bpy.data.objects if o not in _before]:
+        bpy.data.objects.remove(o)
+    bmesh.ops.remove_doubles(GUN, verts=GUN.verts, dist=WELD_M)
+    bmesh.ops.triangulate(GUN, faces=GUN.faces)
+    GUN.transform(Matrix.Rotation(math.pi, 4, 'Z'))           # muzzle to +x, the gun's left to +y
+    _gx = [v.co.x for v in GUN.verts]; _gz = [v.co.z for v in GUN.verts]; _gy = [v.co.y for v in GUN.verts]
+    _gk = GUN_LEN / (max(_gx) - min(_gx))
+    _grip = Vector((min(_gx) + GUN_GRIP[0] * (max(_gx) - min(_gx)), (min(_gy) + max(_gy)) / 2,
+                    (min(_gz) + max(_gz)) / 2 + GUN_GRIP[1] * (max(_gz) - min(_gz))))
+    GUN.transform(Matrix.Scale(_gk, 4) @ Matrix.Translation(-_grip))
+    GUN.faces.ensure_lookup_table()
+    _guv = GUN.loops.layers.uv.active
+    GUN_FACE_UV = [tuple(lp[_guv].uv.copy().to_3d() for lp in f.loops) for f in GUN.faces]
+    GUN_TEX = None
+    if _gimg is not None:
+        _gs = _gimg.copy(); _gs.scale(TEX_SIDE, TEX_SIDE); _gp = _gs.pixels[:]
+        GUN_TEX = [(_gp[i], _gp[i + 1], _gp[i + 2]) for i in range(0, len(_gp), 4)]
+    print("gun:", len(GUN.faces), "faces,", "textured" if GUN_TEX else "untextured", ", scale", round(_gk, 3))
+NBODY = len(rest.faces)           # faces past this in a posed mesh are the gun's
+
+
+def gun_place(D):
+    """Where the gun sits in this frame: grip in the right palm; pointing at the left palm when both hands are on it,
+    else along the right forearm; its top toward up."""
+    def at(name, tail=False):
+        pb = ARM.pose.bones[name]
+        return D @ SCALE @ ARM.matrix_world @ (pb.tail if tail else pb.head)
+    rh, rt, lh, re = at('RightHand'), at('RightHand', True), at('LeftHand'), at('RightForeArm')
+    palm = rh + (rt - rh).normalized() * PALM_M
+    lpalm = lh + (at('LeftHand', True) - lh).normalized() * PALM_M
+    f = lpalm - palm
+    if not (TWO_HANDS_M[0] < f.length < TWO_HANDS_M[1]):
+        f = rh - re
+    f.normalize()
+    up = Vector((0, 0, 1)) - f * f.z
+    if up.length < 1e-3:
+        up = Vector((0, -1, 0))
+    up.normalize()
+    left = up.cross(f)
+    M = Matrix((f, left, up)).transposed().to_4x4()
+    return Matrix.Translation(palm) @ M
+
+
 def posed_meshy(spec):
     """One moment of a Meshy move: (action name, frame). The skin as the skeleton bends it, scaled like the rest pose,
     slid back over the spot (the game moves the enemy itself, so a move's own travel is taken out at the hips), and
     the head's transform for the variant's added shapes (hair, goggles)."""
     action, frame = spec
-    ARM.animation_data.action = bpy.data.actions[action]
+    act = find_action(action)
+    ARM.animation_data.action = act
+    if isinstance(frame, float):                      # a share of the way through the move
+        f0, f1 = act.frame_range
+        frame = int(round(f0 + frame * (f1 - f0)))
     bpy.context.scene.frame_set(frame)
     bpy.context.view_layer.update()
     bm = evaluated(SRC); bm.transform(SCALE)
@@ -331,7 +426,11 @@ def posed_meshy(spec):
     pb = ARM.pose.bones['Head']
     head = D @ SCALE @ ARM.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted() @ ARM.matrix_world.inverted() \
         @ SCALE.inverted()
-    bm.verts.ensure_lookup_table(); bm.normal_update()
+    if GUN is not None:                                # the shotgun, after the body's faces (index NBODY on)
+        g = GUN.copy(); g.transform(gun_place(D))
+        _tmp = bpy.data.meshes.new("gun_tmp"); g.to_mesh(_tmp); g.free()
+        bm.from_mesh(_tmp); bpy.data.meshes.remove(_tmp)
+    bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); bm.normal_update()
     return BVHTree.FromBMesh(bm), bm, head
 
 
@@ -586,7 +685,9 @@ def to_objects(models):
 
 SKIN = VARIANT + "_skin.png"
 if ANIM:
-    POSES = dict(MESHY_COMMON, **MESHY_AIM[VARIANT])
+    # --test-moves: the red thug's body and gun on another rig's moves (the Vulture Thug's), to check the gun early
+    POSES = dict(MESHY_COMMON, **(MESHY_RED if VARIANT == 'red' and '--test-moves' not in _args
+                                  else MESHY_AIM.get(VARIANT, MESHY_AIM['thug'])))
     TIPS = {'stand': 0}
 objs = to_objects({name: cubes(name) for name in POSES})
 
