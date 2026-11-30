@@ -1,0 +1,173 @@
+{
+ "_note": "Meshy words per game picture ('SPRITE LETTER'), written 2026-11-30 after looking at each first-level picture. name = folder name, meshy = the description line.",
+ "VUL3 A": {
+  "name": "shotgun thug",
+  "meshy": "a wasteland raider man holding a pump shotgun, red bandana over the mouth, red mohawk, goggles, brown leather jacket with shoulder pads, dark trousers, worn boots"
+ },
+ "TROO D": {
+  "name": "pit fiend",
+  "meshy": "a hunched mutant beast on two legs, yellow-brown scaly skin, big head with a wide mouth full of teeth, long clawed arms hanging to the ground, thick legs",
+  "kind": "enemy"
+ },
+ "BON2 A": {
+  "name": "armor scrap",
+  "meshy": "a small pile of scrap armour plates: a curved dented metal plate, a strip of leather and a few bolts, lying flat"
+ },
+ "BOX1 A": {
+  "name": "cardboard box",
+  "meshy": "an open brown cardboard box with its flaps up, dented and stained"
+ },
+ "STIM A": {
+  "name": "painkillers jar",
+  "meshy": "a round plastic pill jar with a white label and a red cross, dark blue base, screw lid"
+ },
+ "BAR1 A": {
+  "name": "explosive gas cylinder",
+  "meshy": "a tall dark green gas cylinder with a red warning diamond label, valve on top, dented and scratched"
+ },
+ "CHAR A": {
+  "name": "office chair",
+  "meshy": "a blue cloth office swivel chair with a tall back, on a five-legged base with wheels"
+ },
+ "FEXT A": {
+  "name": "fire extinguisher",
+  "meshy": "a red fire extinguisher with a black hose and handle, white label, scratched paint"
+ },
+ "BOTL A": {
+  "name": "bottle blue",
+  "meshy": "a blue glass bottle with a narrow neck, dusty"
+ },
+ "CLIP A": {
+  "name": "45 ammo box",
+  "meshy": "a long flat cardboard ammunition box with a green end band, a few brass .45 bullets spilled beside it"
+ },
+ "ROCH A": {
+  "name": "rad roach",
+  "meshy": "a giant cockroach the size of a dog, dark brown shell, six long spiky legs, long antennae",
+  "kind": "creature"
+ },
+ "TRSH E": {
+  "name": "trash crumpled grey",
+  "meshy": "a small crumpled piece of grey metal sheet lying on the ground"
+ },
+ "TRSH B": {
+  "name": "trash tyre",
+  "meshy": "an old worn car tyre lying flat on the ground, dirty dark rubber"
+ },
+ "TUFT A": {
+  "name": "grass tuft",
+  "meshy": "a low tuft of dry dead brown grass and twigs spreading out flat"
+ },
+ "LAMP A": {
+  "name": "hanging lamp",
+  "meshy": "a hanging cone-shaped copper ceiling lamp shade on a thin black rod"
+ },
+ "SHEL A": {
+  "name": "shotgun shells",
+  "meshy": "four red plastic shotgun shells with brass ends, three standing and one lying"
+ },
+ "TRSH F": {
+  "name": "trash flat scrap",
+  "meshy": "a small flat piece of crushed grey scrap metal lying on the ground"
+ },
+ "FLGP A": {
+  "name": "flagpole",
+  "meshy": "a thin indoor flagpole on a round base with a folded American flag hanging from it and a gold eagle on top"
+ },
+ "BOTL B": {
+  "name": "bottle green",
+  "meshy": "a green glass wine bottle, dusty"
+ },
+ "BOTL D": {
+  "name": "bottle lying",
+  "meshy": "a green glass bottle with a red and white label lying on its side"
+ },
+ "MONI A": {
+  "name": "old computer",
+  "meshy": "an old beige 1980s computer with a small screen and a keyboard in front"
+ },
+ "TRSH A": {
+  "name": "trash tin can",
+  "meshy": "a crushed grey tin can lying on its side with a little rubbish beside it"
+ },
+ "CAC2 A": {
+  "name": "dead tree thin",
+  "meshy": "a thin dead leafless tree with bare twisted branches, dark grey bark"
+ },
+ "CAC1 A": {
+  "name": "dead tree stump",
+  "meshy": "a tall broken dead tree trunk with a few short snapped branches, dark burnt bark"
+ },
+ "AMMO A": {
+  "name": "9mm ammo",
+  "meshy": "a grey metal ammunition box with a red stripe and a few brass 9mm bullets beside it"
+ },
+ "CPS1 A": {
+  "name": "corpse sitting",
+  "meshy": "a dead ragged man slumped sitting against nothing, head down, torn brown clothes, legs out in front"
+ },
+ "TRSC A": {
+  "name": "metal trash can",
+  "meshy": "a galvanised metal dustbin with ribbed sides and a lid, dented"
+ },
+ "TRSH C": {
+  "name": "trash red can",
+  "meshy": "a crushed red drinks can lying on its side"
+ },
+ "BOTL C": {
+  "name": "bottle black",
+  "meshy": "a black glass liquor bottle with an orange label"
+ },
+ "BRIK A": {
+  "name": "rubble 1",
+  "meshy": "a small low heap of broken bricks and brown rubble"
+ },
+ "MEDI A": {
+  "name": "medical kit",
+  "meshy": "a green and white soft first aid bag with a green cross, zipped, with a handle"
+ },
+ "BRIC A": {
+  "name": "rubble 2",
+  "meshy": "a small round heap of broken bricks and brown rubble"
+ },
+ "BLOK A": {
+  "name": "rubble 3",
+  "meshy": "a low wide pile of broken concrete and brown rubble"
+ },
+ "TRSH H": {
+  "name": "trash paper",
+  "meshy": "a few flat crumpled sheets of dirty paper and plastic on the ground"
+ },
+ "ARM1 A": {
+  "name": "leather armor",
+  "meshy": "a brown leather armour vest with metal plates and red shoulder guards, laid flat"
+ },
+ "TRSH D": {
+  "name": "trash small can",
+  "meshy": "a small grey food tin standing upright, dented"
+ },
+ "BINS A": {
+  "name": "dirty bin",
+  "meshy": "a tall dirty blue-grey plastic bin without a lid, stained and scratched"
+ },
+ "BIKE A": {
+  "name": "motorcycle",
+  "meshy": "a black chopper motorcycle with tall ape-hanger handlebars, long front fork, thin green and red pinstripes, chrome engine and long chrome exhaust pipes, thick rear tyre, worn"
+ },
+ "BKEY A": {
+  "name": "blue pass card",
+  "meshy": "a flat blue plastic security key card with a chip and a printed logo"
+ },
+ "SOUL A": {
+  "name": "regen stim",
+  "meshy": "an injector pen syringe with a red and white body and a red cross"
+ },
+ "HANG A": {
+  "name": "hanged man",
+  "meshy": "a dead man hanging from a rope by the neck, brown jacket, blue jeans, bare feet"
+ },
+ "RADO A": {
+  "name": "old radio",
+  "meshy": "an old black portable cassette radio with an antenna, a speaker grille and buttons"
+ }
+}
