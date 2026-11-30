@@ -1,0 +1,20 @@
+// Cube props (2026-12-01): the game's own pickup/prop classes drawn as cube models instead of their sprites.
+// The engine multiplies a model by the actor's own Scale, so each Scale here undoes it (1 / actor scale).
+
+// .45 box (Tefa's Meshy model), sprite CLIP A, actor scale 0.5
+Model fortyfiveAmmo
+{
+	Path "models/ashes2063/cubeworld"
+	Model 0 "ammo45.md3"
+	Skin 0 "ammo45_skin.png"
+	Scale 2.0 2.0 2.0
+	FrameIndex CLIP A 0 0
+}
+Model fortyfiveBox
+{
+	Path "models/ashes2063/cubeworld"
+	Model 0 "ammo45.md3"
+	Skin 0 "ammo45_skin.png"
+	Scale 2.0 2.0 2.0
+	FrameIndex CLIP A 0 0
+}

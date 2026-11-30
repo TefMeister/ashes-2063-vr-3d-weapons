@@ -1,0 +1,49 @@
+version "4.0"
+
+// proptest: a TEST helper for cube props (2026-12-01), loaded only for tests, never shipped.
+// At the level start, three .45 boxes are put on the floor 56 units ahead (turned 0, 45 and 90 degrees) and the
+// player is ignored by monsters. Views (each prints "cubeview: N"): 0 standing, 1 looking down at them, 2 closer and
+// lower, 3 from the side, 4 close-up.
+class CubePropTest : EventHandler
+{
+	Vector3 spot;
+	double a0;
+
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		int t = Level.maptime;
+		if (t == 2)
+		{
+			p.player.cheats |= CF_NOTARGET;
+			a0 = p.angle;
+			// face the most open direction (the start of MAP01 faces a wall)
+			double best = 0, bestd = -1;
+			for (double a = 0; a < 360; a += 15)
+			{
+				FLineTraceData d;
+				p.LineTrace(a, 600, 0, TRF_THRUACTORS, 24, data: d);
+				if (d.Distance > bestd) { bestd = d.Distance; best = a; }
+			}
+			p.angle = best;
+			a0 = best;
+			spot = p.pos + (Actor.AngleToVector(best, 56), 0);
+			for (int i = 0; i < 3; i++)
+			{
+				Vector3 at = spot + (Actor.AngleToVector(best + 90, (i - 1) * 18), 0);
+				let b = Actor.Spawn("fortyfiveAmmo", at);
+				if (b) b.angle = best + i * 45;
+			}
+		}
+		if (t < 70 || (t - 70) % 105 != 0) return;
+		int n = (t - 70) / 105;
+		if (n > 4) return;
+		if (n == 0) { p.pitch = 10; }
+		if (n == 1) { p.pitch = 40; }
+		if (n == 2) { p.SetOrigin(spot - (Actor.AngleToVector(a0, 30), 0), false); p.angle = a0; p.pitch = 45; }
+		if (n == 3) { p.SetOrigin(spot + (Actor.AngleToVector(a0 + 90, 40), 0), false); p.angle = a0 - 90; p.pitch = 35; }
+		if (n == 4) { p.SetOrigin(spot - (Actor.AngleToVector(a0, 16), 0), false); p.angle = a0; p.pitch = 60; }
+		Console.Printf("cubeview: %d", n);
+	}
+}

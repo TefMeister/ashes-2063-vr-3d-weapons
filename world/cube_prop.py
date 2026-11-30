@@ -1,0 +1,311 @@
+# Cube prop: one Meshy (or other free) .glb -> a mixed-size cube model the game draws in place of a sprite thing.
+# 2026-12-01, Build PC. First use: the .45 ammo box (Tefa's Meshy model).
+#   blender -b --factory-startup --python cube_prop.py -- <model.glb> <out folder> <name> <length in map units>
+#       [--up z|y] [--turn <degrees about up>]
+# Out: <out>/<name>.md3 + <name>_skin.png (one texel per colour), and a line of facts for MODELDEF.
+#
+# The guns' rule (Tefa 2026-11-29, "always mean different size cubes"): double cubes where a 2x2x2 block is solid,
+# whole cubes on the rest, and half cubes where the surface cuts through a cube (curves, thin parts).
+# Shape: a point is inside if most of six rays from it hit the mesh from behind (Meshy meshes are not always closed).
+# Colour: the model's own texture at the nearest surface point; half the cube's own, half its 3-cube block's, plus a
+# small wobble (the guns' smudge look). Units: map units, model centred on x/y with its bottom on z = 0.
+import bpy, bmesh, sys, os, math, struct, zlib
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+exec(open(os.path.join(HERE, "..", "kit", "gz_md3.py")).read())   # write_md3
+MAX_SURFACE_VERTS = 60000        # GZDoom reads at most 32 surfaces; big surfaces are fine (cube_thug.py)
+
+# ---- settings ----
+CELLS_LONG = 56                  # whole cubes along the longest side (.45 box: the label reads from about 50; 2026-12-01)
+TEX_SIDE = 1024                  # texture shrunk to this before reading (256 turned the .45 label to mush, 2026-12-01)
+SMUDGE = 0.75                    # share of the cube's own colour; the rest is its block's (0.5 blurred print)
+BLOCK = 3                        # whole cubes per colour block
+WOBBLE = 0.05                    # each cube a little lighter or darker, up to this share
+QUANT = 4                        # colours rounded to this step so the skin stays small
+
+args = sys.argv[sys.argv.index("--") + 1:]
+GLB, OUT, NAME, LENGTH = args[0], os.path.abspath(args[1]), args[2], float(args[3])
+UP = args[args.index("--up") + 1] if "--up" in args else "z"
+TURN = float(args[args.index("--turn") + 1]) if "--turn" in args else 0.0
+os.makedirs(OUT, exist_ok=True)
+
+# ---- load and place ----
+for o in list(bpy.data.objects):
+    bpy.data.objects.remove(o)
+bpy.ops.import_scene.gltf(filepath=GLB)
+meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+deps = bpy.context.evaluated_depsgraph_get()
+bm = bmesh.new()
+uv_ok = True
+images = []
+for o in meshes:
+    me = o.evaluated_get(deps).to_mesh()
+    me.transform(o.matrix_world)
+    bm.from_mesh(me)
+    for slot in o.material_slots:
+        m = slot.material
+        if m and m.use_nodes:
+            for n in m.node_tree.nodes:
+                if n.type == 'BSDF_PRINCIPLED':
+                    lk = n.inputs['Base Color'].links
+                    if lk and lk[0].from_node.type == 'TEX_IMAGE':
+                        images.append(lk[0].from_node.image)
+bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+bmesh.ops.triangulate(bm, faces=bm.faces)
+# glTF comes in z-up already in Blender; --up y turns a y-up model upright
+if UP == "y":
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.pi / 2, 3, 'X'))
+if TURN:
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.radians(TURN), 3, 'Z'))
+lo = Vector((min(v.co.x for v in bm.verts), min(v.co.y for v in bm.verts), min(v.co.z for v in bm.verts)))
+hi = Vector((max(v.co.x for v in bm.verts), max(v.co.y for v in bm.verts), max(v.co.z for v in bm.verts)))
+size = hi - lo
+k = LENGTH / max(size)
+for v in bm.verts:
+    v.co = Vector(((v.co.x - (lo.x + hi.x) / 2) * k, (v.co.y - (lo.y + hi.y) / 2) * k, (v.co.z - lo.z) * k))
+bm.verts.ensure_lookup_table()
+bm.faces.ensure_lookup_table()
+tree = BVHTree.FromBMesh(bm)
+uvl = bm.loops.layers.uv.active
+C = LENGTH / CELLS_LONG                      # whole cube edge, map units
+ext = size * k
+
+# ---- texture ----
+TEX = None
+if images and uvl:
+    img = images[0].copy()
+    img.scale(TEX_SIDE, TEX_SIDE)
+    TEX = (list(img.pixels[:]), TEX_SIDE)
+
+
+def lin2srgb(c):
+    return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def outer_hit(p):
+    """The nearest place where a ray from p leaves the model (its outer skin): hollow models (a card box) have an inside
+    wall too, and reading the nearest surface there lost the printed outside (the .45 label, 2026-12-01)."""
+    best = None
+    for d in DIRS:
+        loc, nrm, fi, dist = tree.ray_cast(p, d, 10 * LENGTH)
+        if loc is not None and nrm.dot(d) > 0 and (best is None or dist < best[3]):
+            best = (loc, nrm, fi, dist)
+    return best
+
+
+def tex_at(p):
+    hit = outer_hit(p)
+    loc, nrm, fi, d = hit if hit and hit[3] < 3 * C else tree.find_nearest(p)
+    if fi is None or TEX is None:
+        return (128, 128, 128)
+    f = bm.faces[fi]
+    a, b, c = (l.vert.co for l in f.loops)
+    ua, ub, uc = (Vector((l[uvl].uv.x, l[uvl].uv.y, 0)) for l in f.loops)
+    uv = barycentric_transform(loc, a, b, c, ua, ub, uc)
+    px, side = TEX
+    x = int((uv.x % 1.0) * side) % side
+    y = int((uv.y % 1.0) * side) % side
+    i = (y * side + x) * 4
+    return tuple(int(255 * min(1, max(0, px[i + j]))) for j in range(3))   # Blender holds image pixels as sRGB bytes/255
+
+
+DIRS = [Vector(d) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+
+
+FILL_HITS = 5     # props: a point closed in by the model on this many of six sides is filled (hollow box, can, bin)
+
+
+def inside(p):
+    votes = hits = 0
+    for d in DIRS:
+        hit = tree.ray_cast(p, d, 10 * LENGTH)
+        if hit[0] is not None:
+            hits += 1
+            if hit[1].dot(d) > 0:
+                votes += 1
+    if votes >= 4 or hits >= FILL_HITS:
+        return True
+    loc, nrm, fi, dist = tree.find_nearest(p)
+    return dist is not None and dist < C * 0.25
+
+
+# the grid starts exactly at the model's own corner, so flat sides fall on cube faces (whole cubes there, as the guns)
+nx, ny, nz = (int(math.ceil(e / C - 1e-6)) for e in ext)
+ox, oy = -ext.x / 2, -ext.y / 2
+
+
+def centre(i, j, kk, s=1.0):
+    return Vector((ox + (i + 0.5 * s) * C, oy + (j + 0.5 * s) * C, (kk + 0.5 * s) * C))
+
+
+solid = {}
+for i in range(nx):
+    for j in range(ny):
+        for kk in range(nz):
+            if inside(centre(i, j, kk)):
+                solid[(i, j, kk)] = True
+print(f"cube_prop {NAME}: {len(solid)} whole cells, cube {C:.3f} map units")
+
+# ---- mixed sizes ----
+DOUBLE_PLAIN = 9.0    # a 2x2x2 block becomes one double cube only if its colours spread less than this (0-255):
+                      # big cubes on plain parts, small ones where there is print or detail (the .45 label, 2026-12-01)
+
+
+def plain(block):
+    cols = [tex_at(centre(*c)) for c in block]
+    return max(max(c[n] for c in cols) - min(c[n] for c in cols) for n in range(3)) < DOUBLE_PLAIN * 2.5
+
+cubes = []          # (x0, y0, z0, edge, colour source point)
+used = set()
+for (i, j, kk) in sorted(solid):
+    if i % 2 or j % 2 or kk % 2:
+        continue
+    block = [(i + a, j + b, kk + c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+    if all(c in solid for c in block) and plain(block):
+        x0, y0, z0 = ox + i * C, oy + j * C, kk * C
+        cubes.append((x0, y0, z0, 2 * C))
+        used.update(block)
+for (i, j, kk) in solid:
+    if (i, j, kk) in used:
+        continue
+    halves = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)
+              if inside(Vector((ox + (i + 0.25 + 0.5 * a) * C, oy + (j + 0.25 + 0.5 * b) * C, (kk + 0.25 + 0.5 * c) * C)))]
+    if len(halves) >= 6 or len(halves) == 0:      # mostly inside: one whole cube
+        cubes.append((ox + i * C, oy + j * C, kk * C, C))
+    else:
+        for a, b, c in halves:
+            cubes.append((ox + (i + 0.5 * a) * C, oy + (j + 0.5 * b) * C, (kk + 0.5 * c) * C, C / 2))
+
+
+def h01(i, j, kk):
+    n = (i * 73856093) ^ (j * 19349663) ^ (kk * 83492791)
+    return ((n & 0xffff) / 65535.0)
+
+
+def colour(x0, y0, z0, e):
+    p = Vector((x0 + e / 2, y0 + e / 2, z0 + e / 2))
+    own = tex_at(p)
+    bi, bj, bk = (int(math.floor(v / (BLOCK * C))) for v in (p.x, p.y, p.z))
+    bp = Vector(((bi + 0.5) * BLOCK * C, (bj + 0.5) * BLOCK * C, (bk + 0.5) * BLOCK * C))
+    blk = tex_at(bp)
+    w = 1 + WOBBLE * (2 * h01(int(p.x / C * 2), int(p.y / C * 2), int(p.z / C * 2)) - 1)
+    c = [min(255, max(0, (SMUDGE * own[n] + (1 - SMUDGE) * blk[n]) * w)) for n in range(3)]
+    return tuple(int(round(v / QUANT) * QUANT) for v in c)
+
+
+# ---- mesh: faces of each cube not hidden behind another solid point ----
+def covered(p, n, e):
+    q = p + n * (e * 0.5 + C * 0.26)
+    return inside(q) and (Vector((q.x, q.y, q.z)) is not None)
+
+
+FACES = [((1, 0, 0), [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)]), ((-1, 0, 0), [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)]),
+         ((0, 1, 0), [(0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)]), ((0, -1, 0), [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]),
+         ((0, 0, 1), [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]), ((0, 0, -1), [(0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0)])]
+occupied = set()
+for x0, y0, z0, e in cubes:
+    occupied.add((round(x0 / (C / 2)), round(y0 / (C / 2)), round(z0 / (C / 2)), round(e / (C / 2))))
+
+
+def half_cells(x0, y0, z0, e):
+    n = round(e / (C / 2))
+    bx, by, bz = round(x0 / (C / 2)), round(y0 / (C / 2)), round(z0 / (C / 2))
+    return {(bx + a, by + b, bz + c) for a in range(n) for b in range(n) for c in range(n)}
+
+
+filled = set()
+for cb in cubes:
+    filled |= half_cells(*cb)
+
+verts, tris, uvs, colours_of = [], [], [], []
+palette = {}
+for x0, y0, z0, e in cubes:
+    col = colour(x0, y0, z0, e)
+    pi = palette.setdefault(col, len(palette))
+    n = round(e / (C / 2))
+    bx, by, bz = round(x0 / (C / 2)), round(y0 / (C / 2)), round(z0 / (C / 2))
+    for nrm, corners in FACES:
+        # hidden when every half cell just outside this face is filled
+        if nrm[0]:
+            xs = [bx + (n if nrm[0] > 0 else -1)]
+            outside = {(xs[0], by + b, bz + c) for b in range(n) for c in range(n)}
+        elif nrm[1]:
+            ys = by + (n if nrm[1] > 0 else -1)
+            outside = {(bx + a, ys, bz + c) for a in range(n) for c in range(n)}
+        else:
+            zs = bz + (n if nrm[2] > 0 else -1)
+            outside = {(bx + a, by + b, zs) for a in range(n) for b in range(n)}
+        if outside <= filled:
+            continue
+        base = len(verts)
+        for cx, cy, cz in corners:
+            verts.append(((x0 + cx * e, y0 + cy * e, z0 + cz * e), nrm))
+            colours_of.append(pi)
+        tris += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
+
+# skin: one texel per colour, in a square image
+side = 1
+while side * side < len(palette):
+    side *= 2
+pix = bytearray(side * side * 4)
+for col, idx in palette.items():
+    pix[idx * 4:idx * 4 + 4] = bytes((col[0], col[1], col[2], 255))
+uvs = [(((ci % side) + 0.5) / side, 1.0 - ((ci // side) + 0.5) / side) for ci in colours_of]
+
+
+def png(path, w, h, rgba):
+    raw = b"".join(b"\x00" + bytes(rgba[y * w * 4:(y + 1) * w * 4]) for y in range(h))
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+                           + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+png(os.path.join(OUT, NAME + "_skin.png"), side, side, pix)
+write_md3(os.path.join(OUT, NAME + ".md3"), NAME, [verts], (tris, uvs), NAME + "_skin.png")
+sizes = {}
+for *_, e in cubes:
+    sizes[round(e / C, 2)] = sizes.get(round(e / C, 2), 0) + 1
+print(f"cube_prop {NAME}: cubes by size (in whole cubes) {dict(sorted(sizes.items(), reverse=True))}, "
+      f"{len(tris)} triangles, {len(palette)} colours, size {ext.x:.1f} x {ext.y:.1f} x {ext.z:.1f} map units")
+
+
+# ---- preview picture (Blender's quick renderer, three views) ----
+if "--preview" in args:
+    me = bpy.data.meshes.new(NAME)
+    me.from_pydata([v[0] for v in verts], [], tris)
+    attr = me.color_attributes.new("col", 'BYTE_COLOR', 'CORNER')
+    inv = {i: c for c, i in palette.items()}
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            c = inv[colours_of[me.loops[li].vertex_index]]
+            attr.data[li].color_srgb = (c[0] / 255, c[1] / 255, c[2] / 255, 1)
+    ob = bpy.data.objects.new(NAME, me)
+    bpy.context.scene.collection.objects.link(ob)
+    sc = bpy.context.scene
+    try:
+        sc.render.engine = 'BLENDER_WORKBENCH'
+    except TypeError:
+        pass
+    sc.display.shading.light = 'STUDIO'
+    sc.display.shading.color_type = 'VERTEX'
+    sc.render.resolution_x, sc.render.resolution_y = 700, 700
+    sc.render.film_transparent = False
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.data.type = 'ORTHO'
+    cam.data.ortho_scale = max(ext) * 1.3
+    centre_pt = Vector((0, 0, ext.z / 2))
+    shots = []
+    for tag, d in (("iso", Vector((1, -1, 0.8))), ("front", Vector((0, -1, 0.15))), ("side", Vector((1, 0, 0.15)))):
+        cam.location = centre_pt + d.normalized() * LENGTH * 4
+        cam.rotation_euler = (centre_pt - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        f = os.path.join(OUT, f"{NAME}_preview_{tag}.png")
+        sc.render.filepath = f
+        bpy.ops.render.render(write_still=True)
+        shots.append(f)
+    print("cube_prop preview:", ", ".join(shots))

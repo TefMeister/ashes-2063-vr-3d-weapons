@@ -56,6 +56,10 @@ def main():
     files = [os.path.join(HERE, "build", "viewtest.pk3")]
     if mode == "cubes":
         files.insert(0, os.path.join(HERE, "build", "cubeworld_test.pk3"))
+    if mode in ("props", "props_plain"):   # cube props (2026-12-01): three .45 boxes put in front of the player
+        files = [os.path.join(HERE, "build", "proptest.pk3")]
+        if mode == "props":
+            files.insert(0, os.path.join(HERE, "build", "cubeprops_test.pk3"))
     proc = G.launch(extra_files=files, extra_args=("+snd_musicvolume", "0", "+logfile", log))
     h = None
     for _ in range(90):
