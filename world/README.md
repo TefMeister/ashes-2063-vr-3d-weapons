@@ -17,3 +17,12 @@ Tefa's idea: the whole Ashes world made of cubes, like the weapons. Filed in mod
 - So the look has to come from LIGHT on the cube edges (bump maps the engine lights, GLDEFS materials) or real depth
   (a height trick in a material shader, or real cube geometry for props). Paint alone is a dead end at these settings.
 - Not checked: whether our GZDoomVR 4.13.2.2 build draws bump maps; what any of it costs in the headset.
+
+## Second look: one cube per game pixel (`cube_world.py room --pixel`) [verified-live 2026-11-30, n=1, flat]
+
+Tefa, after the first look: *"original looks so much better, can we try the same with the cube sizes the game uses for
+walls and floor in this starting area? so not different cubes"*. Every pixel of the game's own picture is now one cube
+in its exact colour with a soft light and dark edge (picture blown up 4-8x, in the pack's `hires/` folder so the game
+draws it at the original size). Result: the room keeps its original look; close to a wall the pixels show as small
+raised squares, from a few steps away it looks like the original. Not yet seen by Tefa in the game or in the headset;
+in the headset it is still paint on a flat wall.

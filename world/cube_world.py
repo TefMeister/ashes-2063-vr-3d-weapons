@@ -11,6 +11,11 @@ lighter top-left edge and a slightly darker bottom-right edge, so it reads as a 
     python cube_world.py room            -> the first room of MAP01 (the pictures mapread.py --room lists)
     python cube_world.py NAME [NAME ...] -> those pictures
     options: --sheet  also writes a before/after picture sheet to world/build/sheet.png
+             --pixel  ONE cube size: every pixel of the game's own picture is a cube, in its exact colour, with a soft
+                      light and dark edge (Tefa 2026-11-30, after the mixed look: "original looks so much better ...
+                      the cube sizes the game uses ... so not different cubes"). The picture is blown up so the edge
+                      fits inside each pixel and goes in the pack's hires/ folder, which the game draws at the
+                      original's size.
 
 Output: world/build/cubeworld_test.pk3 (load it after the Ashes packs), world/build/png/<NAME>.png.
 """
@@ -129,6 +134,22 @@ def cube(img, s=SETTINGS):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGBA"), blocks
 
 
+def pixel_cubes(img, s=SETTINGS):
+    """Every source pixel becomes a k x k block of its own colour with a soft bevel; k so the result is at most 1024."""
+    a = np.asarray(img).astype(np.float32)
+    h, w = a.shape[:2]
+    k = max(4, min(8, 1024 // max(w, h)))
+    big = np.repeat(np.repeat(a, k, axis=0), k, axis=1)
+    rgb = big[..., :3]
+    yy, xx = np.mgrid[0:h * k, 0:w * k]
+    ly, lx = yy % k, xx % k
+    light = (ly == 0) | (lx == 0)
+    dark = ((ly == k - 1) | (lx == k - 1)) & ~light
+    rgb[light] = np.minimum(rgb[light] * (1 + s["bevel_light"]) + 3, 255)
+    rgb[dark] = rgb[dark] * (1 - s["bevel_dark"])
+    return Image.fromarray(np.clip(big, 0, 255).astype(np.uint8), "RGBA"), k
+
+
 def main():
     args = [x for x in sys.argv[1:] if not x.startswith("--")]
     names = ROOM if (not args or args == ["room"]) else [n.upper() for n in args]
@@ -143,10 +164,15 @@ def main():
             if np.asarray(img)[..., 3].min() < 128:
                 print(f"{n:8s} has see-through parts: left as the game has it")
                 continue
-            cubed, blocks = cube(img)
+            if "--pixel" in sys.argv:
+                cubed, k = pixel_cubes(img)
+                blocks = [(0, 0, 1)] * (img.size[0] * img.size[1])
+                folder = "hires"
+            else:
+                cubed, blocks = cube(img)
+                folder = entry.split("/")[0]
             buf = io.BytesIO()
             cubed.save(buf, "PNG")
-            folder = entry.split("/")[0]
             out.writestr(f"{folder}/{n}.png", buf.getvalue())
             cubed.save(os.path.join(BUILD, "png", f"{n}.png"))
             sizes = {}
