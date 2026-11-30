@@ -26,3 +26,8 @@ in its exact colour with a soft light and dark edge (picture blown up 4-8x, in t
 draws it at the original size). Result: the room keeps its original look; close to a wall the pixels show as small
 raised squares, from a few steps away it looks like the original. Not yet seen by Tefa in the game or in the headset;
 in the headset it is still paint on a flat wall.
+
+## Decision (Tefa 2026-11-30)
+
+The world stays the game's own. Every sprite thing (props, bins, junk, garbage bags, characters) becomes a cube model instead.
+These tools stay for reference; nothing here is to be shipped.
