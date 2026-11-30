@@ -243,6 +243,11 @@ def main():
         kind = {"engine": "prop", "other": "prop"}.get(L["kind"], L["kind"])
         kind = words.get(f"{spr} {letter}", {}).get("kind") or kind
         folder = os.path.join(out, f"{i:03d} {kind} - {W.safe(name)}")
+        # a renamed thing keeps its folder (and any model in it): the old folder of the same number is moved, not left
+        old = [d for d in os.listdir(out) if d.startswith(f"{i:03d} ") and d != os.path.basename(folder)] \
+            if os.path.isdir(out) else []
+        if old and not os.path.exists(folder):
+            os.rename(os.path.join(out, old[0]), folder)
         os.makedirs(folder, exist_ok=True)
         views = {}
         p0, _ = rotation_lump(idx, spr, letter, 0)

@@ -169,5 +169,29 @@
  "RADO A": {
   "name": "old radio",
   "meshy": "an old black portable cassette radio with an antenna, a speaker grille and buttons"
+ },
+ "SEL1 C": {
+  "name": "junk gear",
+  "meshy": "a single rusty brown metal cog gear wheel standing on its edge, worn teeth"
+ },
+ "SEL1 E": {
+  "name": "junk cable",
+  "meshy": "a small spool of copper wire with blue plastic ends, a loose end of wire sticking up"
+ },
+ "SEL1 B": {
+  "name": "junk spares",
+  "meshy": "a small open cardboard box full of scrap metal spare parts: pipes, bolts and nuts sticking out"
+ },
+ "SEL1 A": {
+  "name": "junk tools",
+  "meshy": "a red cloth tool roll with screwdrivers, a wrench and other small hand tools standing up out of it"
+ },
+ "SEL1 D": {
+  "name": "junk nuts",
+  "meshy": "a long steel bolt standing upright next to a large hex nut, scratched grey metal"
+ },
+ "SEL1 F": {
+  "name": "junk pipe",
+  "meshy": "a short thick steel pipe fitting with a flanged open end, scratched grey metal"
  }
 }
