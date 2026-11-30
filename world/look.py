@@ -56,6 +56,9 @@ def main():
     files = [os.path.join(HERE, "build", "viewtest.pk3")]
     if mode == "cubes":
         files.insert(0, os.path.join(HERE, "build", "cubeworld_test.pk3"))
+    if mode == "red":                      # the red shotgun thug (2026-12-01): his pack, the thugs' logic, two posed thugs
+        red = r"D:\Ashes 2063\3D blender\enemies 2026-12-01\red"
+        files = [os.path.join(red, f) for f in ("red_test.pk3", "thug_logic_test.pk3", "red_view.pk3")]
     if mode in ("props", "props_plain"):   # cube props (2026-12-01): three .45 boxes put in front of the player
         files = [os.path.join(HERE, "build", "proptest.pk3")]
         if mode == "props":
