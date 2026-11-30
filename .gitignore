@@ -12,3 +12,4 @@ sprite3d/meshy/*.blend
 # enemies: built packs and models are rebuilt from the scripts
 enemies/**/out/
 *.pk3.tmp
+world/build/
