@@ -29,7 +29,9 @@ PK3 = os.path.join(RES, "Ashes2063Enriched2_23.pk3")
 IWAD = os.path.join(RES, "freedoom-0.12.1", "freedoom2.wad")
 BUILD = os.path.join(HERE, "build")
 
-ROOM = ["ROCK11", "BRIK31", "CONC31", "CEIL5_1", "BAR1", "ROCK31", "RUST11", "RROCK16", "RROCK19", "CEIL1_1"]
+# every wall and floor picture within 350 units of MAP01's start (mapread.py, 2026-11-30), see-through ones left out
+ROOM = ["RROCK19", "HOUS31", "CEIL5_1", "BRIK31", "STEP05", "CONC11", "CONC31", "BRIK21", "IRON71", "SUPPORT",
+        "ROCK11", "RUST21", "RROCK16", "CONC41", "RUST11", "OFIC71", "OFIC72", "CEIL1_1", "ROCK31"]
 
 # --- settings (one table; all by eye, first guesses) ---
 SETTINGS = dict(
@@ -38,8 +40,10 @@ SETTINGS = dict(
     split_share=0.45, # at each size, the busiest share of cubes (most colour detail) is cut into four smaller ones,
                       # so every picture gets a mix of sizes whatever its detail
     split_floor=7.0,  # ...but a cube this flat in colour (spread on a 0-255 scale) is never cut
-    bevel_light=0.10, # top-left edge lighter by this share
-    bevel_dark=0.14,  # bottom-right edge darker by this share
+    bevel_light=0.06, # top-left edge lighter by this share
+    bevel_dark=0.09,  # bottom-right edge darker by this share
+    cube_shade=0.07,  # each cube a little lighter or darker than its neighbours (fixed per spot), so a flat floor
+                      # reads as separate blocks and not as thin grid lines (first look, 2026-11-30)
     min_bevel=4,      # cubes smaller than this get no bevel (it would eat them)
     detail_keep=0.35, # share of the original picture that still shows inside each cube (0 = flat cubes)
 )
@@ -113,7 +117,8 @@ def cube(img, s=SETTINGS):
             continue  # see-through cube (bars, fences): stays see-through
         col = tile[..., :3][solid].mean(axis=0)
         blk = np.empty((th, tw, 4), np.float32)
-        blk[..., :3] = col * (1 - s["detail_keep"]) + tile[..., :3] * s["detail_keep"]
+        shade = 1 + s["cube_shade"] * (((x * 7919 + y * 104729 + size * 31) % 1000) / 500.0 - 1)
+        blk[..., :3] = (col * (1 - s["detail_keep"]) + tile[..., :3] * s["detail_keep"]) * shade
         blk[..., 3] = 255.0 if solid.mean() >= 0.5 else 0.0
         if size >= s["min_bevel"] and blk[0, 0, 3] > 0:
             blk[0, :, :3] = np.minimum(blk[0, :, :3] * (1 + s["bevel_light"]) + 4, 255)
@@ -135,6 +140,9 @@ def main():
     with zipfile.ZipFile(pk3, "w", zipfile.ZIP_DEFLATED) as out:
         for n in names:
             entry, img = load(z, n, pal)
+            if np.asarray(img)[..., 3].min() < 128:
+                print(f"{n:8s} has see-through parts: left as the game has it")
+                continue
             cubed, blocks = cube(img)
             buf = io.BytesIO()
             cubed.save(buf, "PNG")

@@ -1,0 +1,99 @@
+"""Cube-world first look: start Ashes flat in a window at MAP01, picture the start room from five views, close it.
+
+    python look.py cubes     -> with world/build/cubeworld_test.pk3 loaded
+    python look.py plain     -> the game's own pictures, for comparison
+Pictures and the game log go to world/build/look/<cubes|plain>/. The game is closed by its own window close.
+The game window is brought to the front only for each picture (an OpenGL window cannot be copied from behind);
+the window that was in front before gets the focus back after each one.
+"""
+import ctypes
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import gzdrive as G  # noqa: E402
+from PIL import ImageGrab  # noqa: E402
+
+SOM = os.path.join(os.path.expanduser("~"), "github-backups", "_lanes-next-wt", "plugins", "lanes", "tools",
+                   "menu-o-matic", "state_o_matic.py")
+STATES = os.path.join(os.path.expanduser("~"), "github-backups", "ai-game-control-profiles", "routes", "ashes-2063",
+                      "states.json")
+u32 = ctypes.windll.user32
+
+
+def game_window(pid):
+    for h, t in G.all_windows():
+        p = ctypes.c_ulong()
+        u32.GetWindowThreadProcessId(h, ctypes.byref(p))
+        if p.value == pid and " - " in t:
+            return h, t
+    return None, None
+
+
+def shot(h, path):
+    before = u32.GetForegroundWindow()
+    G.fg(h)
+    time.sleep(0.5)
+    r = ctypes.wintypes.RECT()
+    u32.GetWindowRect(h, ctypes.byref(r))
+    ImageGrab.grab((r.left, r.top, r.right, r.bottom), all_screens=True).save(path)
+    if before and before != h:
+        G.fg(before)
+
+
+def main():
+    import ctypes.wintypes  # noqa: F401
+    mode = sys.argv[1] if len(sys.argv) > 1 else "cubes"
+    out = os.path.join(HERE, "build", "look", mode)
+    os.makedirs(out, exist_ok=True)
+    log = os.path.join(out, "game.log")
+    if os.path.exists(log):
+        os.remove(log)
+    files = [os.path.join(HERE, "build", "viewtest.pk3")]
+    if mode == "cubes":
+        files.insert(0, os.path.join(HERE, "build", "cubeworld_test.pk3"))
+    proc = G.launch(extra_files=files, extra_args=("+snd_musicvolume", "0", "+logfile", log))
+    h = None
+    for _ in range(90):
+        time.sleep(1)
+        h, title = game_window(proc.pid)
+        if h or proc.poll() is not None:
+            break
+    if not h:
+        print("NO LEVEL WINDOW; exit code", proc.poll())
+        G.quit(proc)
+        return 1
+    print("window:", title)
+    seen = set()
+    t0 = time.time()
+    verdict_done = False
+    while time.time() - t0 < 60 and len(seen) < 5:
+        time.sleep(0.25)
+        text = open(log, encoding="latin-1", errors="replace").read() if os.path.exists(log) else ""
+        if not verdict_done and "cubeview: 0" in text:
+            v = subprocess.run([sys.executable, SOM, "watch", title, "--seconds", "1", "--states", STATES],
+                               capture_output=True, text=True, cwd=os.path.dirname(SOM))
+            print("state-o-matic:", (v.stdout.strip().splitlines() or ["(nothing)"])[-1][:300])
+            verdict_done = True
+        for n in range(5):
+            if n not in seen and f"cubeview: {n}" in text:
+                time.sleep(0.6)
+                p = os.path.join(out, f"view{n}.png")
+                shot(h, p)
+                seen.add(n)
+                print("shot", p)
+    rc = G.quit(proc)
+    print("closed, exit code", rc)
+    text = open(log, encoding="latin-1", errors="replace").read()
+    for line in text.splitlines():
+        low = line.lower()
+        if ("adding" in low and ".pk3" in low) or "error" in low or "gvr" in low[:40]:
+            print("log:", line[:200])
+
+
+if __name__ == "__main__":
+    sys.exit(main())
