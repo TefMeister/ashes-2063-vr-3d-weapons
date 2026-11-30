@@ -18,14 +18,9 @@ class CubePropTest : EventHandler
 		{
 			p.player.cheats |= CF_NOTARGET;
 			a0 = p.angle;
-			// face the most open direction (the start of MAP01 faces a wall)
-			double best = 0, bestd = -1;
-			for (double a = 0; a < 360; a += 15)
-			{
-				FLineTraceData d;
-				p.LineTrace(a, 600, 0, TRF_THRUACTORS, 24, data: d);
-				if (d.Distance > bestd) { bestd = d.Distance; best = a; }
-			}
+			// down the lit corridor (viewtest view 1, start angle + 90) (the start itself faces a wall; the most open direction
+			// was a dark hole, first try 2026-12-01)
+			double best = p.angle + 90;
 			p.angle = best;
 			a0 = best;
 			spot = p.pos + (Actor.AngleToVector(best, 56), 0);

@@ -250,17 +250,24 @@ for x0, y0, z0, e in cubes:
 side = 1
 while side * side < len(palette):
     side *= 2
+# no see-through texels: the game's texture smoothing blended empty (alpha 0) ones in and the .45 boxes came out
+# ghostly in the first look (2026-12-01); unused texels take the last colour, and the picture is saved without alpha
 pix = bytearray(side * side * 4)
+last = (128, 128, 128)
 for col, idx in palette.items():
     pix[idx * 4:idx * 4 + 4] = bytes((col[0], col[1], col[2], 255))
+    last = col
+for idx in range(len(palette), side * side):
+    pix[idx * 4:idx * 4 + 4] = bytes((last[0], last[1], last[2], 255))
 uvs = [(((ci % side) + 0.5) / side, 1.0 - ((ci // side) + 0.5) / side) for ci in colours_of]
 
 
 def png(path, w, h, rgba):
-    raw = b"".join(b"\x00" + bytes(rgba[y * w * 4:(y + 1) * w * 4]) for y in range(h))
+    rgb = bytes(b for i in range(0, len(rgba), 4) for b in rgba[i:i + 3])     # saved without alpha (see above)
+    raw = b"".join(b"\x00" + rgb[y * w * 3:(y + 1) * w * 3] for y in range(h))
     def chunk(t, d):
         return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
                            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 

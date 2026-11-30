@@ -35,3 +35,14 @@ These tools stay for reference; nothing here is to be shipped.
 ## Free models instead of Meshy (2026-11-30)
 
 Tefa: Meshy turned the game-sprite references into blobs ("gotta do them by hand"); asked for as many things as possible matched to free models, every author credited. `free_models.json` (27 matches, 22 Poly Haven models, CC0), `free_models.py sheet|credits|get`, credits in `FREE_MODELS_CREDITS.md`. Downloads go into each thing's refs folder (`free_<id>/`). Next: cube them (mixed sizes) and MODELDEF them in place of the sprites.
+
+## First cube prop in the game: the .45 box (2026-12-01) [verified-live 2026-12-01, n=1, flat]
+
+Tefa's Meshy model (`010 pickup - 45 ammo box/model.glb`) -> `cube_prop.py` (56 whole cubes long, mixed sizes,
+built at the game's drawn size, 13 map units) -> `modeldef.cubeprops.txt` (`fortyfiveAmmo` and `fortyfiveBox`, Scale 2
+to undo the actor's 0.5) -> `build/cubeprops_test.pk3`; `look.py props` puts three on the floor in the corridor.
+Fixed on the way: a hollow model is filled where closed in on 5 of 6 sides; colour read from the outer skin; double
+cubes only where the colour is plain; the skin picture must have NO alpha (see-through texels made the boxes ghostly,
+then a half-applied change made the picture unreadable and the colours rainbow noise). Result: solid boxes, green band
+visible, the print softens to smudges (lines about one cube thick), the two loose rounds hard to see on brown floor.
+Tefa on the Blender preview: "the cube box looks great!". Not yet worn in the headset.
