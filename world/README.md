@@ -31,3 +31,7 @@ in the headset it is still paint on a flat wall.
 
 The world stays the game's own. Every sprite thing (props, bins, junk, garbage bags, characters) becomes a cube model instead.
 These tools stay for reference; nothing here is to be shipped.
+
+## Free models instead of Meshy (2026-11-30)
+
+Tefa: Meshy turned the game-sprite references into blobs ("gotta do them by hand"); asked for as many things as possible matched to free models, every author credited. `free_models.json` (27 matches, 22 Poly Haven models, CC0), `free_models.py sheet|credits|get`, credits in `FREE_MODELS_CREDITS.md`. Downloads go into each thing's refs folder (`free_<id>/`). Next: cube them (mixed sizes) and MODELDEF them in place of the sprites.

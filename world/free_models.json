@@ -1,0 +1,208 @@
+{
+ "_note": "Ashes sprite things matched to free 3D models (Tefa 2026-11-30: 'if you can match as many in game assets to already free to use stuff that would be great, and we have to credit whoever's stuff we download'). n = folder number in the Meshy refs list. fit: close = the same kind of thing; stand-in = near enough, may need a colour or shape change. Poly Haven models are CC0 (free for any use); credited anyway, with each model's authors (CREDITS.md).",
+ "matches": [
+  {
+   "n": 4,
+   "thing": "cardboard box",
+   "source": "polyhaven",
+   "id": "cardboard_box_01",
+   "fit": "close"
+  },
+  {
+   "n": 6,
+   "thing": "explosive gas cylinder",
+   "source": "polyhaven",
+   "id": "propane_tank",
+   "fit": "stand-in",
+   "change": "taller, dark green, red warning label"
+  },
+  {
+   "n": 8,
+   "thing": "fire extinguisher",
+   "source": "polyhaven",
+   "id": "korean_fire_extinguisher_01",
+   "fit": "close"
+  },
+  {
+   "n": 10,
+   "thing": "45 ammo box",
+   "source": "polyhaven",
+   "id": "ammo_box",
+   "fit": "stand-in"
+  },
+  {
+   "n": 13,
+   "thing": "trash tyre",
+   "source": "polyhaven",
+   "id": "old_tyre",
+   "fit": "close"
+  },
+  {
+   "n": 15,
+   "thing": "hanging lamp",
+   "source": "polyhaven",
+   "id": "hanging_industrial_lamp",
+   "fit": "close"
+  },
+  {
+   "n": 19,
+   "thing": "bottle green",
+   "source": "polyhaven",
+   "id": "wine_bottles_01",
+   "fit": "close",
+   "change": "one bottle of the set"
+  },
+  {
+   "n": 20,
+   "thing": "bottle lying",
+   "source": "polyhaven",
+   "id": "wine_bottles_01",
+   "fit": "stand-in",
+   "change": "one bottle, lying, label"
+  },
+  {
+   "n": 22,
+   "thing": "trash tin can",
+   "source": "polyhaven",
+   "id": "can_rusted",
+   "fit": "close"
+  },
+  {
+   "n": 25,
+   "thing": "9mm ammo",
+   "source": "polyhaven",
+   "id": "ammo_box",
+   "fit": "stand-in",
+   "change": "grey, red stripe"
+  },
+  {
+   "n": 27,
+   "thing": "metal trash can",
+   "source": "polyhaven",
+   "id": "metal_trash_can",
+   "fit": "close"
+  },
+  {
+   "n": 28,
+   "thing": "trash red can",
+   "source": "polyhaven",
+   "id": "can_rusted",
+   "fit": "stand-in",
+   "change": "crushed, red"
+  },
+  {
+   "n": 31,
+   "thing": "medical kit",
+   "source": "polyhaven",
+   "id": "medical_box",
+   "fit": "stand-in",
+   "change": "the game's is a soft green bag"
+  },
+  {
+   "n": 36,
+   "thing": "trash small can",
+   "source": "polyhaven",
+   "id": "russian_food_cans_01",
+   "fit": "close",
+   "change": "one can of the set"
+  },
+  {
+   "n": 42,
+   "thing": "old radio",
+   "source": "polyhaven",
+   "id": "portable_cassette_player",
+   "fit": "close"
+  },
+  {
+   "n": 45,
+   "thing": "bar stool",
+   "source": "polyhaven",
+   "id": "bar_chair_round_01",
+   "fit": "close"
+  },
+  {
+   "n": 50,
+   "thing": "rubbish bag",
+   "source": "polyhaven",
+   "id": "trashbag",
+   "fit": "close"
+  },
+  {
+   "n": 51,
+   "thing": "burning drum",
+   "source": "polyhaven",
+   "id": "barrel_stove",
+   "fit": "stand-in",
+   "change": "open top, fire stays the game's"
+  },
+  {
+   "n": 64,
+   "thing": "tyre pile",
+   "source": "polyhaven",
+   "id": "old_tyre",
+   "fit": "stand-in",
+   "change": "several tyres stacked"
+  },
+  {
+   "n": 78,
+   "thing": "lantern 1",
+   "source": "polyhaven",
+   "id": "Lantern_01",
+   "fit": "close"
+  },
+  {
+   "n": 82,
+   "thing": "couch",
+   "source": "polyhaven",
+   "id": "sofa_02",
+   "fit": "stand-in",
+   "change": "worn and dirty"
+  },
+  {
+   "n": 91,
+   "thing": "lantern 2",
+   "source": "polyhaven",
+   "id": "Lantern_01",
+   "fit": "close"
+  },
+  {
+   "n": 106,
+   "thing": "junk tools",
+   "source": "polyhaven",
+   "id": "screwdrivers_02",
+   "fit": "stand-in",
+   "change": "in a red cloth roll"
+  },
+  {
+   "n": 142,
+   "thing": "cannibal pan",
+   "source": "polyhaven",
+   "id": "pot_enamel_01",
+   "fit": "stand-in"
+  },
+  {
+   "n": 144,
+   "thing": "jerrycan of fuel",
+   "source": "polyhaven",
+   "id": "metal_jerrycan",
+   "fit": "close"
+  },
+  {
+   "n": 151,
+   "thing": "collectible guitar",
+   "source": "polyhaven",
+   "id": "Ukulele_01",
+   "fit": "stand-in",
+   "change": "a small toy guitar"
+  },
+  {
+   "n": 30,
+   "thing": "rubble 1",
+   "source": "polyhaven",
+   "id": "sand_rocks_small_01",
+   "fit": "stand-in",
+   "change": "brick colours"
+  }
+ ],
+ "_dropped_2026_11_30": "looked side by side, no fit: 14 grass tuft (green ball), 23/24 dead trees (bare sticks/a log), 44/71 bushes (tiny flowers), 53 klaxon (fire alarm box), 67 bucket (game picture is something else), 112 junk pipe (a pipe kit)"
+}
