@@ -106,3 +106,20 @@ matters where `NoDefaultCurrentDirectoryInExePath` is set: cmd then will not run
   own, with the outputs compared byte for byte before and after.
 - A textured Meshy export, then real colours instead of `region()`.
 - Wear the wall fake in the headset; tune the throw (6-16 units a tic), the pose timing and the wall gap.
+
+## The red shotgun thug (`shotgunthug`, sprite VUL3; DeadBandit, GibbedBandit) - 2026-12-01, Build PC
+
+Tefa's own Meshy body (red leather jacket, A-pose), rigged and given ten library moves by the Meshy app (hand-over in
+`D:\Ashes 2063\3D blender\meshy handoff\red-thug`, instruction in the Desktop refs folder 001). Tefa: "the red one needs a
+pump action shotgun and some animations like the other thugs".
+- `cube_thug.py ... red --anim red-thug_animated.glb`: the `red` variant. His moves (`MESHY_RED`, matched to Meshy's
+  names loosely, at a share of the way through each move): ready stance (Lower Weapon, Look, Raise), walk (Slow Walk
+  Reload in place), aim (Walk Backward with Gun 1), fire (Run and Shoot), the pump after a shot (Slow Walk Reload), and
+  the other thugs' pain, falls and wall poses.
+- The Meshy pump shotgun (`sprite3d/meshy/ashes_shotgun_meshy_2026-11-15.glb`, 0.95 m) is put in every frame: grip in
+  the right palm, pointing at the left palm when both hands are on it, else along the right forearm (`gun_place`,
+  `GUN_GRIP` by eye). Checked first on the Vulture Thug's rig (`--test-moves`).
+- His cube body `CubeRedBody` (sprite CTRD) in the wall throw (`zscript.txt`, BodyFor).
+- [verified-live 2026-12-01, n=1, flat] two posed red thugs in the first corridor (`world/look.py red`,
+  `enemies/tools/red_view`): idle, walk, aim, fire and lying all drawn, gun in his hands. Idle holds the gun out to his
+  side; pain poses swing it oddly (one-handed). Not seen fighting, not worn in the headset.
