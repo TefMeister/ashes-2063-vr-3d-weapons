@@ -24,13 +24,6 @@
    "fit": "close"
   },
   {
-   "n": 10,
-   "thing": "45 ammo box",
-   "source": "polyhaven",
-   "id": "ammo_box",
-   "fit": "stand-in"
-  },
-  {
    "n": 13,
    "thing": "trash tyre",
    "source": "polyhaven",
@@ -66,14 +59,6 @@
    "source": "polyhaven",
    "id": "can_rusted",
    "fit": "close"
-  },
-  {
-   "n": 25,
-   "thing": "9mm ammo",
-   "source": "polyhaven",
-   "id": "ammo_box",
-   "fit": "stand-in",
-   "change": "grey, red stripe"
   },
   {
    "n": 27,
@@ -204,5 +189,6 @@
    "change": "brick colours"
   }
  ],
- "_dropped_2026_11_30": "looked side by side, no fit: 14 grass tuft (green ball), 23/24 dead trees (bare sticks/a log), 44/71 bushes (tiny flowers), 53 klaxon (fire alarm box), 67 bucket (game picture is something else), 112 junk pipe (a pipe kit)"
+ "_dropped_2026_11_30": "looked side by side, no fit: 14 grass tuft (green ball), 23/24 dead trees (bare sticks/a log), 44/71 bushes (tiny flowers), 53 klaxon (fire alarm box), 67 bucket (game picture is something else), 112 junk pipe (a pipe kit)",
+ "_ammo_2026_12_01": "Tefa: every match fine except the ammo: ammo is made in Meshy from hand-written prompts (Desktop refs folder, '000 AMMO prompts for Meshy.txt')"
 }

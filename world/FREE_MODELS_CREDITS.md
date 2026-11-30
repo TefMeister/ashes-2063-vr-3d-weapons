@@ -7,13 +7,11 @@ Each of these is a free model, turned into cubes for this mod. Thank you to ever
 | cardboard box | [Cardboard Box 01](https://polyhaven.com/a/cardboard_box_01) (Poly Haven) | Rahul Chaudhary | CC0 |
 | explosive gas cylinder | [Propane Tank](https://polyhaven.com/a/propane_tank) (Poly Haven) | Slinc | CC0 |
 | fire extinguisher | [Korean Fire Extinguisher 01](https://polyhaven.com/a/korean_fire_extinguisher_01) (Poly Haven) | UM JOORIN | CC0 |
-| 45 ammo box | [Ammo Box](https://polyhaven.com/a/ammo_box) (Poly Haven) | DanKit | CC0 |
 | trash tyre | [Old Tyre](https://polyhaven.com/a/old_tyre) (Poly Haven) | MP | CC0 |
 | hanging lamp | [Hanging Industrial Lamp](https://polyhaven.com/a/hanging_industrial_lamp) (Poly Haven) | Kuutti Siitonen | CC0 |
 | bottle green | [Wine Bottles 01](https://polyhaven.com/a/wine_bottles_01) (Poly Haven) | Rico Cilliers, Jurita Burger | CC0 |
 | bottle lying | [Wine Bottles 01](https://polyhaven.com/a/wine_bottles_01) (Poly Haven) | Rico Cilliers, Jurita Burger | CC0 |
 | trash tin can | [Can Rusted](https://polyhaven.com/a/can_rusted) (Poly Haven) | Rahul Chaudhary | CC0 |
-| 9mm ammo | [Ammo Box](https://polyhaven.com/a/ammo_box) (Poly Haven) | DanKit | CC0 |
 | metal trash can | [Metal Trash Can](https://polyhaven.com/a/metal_trash_can) (Poly Haven) | GurJas Studios | CC0 |
 | trash red can | [Can Rusted](https://polyhaven.com/a/can_rusted) (Poly Haven) | Rahul Chaudhary | CC0 |
 | medical kit | [Medical Box](https://polyhaven.com/a/medical_box) (Poly Haven) | Ulan Cabanilla | CC0 |
