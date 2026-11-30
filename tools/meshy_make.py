@@ -66,6 +66,22 @@ def data_uri(path):
     return "data:image/png;base64," + base64.b64encode(open(path, "rb").read()).decode()
 
 
+SMOOTH_NOTE = ("smooth realistic 3D object, NOT voxel, NOT pixelated, NOT made of blocks: the reference picture is a "
+               "low-resolution game sprite, read it as a real object")
+
+
+def smooth_copy(folder, view):
+    """The 8x picture is blocky on purpose; Meshy built blocks from it (box 004, 2026-11-30). Send a soft copy instead:
+    back to the game's own size, then up again smoothly (sent_<view>.png, kept in the folder as a record)."""
+    from PIL import Image, ImageFilter
+    im = Image.open(os.path.join(folder, view + ".png")).convert("RGBA")
+    small = im.resize((im.width // 8, im.height // 8), Image.NEAREST)
+    big = small.resize((small.width * 8, small.height * 8), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2.5))
+    out = os.path.join(folder, f"sent_{view}.png")
+    big.save(out)
+    return out
+
+
 def folder_for(refs, number):
     want = f"{int(number):03d} "
     hits = [d for d in os.listdir(refs) if d.startswith(want) and os.path.isdir(os.path.join(refs, d))]
@@ -98,15 +114,15 @@ def make(refs, number, dry=False):
     views = [v for v in ("front", "side", "back") if os.path.exists(os.path.join(folder, v + ".png"))]
     if not views:
         sys.exit(f"{os.path.basename(folder)}: no pictures in it")
-    body = dict(SETTINGS, texture_prompt=words)
+    body = dict(SETTINGS, texture_prompt=(SMOOTH_NOTE + ". " + words)[:800])
     if kind in POSED_KINDS:
         body["pose_mode"] = "a-pose"
     if len(views) > 1:
         endpoint = "/multi-image-to-3d"
-        body["image_urls"] = [data_uri(os.path.join(folder, v + ".png")) for v in views]
+        body["image_urls"] = [data_uri(smooth_copy(folder, v)) for v in views]
     else:
         endpoint = "/image-to-3d"
-        body["image_url"] = data_uri(os.path.join(folder, "front.png"))
+        body["image_url"] = data_uri(smooth_copy(folder, "front"))
     shown = {k: (v if not str(k).startswith("image") else f"<{len(views)} picture(s): {', '.join(views)}>")
              for k, v in body.items()}
     print(f"{os.path.basename(folder)}: {endpoint[1:]}, {', '.join(views)}")
