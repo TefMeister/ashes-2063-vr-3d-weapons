@@ -37,6 +37,11 @@ for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
 bpy.ops.import_scene.gltf(filepath=GLB)
 meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+if "--largest" in args:          # a set of things in one file (four wine bottles, a pile of cans): keep the biggest one
+    def _span(o):
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        return max(max(p[a] for p in bb) - min(p[a] for p in bb) for a in range(3))
+    meshes = [max(meshes, key=_span)]
 deps = bpy.context.evaluated_depsgraph_get()
 bm = bmesh.new()
 uv_ok = True
@@ -193,7 +198,7 @@ def colour(x0, y0, z0, e):
     blk = tex_at(bp)
     w = 1 + WOBBLE * (2 * h01(int(p.x / C * 2), int(p.y / C * 2), int(p.z / C * 2)) - 1)
     c = [min(255, max(0, (SMUDGE * own[n] + (1 - SMUDGE) * blk[n]) * w)) for n in range(3)]
-    return tuple(int(round(v / QUANT) * QUANT) for v in c)
+    return tuple(min(255, int(round(v / QUANT) * QUANT)) for v in c)      # 255 rounded up to 256 broke the skin (2026-12-01)
 
 
 # ---- mesh: faces of each cube not hidden behind another solid point ----
