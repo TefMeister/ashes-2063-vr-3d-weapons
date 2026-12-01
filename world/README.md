@@ -46,3 +46,15 @@ cubes only where the colour is plain; the skin picture must have NO alpha (see-t
 then a half-applied change made the picture unreadable and the colours rainbow noise). Result: solid boxes, green band
 visible, the print softens to smudges (lines about one cube thick), the two loose rounds hard to see on brown floor.
 Tefa on the Blender preview: "the cube box looks great!". Not yet worn in the headset.
+
+## 21 cube props in the game (2026-12-01) [verified-live 2026-12-01, n=1, flat]
+
+`cube_free.py build` cubes every matched free model at the size the game draws the thing (sprite pixels x actor scale,
+from the refs' prompt.txt); `cube_free.py pack` writes `modeldef.cubeprops.txt` (each class, every picture of its Spawn
+state, Scale undoing the actor's) and `build/cubeprops_test.pk3`. `look.py allprops` (+ `propall/`) stands all of them
+in two rows down the first corridor: all drawn solid in their own colours (gas cylinder, extinguisher, box, trash can,
+cans, first-aid kit, bag, pot, jerrycan, guitar seen; the rows run down the stairs, so a few are out of view).
+Left out: burning drum (flames in the sprite), tyre pile (one tyre), bottles 19/20 and small can 36 (wrong piece of a
+set: white bottle, juice carton). Stand-ins as approved: red gas cylinder (game's green), both tin cans one rusty paint
+can. Fixed on the way: a colour of 255 rounded to 256 broke five skins; the free trash can was two cans (--largest);
+the tyre and the lying bottle laid flat (--up y). Not worn in the headset.
