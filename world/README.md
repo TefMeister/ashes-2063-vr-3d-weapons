@@ -58,3 +58,23 @@ Left out: burning drum (flames in the sprite), tyre pile (one tyre), bottles 19/
 set: white bottle, juice carton). Stand-ins as approved: red gas cylinder (game's green), both tin cans one rusty paint
 can. Fixed on the way: a colour of 255 rounded to 256 broke five skins; the free trash can was two cans (--largest);
 the tyre and the lying bottle laid flat (--up y). Not worn in the headset.
+
+## Shadows in the start area: what the map is made of (2026-12-01, static read, no game run)
+
+Tefa asked about player, enemy and world shadows, and a grate with broken bars in the start area throwing its
+pattern from the light outside. Read from MAP01 (`mapread.py MAP01 --room` + a line listing) `[measured 2026-12-01,
+static]`:
+- The player starts OUTDOORS: sector 483 (floor 88, sky above, light 190), facing north.
+- Straight ahead, 208 units north, two barred openings (lines 958 and 961, x -96..-32 and 32..96 at y 144) and a
+  third at line 894 (x 208): the bars are the wall picture BAR1 drawn as a see-through MIDDLE picture on a line, in
+  low slots 120 to 152 high (sectors 29, 66, 67, 144; light 140). They are not solid geometry.
+- So the shadow maps we use (`gl_light_shadowmap 1`) cannot cast them: those shadows come only from solid walls, seen
+  from above, and only for the dynamic lights; see-through middle pictures, sprites and models (players, enemies, our
+  cube props and thugs) cast none `[inferred-static: how the engine's shadow maps work; not tested on this grate]`.
+- The "light from outside" is the sector's light level (190 outside, 140 in the slots); there is no sun in the map.
+  Baked lightmaps (ZDRay, supported by our engine) can add a sun with real 3D shadows from the level `[reported]`;
+  whether they respect a see-through middle picture's holes is unchecked.
+- Ways open (talked through with Tefa 2026-12-01, none chosen): a painted bar-shadow picture on the floor and wall
+  matched to a fixed light angle (cheap, static, exact for a light that never moves); fake shadows for the cube
+  enemies as a flattened dark copy of the current cube pose pointed away from the nearest light; real shadows from
+  everything would be an engine change in gzdoomvr-tefa (large, costly in VR).
