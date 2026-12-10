@@ -8,11 +8,15 @@ paid plan". The key lives only in ~/.meshy/meshy-key.txt (Tefa pastes it there; 
     options: --refs <folder>   the reference folders (default: the Desktop's "Ashes Meshy refs")
              --dry             show what would be sent, send nothing
 
-What is sent: the folder's own pictures (front first, then side and back when there are; several pictures go to
-Meshy's Multi-Image to 3D, one picture to Image to 3D) and the description from its prompt.txt as the texture words.
-Settings (Meshy API docs read 2026-11-30): newest model, 2K texture (the smallest; it becomes cubes anyway), GLB
-only, people and enemies in an A-pose (arms away from the body, easier to pose later). About 30 credits a model;
-a failed task costs nothing (Meshy refunds it).
+What is sent: the folder's own pictures (front first, then side, back, top and bottom when there are, four at most;
+several pictures go to Meshy's Multi-Image to 3D, one picture to Image to 3D) and the description from its prompt.txt
+as the texture words.
+Settings (Meshy API docs read 2026-11-30, again 2026-12-10): newest model ("latest" = Meshy 7.5 since 2026-12-04, its
+files are 2 to 3 times bigger), Meshy 7 textures, 2K texture (the smallest; it becomes cubes anyway), GLB only, people
+and enemies in an A-pose (arms away from the body, easier to pose later). About 30 credits a model; a failed task
+costs nothing (Meshy refunds it).
+API v2 since 2026-12-10 (v1 stops working on 2027-03-15): a textured model must name its texture model, the create
+call answers with the whole task (its "id"), every task is read at /tasks/<id>, and the results sit under "output".
 What comes back into the folder: model.glb (model_2.glb ... if one is there already: nothing is overwritten),
 meshy_preview.png, meshy_task.json (task id, credits used, the settings sent).
 """
@@ -25,12 +29,15 @@ import time
 import urllib.error
 import urllib.request
 
-API = "https://api.meshy.ai/openapi/v1"
+API = "https://api.meshy.ai/openapi/v2"
 KEY_FILE = os.path.join(os.path.expanduser("~"), ".meshy", "meshy-key.txt")
 REFS = os.path.join(os.path.expanduser("~"), "Desktop", "Ashes Meshy refs")
 POLL_S = 10
 TIMEOUT_S = 20 * 60
-SETTINGS = dict(ai_model="latest", should_texture=True, texture_resolution="2k", target_formats=["glb"])
+SETTINGS = dict(ai_model="latest", should_texture=True, texture_model="meshy-7", texture_resolution="2k",
+                target_formats=["glb"])
+VIEWS = ("front", "side", "back", "top", "bottom")   # front first; top and bottom need Meshy 7.5 ("latest")
+MAX_VIEWS = 4
 POSED_KINDS = ("person", "enemy")
 
 
@@ -111,7 +118,7 @@ def free_name(folder, stem, ext):
 def make(refs, number, dry=False):
     folder = folder_for(refs, number)
     kind, words = read_prompt(folder)
-    views = [v for v in ("front", "side", "back") if os.path.exists(os.path.join(folder, v + ".png"))]
+    views = [v for v in VIEWS if os.path.exists(os.path.join(folder, v + ".png"))][:MAX_VIEWS]
     if not views:
         sys.exit(f"{os.path.basename(folder)}: no pictures in it")
     body = dict(SETTINGS, texture_prompt=(SMOOTH_NOTE + ". " + words)[:800])
@@ -129,12 +136,12 @@ def make(refs, number, dry=False):
     if dry:
         print(json.dumps(shown, indent=1))
         return
-    task = call("POST", endpoint, body)["result"]
+    task = call("POST", endpoint, body)["id"]
     print("  sent, task", task)
     t0 = time.time()
     while True:
         time.sleep(POLL_S)
-        st = call("GET", f"{endpoint}/{task}")
+        st = call("GET", f"/tasks/{task}")
         status = st.get("status")
         print(f"  {status} {st.get('progress', 0)}%", flush=True)
         if status in ("SUCCEEDED", "FAILED", "CANCELED") or time.time() - t0 > TIMEOUT_S:
@@ -145,10 +152,11 @@ def make(refs, number, dry=False):
         record["error"] = st.get("task_error")
         json.dump(record, open(free_name(folder, "meshy_task", ".json"), "w"), indent=1)
         sys.exit(f"  Meshy did not finish ({status}): {st.get('task_error')}")
+    out = st.get("output") or {}
     glb = free_name(folder, "model", ".glb")
-    urllib.request.urlretrieve(st["model_urls"]["glb"], glb)
-    if st.get("thumbnail_url"):
-        urllib.request.urlretrieve(st["thumbnail_url"], free_name(folder, "meshy_preview", ".png"))
+    urllib.request.urlretrieve(out["model_urls"]["glb"], glb)
+    if out.get("thumbnail_url"):
+        urllib.request.urlretrieve(out["thumbnail_url"], free_name(folder, "meshy_preview", ".png"))
     record["saved"] = os.path.basename(glb)
     json.dump(record, open(free_name(folder, "meshy_task", ".json"), "w"), indent=1)
     print(f"  saved {os.path.basename(glb)} ({os.path.getsize(glb) // 1024} KB), credits used: {st.get('consumed_credits')}")
@@ -166,7 +174,7 @@ def main():
     if not args:
         sys.exit(__doc__)
     if args[0] == "check":
-        call("GET", "/image-to-3d?page_size=1")
+        call("GET", "/tasks?type=image-to-3d&page_size=1")
         print("The Meshy key works.")
         return
     for n in args:
