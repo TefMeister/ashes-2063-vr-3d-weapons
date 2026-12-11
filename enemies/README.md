@@ -156,3 +156,17 @@ like facial features still, even though they are cube figures"*.
 - 2026-12-12: the folder "Vulture Thug (revolver)" became "Vulture Thug - revolver": brackets in a path inside the
   launcher's `if not exist (...)` block closed the block early and the launcher stopped before the game (Tefa: "game is
   not starting"). No brackets in build folder names.
+
+## Variety: two looks of each enemy, eight office chairs, picked at random - 2026-12-12, Build PC
+
+Tefa: *"just add both that the wasteland can have more variety of baddies that do the same thing"*.
+- `tools/pack_variety.py <out.pk3>` -> `variety_test.pk3`: every extra look is its own class that only inherits the
+  game's (DECORATE `actor ScabbieSavageB : ScabbieSavage {}`), with its own MODELDEF; `CubeVarietyHandler`
+  (CheckReplacement) turns half of the Savage Cannibals and Pitfiends into their second look and every office chair
+  (PropChairStanding) into one of the eight looks of `world/chair_variants.py` (the wrecks Height 14). The first looks
+  stay in `savage_test.pk3` / `fiend_test.pk3`.
+- Two traps, both met: a fixed `(class<Actor>)("Name")` of a DECORATE class stops ZScript compiling (DECORATE is read
+  after it), so the names sit in strings looked up at run time; and ZScript's `Actor.Spawn` skips replacement unless
+  given `ALLOW_REPLACE` (the map's own spawns always go through it).
+- [measured 2026-12-12, n=1, flat] `world/look.py enemies`: rows of four spawned by the game's class names came out
+  3 of 4 savages as the second look, 1 of 4 Pitfiends, four different chairs (B_onearm, B_nowheels, B_full, B_wreck).

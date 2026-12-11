@@ -68,7 +68,10 @@ def main():
                 z.write(os.path.join(HERE, "..", "enemies", "tools", "enemy_view", f), f)
         files = [os.path.join(en, f) for f in (r"Vulture Thug\thug_test.pk3", r"Vulture Thug - revolver\goon_test.pk3",
                                                 r"Vulture Outlaw\red_test.pk3", r"Savage Cannibal\savage_test.pk3",
-                                                r"Pitfiend\fiend_test.pk3")] + [view]
+                                                r"Pitfiend\fiend_test.pk3", "variety_test.pk3")]
+        m2 = r"D:\Ashes 2063\3D blender\meshy set 2026-11-27\pk3\ep1"
+        files += [os.path.join(m2, f) for f in ("m2_silenced_mp.pk3", "m2_michonne_ultra.pk3", "m2_classic_shotgun.pk3")]
+        files += [view]
     if mode == "allprops":                 # every cube prop in a row down the first corridor (2026-12-01)
         files = [os.path.join(HERE, "build", f) for f in ("cubeprops_test.pk3", "propall.pk3")]
     if mode in ("props", "props_plain"):   # cube props (2026-12-01): three .45 boxes put in front of the player
@@ -91,7 +94,7 @@ def main():
         return 1
     print("window:", title)
     seen = set()
-    VIEWS = 8 if mode == "enemies" else 5
+    VIEWS = 7 if mode == "enemies" else 5
     t0 = time.time()
     verdict_done = False
     while time.time() - t0 < 60 and len(seen) < VIEWS:

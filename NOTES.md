@@ -648,3 +648,19 @@ Tefa, after wearing the resized set: *"sizes look pretty damn good now, all now 
 blender and animations, and hands as well.. but that is for another time."* `[verified-live 2026-11-29, n=1, Tefa's word]`
 - The sizes in `m2_make.SIZE_TUNE` (d8fabea) stay. The crowbar and pipe bomb were in the same run; no complaint.
 - Next, another day: small Blender tweaks (which ones still to be asked, gun by gun), the animations, the hands.
+
+## 2026-12-12 — three new Meshy upgrades: Silenced Machine Pistol, Michonne Ultra, Classic Shotgun (Build PC, Opus)
+Tefa's Meshy app models of the night (its project folder; copied with game names into "Ashes latest from Meshy"):
+- `m2_silenced_mp.py` (Ingram2, Episode 1 + Afterglow, "Michonne Special" there): Meshy kept the Machine Pistol
+  exactly and added the suppressor as a second unpainted piece; `m2_merge_parts.py` joins pieces into one, the others
+  painted with the main piece's colour at a chosen point (the muzzle's dark metal). Same scale and parts as
+  `m2_machine_pistol.py`; the bore runs on through the can (x 162-200 on the barrel line); a small flash.
+- `m2_michonne_ultra.py` (Ingram3): the welded MP5K-shaped SMG; trigger, magazine, bored flash hider, the port Meshy
+  painted on both sides covered on the left; no bolt part (the cocking handle could not be told apart).
+- `m2_classic_shotgun.py` (pumpaction2, Episode 1 only): Meshy's "wasteland retro blaster", read as the Classic
+  Shotgun from Tefa's "the other variant of the shotgun" `[hypothesis]`; wooden pump slides 20 cubes, upper barrel
+  bored, the wrapped muzzle kept.
+- `m2_make.py`: MACHINE_PISTOLS share the Machine Pistol's size in the hand.
+- Flat [measured 2026-12-12, n=1]: all three load and show in hand. Where each sits in the hand is the same rule
+  as every m2 gun (PACK_GRIP); the Ultra has its grip at the rear like the pump, the Machine Pistol family further
+  forward: judge in the headset.

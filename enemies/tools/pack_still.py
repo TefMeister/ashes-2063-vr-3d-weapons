@@ -13,24 +13,30 @@ ENEMIES = {
               'frames': {0: 'ABCDEFGH', 1: 'IJ', 2: 'KL', 3: 'VM'}},
 }
 
-kind, folder, out = sys.argv[1:4]
-E = dict(ENEMIES[kind])
-if '--look' in sys.argv:                 # the second Meshy look of the same enemy (savage2, beast2)
-    E['name'] = sys.argv[sys.argv.index('--look') + 1]
-    E['path'] = E['path'] + E['name'][-1]
-md3 = os.path.join(folder, E['name'] + '.md3')
-skin = os.path.join(folder, E['name'] + '_skin.png')
-nsurf = int(open(os.path.join(folder, E['name'] + '_surfaces.txt')).read())
-lines = ['// %s in cubes (cube_enemy.py + pack_still.py, 2026-12-11): one still stance, death frames tipped' % kind]
-for cls in E['classes']:
-    lines += ['Model %s' % cls, '{', '   Path "%s"' % E['path'], '   Model 0 "%s.md3"' % E['name']]
-    lines += ['   SurfaceSkin 0 %d "%s_skin.png"' % (s, E['name']) for s in range(nsurf)]
-    lines += ['   Scale 1.0 1.0 1.0', '   AngleOffset 0', '   NOINTERPOLATION']
-    for idx, letters in sorted(E['frames'].items()):
-        lines += ['   FrameIndex %s %s 0 %d' % (E['sprite'], f, idx) for f in letters]
-    lines += ['}', '']
-with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-    z.writestr('modeldef.cube' + kind, '\n'.join(lines))
-    z.write(md3, '%s/%s.md3' % (E['path'], E['name']))
-    z.write(skin, '%s/%s_skin.png' % (E['path'], E['name']))
-print('pk3', out, nsurf, 'surfaces')
+
+def main():
+    kind, folder, out = sys.argv[1:4]
+    E = dict(ENEMIES[kind])
+    if '--look' in sys.argv:                 # the second Meshy look of the same enemy (savage2, beast2)
+        E['name'] = sys.argv[sys.argv.index('--look') + 1]
+        E['path'] = E['path'] + E['name'][-1]
+    md3 = os.path.join(folder, E['name'] + '.md3')
+    skin = os.path.join(folder, E['name'] + '_skin.png')
+    nsurf = int(open(os.path.join(folder, E['name'] + '_surfaces.txt')).read())
+    lines = ['// %s in cubes (cube_enemy.py + pack_still.py, 2026-12-11): one still stance, death frames tipped' % kind]
+    for cls in E['classes']:
+        lines += ['Model %s' % cls, '{', '   Path "%s"' % E['path'], '   Model 0 "%s.md3"' % E['name']]
+        lines += ['   SurfaceSkin 0 %d "%s_skin.png"' % (s, E['name']) for s in range(nsurf)]
+        lines += ['   Scale 1.0 1.0 1.0', '   AngleOffset 0', '   NOINTERPOLATION']
+        for idx, letters in sorted(E['frames'].items()):
+            lines += ['   FrameIndex %s %s 0 %d' % (E['sprite'], f, idx) for f in letters]
+        lines += ['}', '']
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('modeldef.cube' + kind, '\n'.join(lines))
+        z.write(md3, '%s/%s.md3' % (E['path'], E['name']))
+        z.write(skin, '%s/%s_skin.png' % (E['path'], E['name']))
+    print('pk3', out, nsurf, 'surfaces')
+
+
+if __name__ == "__main__":
+    main()

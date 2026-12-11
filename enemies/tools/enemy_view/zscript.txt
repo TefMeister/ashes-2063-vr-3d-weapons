@@ -1,14 +1,36 @@
 version "4.0"
 
-// enemy_view: a TEST helper for the cube enemies (2026-12-11), loaded only for tests, never shipped.
-// One enemy at a time stands 80 units down the lit start corridor, facing the player; nobody fights (the player is
-// not a target, the enemy is dormant). Every 3 s a new picture (prints "cubeview: N" with the enemy's height above
-// the floor): 0-4 the five enemies standing (savage, pit fiend, shotgun thug, 9mm thug, revolver thug),
-// 5 the savage dead, 6 the pit fiend dead, 7 the pit fiend side-on.
+// enemy_view: a TEST helper for the cube enemies (2026-12-11/12), loaded only for tests, never shipped.
+// Every 3 s a new picture (prints "cubeview: N"). Nobody fights (the player is not a target, things are dormant).
+// 0-2: a row of four of one kind 120 units down the lit start corridor, spawned by the game's own class name, so the
+//      random look picker (pack_variety.py) shows its mix: 0 savage cannibals, 1 Pitfiends, 2 office chairs;
+// 3: the three Vulture thugs side by side;
+// 4-6: the new guns in hand: 4 the Silenced Machine Pistol (Ingram2), 5 the Michonne Ultra (Ingram3), 6 the Classic
+//      Shotgun (pumpaction2), each with the view tipped down a little.
 class EnemyViewTest : EventHandler
 {
-	Actor cur;
+	Array<Actor> row;
 	double a0;
+
+	void Clear() { for (int i = 0; i < row.Size(); i++) if (row[i]) row[i].Destroy(); row.Clear(); }
+
+	void MakeRow(PlayerPawn p, string a, string b, string c, string d)
+	{
+		Clear();
+		string names[4]; names[0] = a; names[1] = b; names[2] = c; names[3] = d;
+		for (int i = 0; i < 4; i++)
+		{
+			if (names[i] == "") continue;
+			Vector3 at = p.pos + (Actor.AngleToVector(a0, 120), 0) + (Actor.AngleToVector(a0 + 90, (i - 1.5) * 26), 0);
+			Actor t = Actor.Spawn(names[i], at, ALLOW_REPLACE);   // as the map spawns: through CheckReplacement
+			if (!t) continue;
+			t.angle = a0 + 180 + (i - 1.5) * 25;
+			t.bDORMANT = true;
+			t.tics = -1;
+			Console.Printf("cubeview: spawned %s as %s", names[i], t.GetClassName());
+			row.Push(t);
+		}
+	}
 
 	override void WorldTick()
 	{
@@ -20,24 +42,21 @@ class EnemyViewTest : EventHandler
 			p.player.cheats |= CF_NOTARGET;
 			a0 = p.angle + 90;                       // the lit corridor (viewtest view 1)
 			p.angle = a0;
+			p.GiveInventory("Ingram2", 1); p.GiveInventory("Ingram3", 1); p.GiveInventory("pumpaction2", 1);
+			p.GiveInventory("NineMilAmmo", 200); p.GiveInventory("Shotgunammo", 50);
 		}
+		if (t == 40) p.A_SelectWeapon("Ingram2");
 		if (t < 70 || (t - 70) % 105 != 0) return;
 		int n = (t - 70) / 105;
-		if (n > 7) return;
-		static const string names[] = { "ScabbieSavage", "Pitfiend", "shotgunthug", "PistolThug", "RevolverThug",
-		                                "ScabbieSavage", "Pitfiend", "Pitfiend" };
-		static const int frames[] = { 21, 3, 21, 21, 21, 13, 12, 3 };
-		static const double turns[] = { 180, 180, 180, 180, 180, 180, 180, 90 };
-		if (cur) cur.Destroy();
-		cur = Actor.Spawn(names[n], p.pos + (Actor.AngleToVector(a0, 80), 0));
-		if (cur)
-		{
-			cur.angle = a0 + turns[n];
-			cur.bDORMANT = true;
-			cur.tics = -1;
-			cur.frame = frames[n];
-		}
-		p.pitch = (n == 5 || n == 6) ? 15 : 3;
-		Console.Printf("cubeview: %d %s z above floor %.1f", n, names[n], cur ? cur.pos.z - cur.floorz : -1);
+		if (n > 6) return;
+		if (n == 0) MakeRow(p, "ScabbieSavage", "ScabbieSavage", "ScabbieSavage", "ScabbieSavage");
+		if (n == 1) MakeRow(p, "Pitfiend", "Pitfiend", "Pitfiend", "Pitfiend");
+		if (n == 2) MakeRow(p, "PropChairStanding", "PropChairStanding", "PropChairStanding", "PropChairStanding");
+		if (n == 3) MakeRow(p, "PistolThug", "RevolverThug", "shotgunthug", "");
+		if (n == 4) { Clear(); p.A_SelectWeapon("Ingram2"); }
+		if (n == 5) p.A_SelectWeapon("Ingram3");
+		if (n == 6) p.A_SelectWeapon("pumpaction2");
+		p.pitch = n >= 4 ? 8 : 6;
+		Console.Printf("cubeview: %d", n);
 	}
 }

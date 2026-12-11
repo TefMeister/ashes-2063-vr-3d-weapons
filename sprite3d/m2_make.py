@@ -46,13 +46,18 @@ SIZE_TUNE = {"junker_musket": 0.75, "machine_pistol": 0.90, "handgun": 1.05, "re
              "pump_shotgun": 1.10, "sawn_off": 1.20}
 
 
+# 2026-12-12: the Machine Pistol's upgrades (Tefa's new Meshy models) are designed at the same real scale as it (the
+# silenced one is the very same model with a can on), so they take its size in the hand.
+MACHINE_PISTOLS = ("machine_pistol", "silenced_mp", "michonne_ultra")
+
+
 def pack_size(gun):
     """(scale factor on PACK_SCALE, forward shift in units) for one gun."""
     tune = SIZE_TUNE.get(gun, 1.0)
     if gun in NOT_GUNS:
         return tune, 0.0
-    if gun == "machine_pistol":
-        return MACHINE_PISTOL_SIZE * tune, GUN_FORWARD
+    if gun in MACHINE_PISTOLS:
+        return MACHINE_PISTOL_SIZE * SIZE_TUNE.get("machine_pistol", 1.0), GUN_FORWARD
     return (HANDGUN_SIZE if gun in HANDGUNS else GUN_SIZE) * tune, GUN_FORWARD
 
 
