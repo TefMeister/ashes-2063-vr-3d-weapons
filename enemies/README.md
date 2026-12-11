@@ -148,8 +148,11 @@ like facial features still, even though they are cube figures"*.
 - [measured 2026-12-11, n=1, flat] all five stand on the floor (4 units above it, the floor clip), face the player,
   the dead Savage Cannibal and Pitfiend lie down; faces judged only in Blender pictures. Not worn yet.
 - Builds (D:\Ashes 2063\3D blender\enemies 2026-12-11\, one folder per enemy, game names): Vulture Thug, Vulture Thug
-  (revolver), Vulture Outlaw, Savage Cannibal (+ second look), Pitfiend (+ second look). Launcher
+  - revolver, Vulture Outlaw, Savage Cannibal (+ second look), Pitfiend (+ second look). Launcher
   "Ashes 2063 VR - cube enemies with faces" in ashes tests.
 - Tefa's Meshy files were renamed to the game's names (the m2 gun scripts' FILE lines follow). The full list of what is
   done and left, by episode, with a Meshy prompt for every item, is the Desktop file
   "Ashes 2063 - done, to do and Meshy prompts.txt".
+- 2026-12-12: the folder "Vulture Thug (revolver)" became "Vulture Thug - revolver": brackets in a path inside the
+  launcher's `if not exist (...)` block closed the block early and the launcher stopped before the game (Tefa: "game is
+  not starting"). No brackets in build folder names.

@@ -66,7 +66,7 @@ def main():
         with zipfile.ZipFile(view, "w") as z:
             for f in ("zscript.txt", "mapinfo.txt"):
                 z.write(os.path.join(HERE, "..", "enemies", "tools", "enemy_view", f), f)
-        files = [os.path.join(en, f) for f in (r"Vulture Thug\thug_test.pk3", r"Vulture Thug (revolver)\goon_test.pk3",
+        files = [os.path.join(en, f) for f in (r"Vulture Thug\thug_test.pk3", r"Vulture Thug - revolver\goon_test.pk3",
                                                 r"Vulture Outlaw\red_test.pk3", r"Savage Cannibal\savage_test.pk3",
                                                 r"Pitfiend\fiend_test.pk3")] + [view]
     if mode == "allprops":                 # every cube prop in a row down the first corridor (2026-12-01)
