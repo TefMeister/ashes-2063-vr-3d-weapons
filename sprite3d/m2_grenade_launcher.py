@@ -10,7 +10,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, flashes, load, set_part
 
 NAME = "m2_grenade_launcher"
-FILE = "grenade launcher"
+FILE = "Grenade Launcher"
 LENGTH_M = 0.73
 BORE = (-0.5, -62.5, 5.0, 103.5, 214.7)
 BREECH_X = 103.0

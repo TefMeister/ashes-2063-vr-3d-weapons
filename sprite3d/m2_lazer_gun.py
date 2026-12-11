@@ -8,7 +8,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, load, set_part
 
 NAME = "m2_lazer_gun"
-FILE = "lazer gun"
+FILE = "Lazer Gun"
 LENGTH_M = 0.20
 BORE = (0.0, -22.0, 1.6, 42, 58.8)
 TRIGGER = (18, 26, -1.5, 1.5, -33, -26.5)

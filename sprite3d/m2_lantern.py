@@ -10,7 +10,7 @@ import math
 from m2_kit import cut_scratches, load, set_part
 
 NAME = "m2_lantern"
-FILE = "Lantern"
+FILE = "Solar Lantern"
 LENGTH_M = 0.098                         # its width along x; it stands 0.28 m tall
 AXIS = (14.4, -0.5)
 GLASS_Z = (-87.0, -46.0)

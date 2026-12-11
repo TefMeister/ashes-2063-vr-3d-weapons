@@ -9,7 +9,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, flashes, load, set_part
 
 NAME = "m2_hunter_shotgun"
-FILE = "hunter shotgun"
+FILE = "Hunter Shotgun"
 LENGTH_M = 1.10
 BORES = [(-7.5, -26.0), (6.0, -26.0)]
 BORE_R, BREECH_X, MUZZLE_X = 4.2, 118.5, 323.5

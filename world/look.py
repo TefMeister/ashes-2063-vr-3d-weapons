@@ -59,13 +59,26 @@ def main():
     if mode == "red":                      # the red shotgun thug (2026-12-01): his pack, the thugs' logic, two posed thugs
         red = r"D:\Ashes 2063\3D blender\enemies 2026-12-01\red"
         files = [os.path.join(red, f) for f in ("red_test.pk3", "thug_logic_test.pk3", "red_view.pk3")]
+    if mode == "enemies":                  # every cube enemy in a row (2026-12-11): the face pass, savage and pit fiend
+        en = r"D:\Ashes 2063\3D blender\enemies 2026-12-11"
+        view = os.path.join(HERE, "build", "enemy_view.pk3")
+        import zipfile
+        with zipfile.ZipFile(view, "w") as z:
+            for f in ("zscript.txt", "mapinfo.txt"):
+                z.write(os.path.join(HERE, "..", "enemies", "tools", "enemy_view", f), f)
+        files = [os.path.join(en, f) for f in (r"Vulture Thug\thug_test.pk3", r"Vulture Thug (revolver)\goon_test.pk3",
+                                                r"Vulture Outlaw\red_test.pk3", r"Savage Cannibal\savage_test.pk3",
+                                                r"Pitfiend\fiend_test.pk3")] + [view]
     if mode == "allprops":                 # every cube prop in a row down the first corridor (2026-12-01)
         files = [os.path.join(HERE, "build", f) for f in ("cubeprops_test.pk3", "propall.pk3")]
     if mode in ("props", "props_plain"):   # cube props (2026-12-01): three .45 boxes put in front of the player
         files = [os.path.join(HERE, "build", "proptest.pk3")]
         if mode == "props":
             files.insert(0, os.path.join(HERE, "build", "cubeprops_test.pk3"))
-    proc = G.launch(extra_files=files, extra_args=("+snd_musicvolume", "0", "+logfile", log))
+    # keep running behind other windows: the flat test settings pause the game in the background
+    # (i_pauseinbackground=true), and the helper's views then never came (2026-12-11, the enemies look)
+    proc = G.launch(extra_files=files, extra_args=("+snd_musicvolume", "0", "+logfile", log,
+                                                   "+i_pauseinbackground", "0", "+vid_activeinbackground", "1"))
     h = None
     for _ in range(90):
         time.sleep(1)
@@ -78,9 +91,10 @@ def main():
         return 1
     print("window:", title)
     seen = set()
+    VIEWS = 8 if mode == "enemies" else 5
     t0 = time.time()
     verdict_done = False
-    while time.time() - t0 < 60 and len(seen) < 5:
+    while time.time() - t0 < 60 and len(seen) < VIEWS:
         time.sleep(0.25)
         text = open(log, encoding="latin-1", errors="replace").read() if os.path.exists(log) else ""
         if not verdict_done and "cubeview: 0" in text:
@@ -88,7 +102,7 @@ def main():
                                capture_output=True, text=True, cwd=os.path.dirname(SOM))
             print("state-o-matic:", (v.stdout.strip().splitlines() or ["(nothing)"])[-1][:300])
             verdict_done = True
-        for n in range(5):
+        for n in range(VIEWS):
             if n not in seen and f"cubeview: {n}" in text:
                 time.sleep(0.6)
                 p = os.path.join(out, f"view{n}.png")

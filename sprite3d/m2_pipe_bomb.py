@@ -13,7 +13,7 @@ from m2_anim import Rig
 from m2_kit import cut_scratches, load, set_part
 
 NAME = "m2_pipe_bomb"
-FILE = "pipe bomb"
+FILE = "Pipebomb"
 LENGTH_M = 0.28
 GRIP_X = (28, 56)
 RED = (150, 32, 26)

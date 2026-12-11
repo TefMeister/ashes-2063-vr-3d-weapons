@@ -9,7 +9,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, flashes, load, set_part
 
 NAME = "m2_military_rifle"
-FILE = "military rifle"
+FILE = "Military Rifle"
 LENGTH_M = 0.99
 BORE = (-0.5, -45.5, 1.3, 200, 291.2)
 BOLT = (93, 121, -20, -3.5, -52, -40)

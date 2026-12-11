@@ -20,7 +20,7 @@ from meshy_kit import big_shell
 from smudge_kit import blocky_steel
 
 NAME = "m2_pump_shotgun"
-FILE = "pump action shotgun"
+FILE = "Pump-action Shotgun"
 LENGTH_M = 0.67                          # a real short pump gun (Mossberg Shockwave class)
 BARREL = (-0.5, -23.5, 4.5)              # y, z, outer radius
 BORE_R, BORE_X0, MUZZLE_X = 2.7, 100, 197.2

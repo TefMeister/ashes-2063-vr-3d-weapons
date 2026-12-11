@@ -11,7 +11,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, flashes, load, right_only, set_part
 
 NAME = "m2_police_pistol"
-FILE = "police handhun"
+FILE = "Police Pistol"
 LENGTH_M = 0.19
 BORE = (-1.0, -22.0, 1.2, 28, 55.9)
 SLIDE_Z, SLIDE_X0 = -26.5, 4.0

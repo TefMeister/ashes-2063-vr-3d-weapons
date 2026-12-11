@@ -21,7 +21,7 @@ from m2_anim import Rig
 from m2_kit import bore, cells_in, cut_scratches, flashes, load, set_part
 
 NAME = "m2_machine_pistol"
-FILE = "machine pistol"
+FILE = "Machine Pistol"
 LENGTH_M = 0.55
 OWN = ("INGG",)
 BORE = (-0.5, -34.5, 2.0, 118, 161.8)    # y, z, radius, x from, x to

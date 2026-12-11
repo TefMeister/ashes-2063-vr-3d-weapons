@@ -8,7 +8,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, flashes, load, set_part
 
 NAME = "m2_flamethrower"
-FILE = "flamethrower"
+FILE = "Master Blaster"
 LENGTH_M = 0.95
 NOZZLE = (-1.5, -40.5, 3.2, 222, 279.4)
 TRIGGER = (70, 86, -2, 2, -60, -47)

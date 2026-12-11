@@ -8,7 +8,7 @@ from m2_anim import Rig
 from m2_kit import cut_scratches, load, set_part
 
 NAME = "m2_crossbow"
-FILE = "crossbow"
+FILE = "Boltcaster"
 LENGTH_M = 0.85
 ARROW = (106, 194, -5, 5, -52, -43)
 TRIGGER = (95, 106, -1.5, 1.5, -71, -58)

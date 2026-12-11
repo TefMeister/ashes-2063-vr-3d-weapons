@@ -14,7 +14,7 @@ from m2_anim import Rig
 from m2_kit import bore, cover_from, cut_scratches, fill_box, flashes, load, set_part
 
 NAME = "m2_junker_musket"
-FILE = "Junker musket"
+FILE = "Junker Musket"
 LENGTH_M = 1.15
 BORE = (-3.0, -62.0, 4.0, 200, 338.2)
 GAP = (60, 102, -7, 6, -76, -52)         # the receiver's open middle, filled

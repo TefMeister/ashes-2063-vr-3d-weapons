@@ -11,7 +11,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, dark_silver, flashes, load, right_only, rust_tint, set_part
 
 NAME = "m2_handgun"
-FILE = "Handgun"
+FILE = "9mm Autoloader"
 LENGTH_M = 0.186                         # a Glock 19
 OWN = ("GLOK",)                          # the 9mm's own frames (forge_jobs.ASHES_FOREIGN lists them for others)
 BORE = (-0.5, -21.5, 1.5, 30, 54.7)      # y, z, radius, from x, to the muzzle

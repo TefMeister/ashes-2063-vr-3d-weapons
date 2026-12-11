@@ -17,6 +17,8 @@ CUBEKIT = os.environ.get("CUBEKIT", os.path.join(os.path.expanduser("~"), "githu
 sys.path.insert(0, CUBEKIT)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "sprite3d"))
 import forge_bl                                     # cubekit: _material (unlit picture material, as every cube model)
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import face_pass                                    # the face pass: eyes, nose and mouth that read (2026-12-11)
 import sharp_kit                                    # the guns' mixed cubes: start, chunky
 exec(open(os.path.join(KIT, "gz_md3.py")).read())   # write_md3
 # GZDoom reads at most 32 surfaces per MD3 (MD3_MAX_SURFACES, src/common/models/model.h); the mixed-cube thugs at the
@@ -320,6 +322,44 @@ def tex_at(tree, bm, p):
     return (GUN_TEX if gun else TEX)[t * TEX_SIDE + s]
 
 
+# ---- the face pass (tools/face_pass.py; Tefa 2026-12-11: eyes, nose and mouth that still read in cubes): the head's
+# cubes rebuilt in half cubes, each painted from the full-size texture with no smudge, contrast up, hollows shaded.
+FACE_STEP = 0.5                  # half cubes (quarter cubes turned the face to noise in the first try, 2026-12-11)
+FACE_TEX_SIDE = 2048
+FACE_TOP_SHARE = 0.11            # the face zone: the top 11 % of the standing body ...
+FACE_RADIUS_SHARE = 0.085        # ... a ball this share of the height round its middle, pushed forward to the face
+FACE_EYE_SHARE = 0.925           # but no higher than eye level: a mohawk lifted the middle onto the scalp and the mouth
+                                 # fell outside the ball (first try, 2026-12-11)
+FTEX = None
+if _img is not None:
+    _f = _img.copy(); _f.scale(FACE_TEX_SIDE, FACE_TEX_SIDE)
+    _fp = _f.pixels[:]
+    FTEX = [(_fp[i], _fp[i + 1], _fp[i + 2]) for i in range(0, len(_fp), 4)]
+    _pts = [v.co for v in rest.verts if v.co.z > HEIGHT_M * (1 - FACE_TOP_SHARE)]
+    _c = sum(_pts, Vector()) / len(_pts)
+    FACE_REST = (Vector((_c.x, (_c.y + min(p.y for p in _pts)) / 2, min(_c.z, FACE_EYE_SHARE * HEIGHT_M))),
+                 FACE_RADIUS_SHARE * HEIGHT_M)
+    print("face zone", tuple(round(v, 3) for v in FACE_REST[0]), round(FACE_REST[1], 3))
+
+
+def mohawk(c, fi):
+    """The green mohawk (goon_cells' own test, on 0-1 colours): the goon has a ginger cap instead."""
+    return fi < NBODY and face_rest[fi].z > 1.50 and c[1] > 1.25 * c[0] and c[1] > 1.25 * c[2]
+
+
+def face_paint(bm, tree, loc, fi):
+    """The full-size texture at a surface point of the posed body (the gun keeps its own paint)."""
+    from mathutils.geometry import barycentric_transform
+    if fi >= NBODY:
+        return tex_at(tree, bm, loc)
+    a, b, c = (lp.vert.co for lp in bm.faces[fi].loops)
+    ua, ub, uc = face_uv[fi]
+    u = barycentric_transform(loc, a, b, c, ua, ub, uc)
+    s = min(FACE_TEX_SIDE - 1, max(0, int((u.x % 1.0) * FACE_TEX_SIDE)))
+    t = min(FACE_TEX_SIDE - 1, max(0, int((u.y % 1.0) * FACE_TEX_SIDE)))
+    return FTEX[t * FACE_TEX_SIDE + s]
+
+
 def cube_colour(tree, bm, cell, p):
     """One cube's colour from the texture: half its own, half its block's, then the wobble."""
     i, j, kz = cell
@@ -595,10 +635,18 @@ def cubes(pose_name):
                     ok = inside >= 4
                 if ok:
                     cells[(i, j, kz)] = (cube_colour(tree, bm, (i, j, kz), p) if TEX else face_col[fi], fi)
-    bm.free()
     if VARIANT != 'thug':
         goon_cells(cells, head)
     m = mixed(pose_name, cells, tree, head)
+    if FTEX and '--no-face' not in _args:
+        inv = head.inverted()
+        n = face_pass.face_pass(m, lambda x, y, z: LO + Vector((x * CUBE_M, y * CUBE_M, z * CUBE_M)), tree,
+                                lambda loc, fi: face_paint(bm, tree, loc, fi), (head @ FACE_REST[0], FACE_REST[1]),
+                                step=FACE_STEP, cube_m=CUBE_M,
+                                extra=(lambda p: extra_at(inv @ p)) if EXTRAS else None,
+                                drop=mohawk if V.get('hair') else None)
+        print("pose", pose_name, "face pass", n, "small cubes, face at", tuple(round(v, 3) for v in head @ FACE_REST[0]))
+    bm.free()
     print("pose", pose_name, "cells", len(cells), "cubes by size", m.counts())
     return m
 

@@ -18,7 +18,7 @@ from m2_kit import _manifest_at_exit, cut_scratches, glb, set_part
 from meshy_kit import Meshy
 
 NAME = "m2_crowbar"
-FILE = "crowbar"
+FILE = "Crow-bar"
 LENGTH_M = 0.75
 TILT = -26.6                             # nose up: lifts the hook end so the shaft is level
 GRIP_X = (14, 50)

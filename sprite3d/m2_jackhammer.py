@@ -7,7 +7,7 @@ from m2_anim import Rig
 from m2_kit import cut_scratches, load, set_part
 
 NAME = "m2_jackhammer"
-FILE = "Jackhammer"
+FILE = "JackHammer"
 LENGTH_M = 0.85
 HEAD_X = 171.5
 TRIGGER = (20, 37, -15, 15, -80, -70.5)  # the red throttle plate under the loop's top bar

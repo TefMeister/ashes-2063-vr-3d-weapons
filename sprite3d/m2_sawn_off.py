@@ -9,7 +9,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, flashes, load, set_part
 
 NAME = "m2_sawn_off"
-FILE = "sawn off shotgun"
+FILE = "Sawed-off Shotgun"
 LENGTH_M = 0.48
 BORES = [(-6.5, -25.0), (4.5, -25.0)]
 BORE_R, BREECH_X, MUZZLE_X = 3.0, 55.5, 141.2

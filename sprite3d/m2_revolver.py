@@ -9,7 +9,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, flashes, load, set_part
 
 NAME = "m2_revolver"
-FILE = "revolver"
+FILE = ".45 Revolver"
 LENGTH_M = 0.30                          # a 6 inch .45 (S&W 625 class)
 BORE = (-0.5, -24.5, 1.6, 46.5, 88.2)
 CYL = (29.5, 46.5, -35.0, -24.5)         # x0, x1, z0, z1

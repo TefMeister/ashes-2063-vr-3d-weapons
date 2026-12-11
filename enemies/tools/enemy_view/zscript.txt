@@ -1,0 +1,43 @@
+version "4.0"
+
+// enemy_view: a TEST helper for the cube enemies (2026-12-11), loaded only for tests, never shipped.
+// One enemy at a time stands 80 units down the lit start corridor, facing the player; nobody fights (the player is
+// not a target, the enemy is dormant). Every 3 s a new picture (prints "cubeview: N" with the enemy's height above
+// the floor): 0-4 the five enemies standing (savage, pit fiend, shotgun thug, 9mm thug, revolver thug),
+// 5 the savage dead, 6 the pit fiend dead, 7 the pit fiend side-on.
+class EnemyViewTest : EventHandler
+{
+	Actor cur;
+	double a0;
+
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		int t = Level.maptime;
+		if (t == 2)
+		{
+			p.player.cheats |= CF_NOTARGET;
+			a0 = p.angle + 90;                       // the lit corridor (viewtest view 1)
+			p.angle = a0;
+		}
+		if (t < 70 || (t - 70) % 105 != 0) return;
+		int n = (t - 70) / 105;
+		if (n > 7) return;
+		static const string names[] = { "ScabbieSavage", "Pitfiend", "shotgunthug", "PistolThug", "RevolverThug",
+		                                "ScabbieSavage", "Pitfiend", "Pitfiend" };
+		static const int frames[] = { 21, 3, 21, 21, 21, 13, 12, 3 };
+		static const double turns[] = { 180, 180, 180, 180, 180, 180, 180, 90 };
+		if (cur) cur.Destroy();
+		cur = Actor.Spawn(names[n], p.pos + (Actor.AngleToVector(a0, 80), 0));
+		if (cur)
+		{
+			cur.angle = a0 + turns[n];
+			cur.bDORMANT = true;
+			cur.tics = -1;
+			cur.frame = frames[n];
+		}
+		p.pitch = (n == 5 || n == 6) ? 15 : 3;
+		Console.Printf("cubeview: %d %s z above floor %.1f", n, names[n], cur ? cur.pos.z - cur.floorz : -1);
+	}
+}

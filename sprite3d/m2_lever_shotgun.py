@@ -12,7 +12,7 @@ from m2_anim import Rig
 from m2_kit import bore, cut_scratches, flashes, cover_from, is_wood, load, set_part
 
 NAME = "m2_lever_shotgun"
-FILE = "lever shotgun"
+FILE = "Lever Action Shotgun"
 LENGTH_M = 1.00
 BORE = (-0.5, -25.0, 2.0, 128, 294.1)
 LEVER = (27, 69, -82, -42.5)             # x0, x1, z0, z1

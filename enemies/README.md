@@ -123,3 +123,33 @@ pump action shotgun and some animations like the other thugs".
 - [verified-live 2026-12-01, n=1, flat] two posed red thugs in the first corridor (`world/look.py red`,
   `enemies/tools/red_view`): idle, walk, aim, fire and lying all drawn, gun in his hands. Idle holds the gun out to his
   side; pain poses swing it oddly (one-handed). Not seen fighting, not worn in the headset.
+
+## Faces, the Savage Cannibal and the Pitfiend - 2026-12-11 (night), Build PC
+
+Tefa: *"see if you can make them have clearly distinct, even though cubed and blurry eyes or goggles, mouth, nose and
+like facial features still, even though they are cube figures"*.
+- `tools/face_pass.py`: after the body is in mixed cubes, every cube inside a ball round the head is rebuilt in half
+  cubes, each painted from the full-size (2048) texture at its own nearest surface point with no smudge, the face's
+  contrast raised round its own average (x1.55), and hollows shaded by a short-range occlusion test (eye sockets,
+  nostrils, mouth darker; bright spots like glowing eyes shaded a third as much). Quarter cubes were tried on the
+  Savage Cannibal and turned the face to noise; half cubes read best. The zone for a person: the top 11 % of the body,
+  no higher than eye level (0.925 of the height: the 9mm thug's mohawk lifted it onto the scalp in the first try).
+- `vulture_thug/cube_thug.py` runs it on every pose (the zone follows the Head bone). The revolver thug's goggles and
+  hair cap stay (`extra`), and his green mohawk stays out (`drop`: it came back green under the cap in the first try).
+- `cube_enemy.py`: a still cube enemy from one Meshy .glb (the Savage Cannibal, the Pitfiend: no moves yet, Tefa waits
+  for Meshy credits). `--kind person|beast` (a beast is turned so its spine runs along y and its head is the higher
+  end), `--height` in metres, `--actor-scale` (the actor's Scale, default 0.8). MD3 frames: stand, two falling, lying
+  (people fall back about the heels, beasts roll onto their side).
+- `tools/pack_still.py savage|fiend <folder> <out.pk3> [--look <name>]`: MODELDEF on the game's own frames (SARG,
+  TROO): walking, attacking and pain show the standing model, the death frames tip it, gib frames keep the sprites.
+- `tools/enemy_view/` + `world/look.py enemies`: TEST helper, one enemy at a time 80 units ahead, eight pictures.
+  look.py now starts the game with `+i_pauseinbackground 0 +vid_activeinbackground 1` (the flat test settings
+  paused the game behind other windows and no picture came).
+- [measured 2026-12-11, n=1, flat] all five stand on the floor (4 units above it, the floor clip), face the player,
+  the dead Savage Cannibal and Pitfiend lie down; faces judged only in Blender pictures. Not worn yet.
+- Builds (D:\Ashes 2063\3D blender\enemies 2026-12-11\, one folder per enemy, game names): Vulture Thug, Vulture Thug
+  (revolver), Vulture Outlaw, Savage Cannibal (+ second look), Pitfiend (+ second look). Launcher
+  "Ashes 2063 VR - cube enemies with faces" in ashes tests.
+- Tefa's Meshy files were renamed to the game's names (the m2 gun scripts' FILE lines follow). The full list of what is
+  done and left, by episode, with a Meshy prompt for every item, is the Desktop file
+  "Ashes 2063 - done, to do and Meshy prompts.txt".

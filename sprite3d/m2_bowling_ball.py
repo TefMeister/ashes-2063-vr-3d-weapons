@@ -4,7 +4,7 @@ from m2_anim import Rig
 from m2_kit import cut_scratches, load
 
 NAME = "m2_bowling_ball"
-FILE = "Bowling ball"
+FILE = "Bowling Ball"
 LENGTH_M = 0.218
 
 CLASSES = {"hardreset": ("BowlBall.txt", ["BowlBallWeapon"])}
