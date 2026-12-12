@@ -20,3 +20,11 @@ are not, or you are a rights holder who wants something corrected or removed, op
 
 - **GameOrDie007**, Doom VR releases v1.3.0 and v1.3.1 — https://github.com/GameOrDie007/Doom-VR/releases
 - **Moondiesel**, **vicdanny1975**, **aidangken-cell**: Doom VR issue #2, "Projectiles not firing from weapon" — https://github.com/GameOrDie007/Doom-VR/issues/2
+
+## Sources (2026-12-12)
+
+- **GameOrDie007**, Doom VR releases v1.3.2 to v1.3.10, and the closing comments of issue #2 — https://github.com/GameOrDie007/Doom-VR
+- **aidangken-cell**: the in-game workaround posted on Doom VR issue #2 — https://github.com/GameOrDie007/Doom-VR/issues/2
+- **presidentkoopa**, RSQ_BrutalDoom_Reloaded (and its REMA notes), RSQ_BrutalWolfenstein_Reloaded, rema-servers — https://github.com/presidentkoopa
+- **emawind84**, QuestZDoom — https://github.com/emawind84/QuestZDoom
+- **Ashes Dev Group** (Vostyok and team), Ashes 2063 on GOG — https://www.gog.com/en/game/ashes_2063
