@@ -46,5 +46,17 @@ Order (Tefa "ok"): gas cylinder, then ammo and pickups, Episode 1 enemies, props
 
 ## Done so far
 
-- Gas cylinder: green look = choice 2 of the first sheet (2026-12-13); the red Poly Haven stand-in stays as the second
-  look; a third look is being picked.
+- Gas cylinder (ASH-030, 2026-12-13): six looks at random: green (FLUX pick 2), red (the Poly Haven one), yellow,
+  blue-grey, orange, white (Tefa took all four of the third sheet). `world/pack_cylfire.py` builds the pack; flat test
+  `world/look.py cylfire`. Fire for every blast in the game (ASH-031): `world/cube_fire.py`.
+- Batch helper: `D:\ComfyUI models\pics_to_cubes.py <folder> <length> <name> ...` (picture -> TRELLIS.2 -> painted
+  cubes, one sheet of all).
+
+## Lessons from the game
+
+- MODELDEF: one block per sprite frame when frames use different models (one block draws all its models on every
+  frame: eleven blast frames over every standing cylinder).
+- The game draws much of its fire glowing (RenderStyle Add); cube fire drawn that way turns white, so those classes are
+  swapped for solid-drawn copies.
+- A test scene that spawns things must pass ALLOW_REPLACE, or the random-look swap never happens.
+- A 3D blast against a wall is cut by the wall.

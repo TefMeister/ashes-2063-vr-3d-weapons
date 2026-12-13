@@ -110,27 +110,56 @@ if "--paint" in args:
     _pim = bpy.data.images.load(os.path.abspath(args[args.index("--paint") + 1]))
     _pw, _ph = _pim.size
     _ppx = list(_pim.pixels[:])
-    _rows = [y for y in range(_ph) if any(min(_ppx[(y * _pw + x) * 4:(y * _pw + x) * 4 + 3]) < 0.9 for x in range(0, _pw, 4))]
-    _cols = [x for x in range(_pw) if any(min(_ppx[(y * _pw + x) * 4:(y * _pw + x) * 4 + 3]) < 0.9 for y in range(0, _ph, 4))]
-    PAINT = (_ppx, _pw, _ph, min(_cols), max(_cols), min(_rows), max(_rows))
+    # per picture row, the object's widest run of non-background pixels: the left-right line-up is done row by row
+    # (the whole picture's box was thrown off by valves, guards and a soft floor shadow: labels came out smeared)
+    _spans = {}
+    for y in range(_ph):
+        best, run = None, None
+        for x in range(_pw):
+            i = (y * _pw + x) * 4
+            obj = min(_ppx[i:i + 3]) < 0.995       # only the flooded background is not ours (a white label is)
+            if obj and run is None:
+                run = x
+            if (not obj or x == _pw - 1) and run is not None:
+                if best is None or x - run > best[1] - best[0]:
+                    best = (run, x)
+                run = None
+        if best and best[1] - best[0] > 3:
+            _spans[y] = best
+    _rows = sorted(_spans)
+    PAINT = (_ppx, _pw, _ph, _spans, min(_rows), max(_rows))
     _f = args[args.index("--paint-front") + 1] if "--paint-front" in args else "-y"
     PAINT_AXIS, PAINT_SIGN = "xy".index(_f[1]), (1 if _f[0] == "+" else -1)
-    print(f"cube_prop paint: picture object box x {min(_cols)}-{max(_cols)}, y {min(_rows)}-{max(_rows)}, front {_f}")
+    print(f"cube_prop paint: picture object rows {min(_rows)}-{max(_rows)}, front {_f}")
+ZSPAN = None
 
 
 def paint_at(loc, nrm):
-    px, w, h, x0, x1, y0, y1 = PAINT
+    global ZSPAN
+    px, w, h, spans, y0, y1 = PAINT
     across = 1 - PAINT_AXIS                       # the model axis that runs left-right in the picture
-    half = ext[across] / 2
-    u = (loc[across] + half) / (2 * half)
+    if ZSPAN is None:                             # the model's left-right extent at each height, from its solid cells
+        ZSPAN = {}
+        for (i, j, kk) in solid:
+            a = (i, j)[across]
+            lo_, hi_ = ZSPAN.get(kk, (a, a))
+            ZSPAN[kk] = (min(lo_, a), max(hi_, a))
+    kk = int(loc.z / C)
+    a0, a1 = ZSPAN.get(kk, (0, (nx, ny)[across] - 1))
+    start = (ox, oy)[across]
+    lo_, hi_ = start + a0 * C, start + (a1 + 1) * C
+    u = (loc[across] - lo_) / max(1e-6, hi_ - lo_)
     # seen from the front (-y), picture left is model -x; turn that round for the other fronts
     if (PAINT_AXIS == 1 and PAINT_SIGN > 0) or (PAINT_AXIS == 0 and PAINT_SIGN < 0):
         u = 1 - u
     if nrm[PAINT_AXIS] * PAINT_SIGN < 0:          # the back half: the picture mirrored, so it reads from behind
         u = 1 - u
     v = loc.z / ext.z                             # 0 bottom .. 1 top; Blender image rows run bottom-up
-    x = int(x0 + min(1, max(0, u)) * (x1 - x0))
     y = int(y0 + min(1, max(0, v)) * (y1 - y0))
+    while y not in spans and y < y1:
+        y += 1
+    l, r = spans.get(y, (0, w - 1))
+    x = int(l + min(1, max(0, u)) * (r - l))
     i = (y * w + x) * 4
     c = px[i:i + 3]
     if min(c) > 0.995:                            # background (pure white after prep_square.py's flood fill): not ours

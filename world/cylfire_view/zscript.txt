@@ -1,0 +1,52 @@
+version "4.0"
+
+// cylfire_view: a TEST helper (2026-12-13), loaded only for tests, never shipped. Six gas cylinders in a row in the
+// first corridor (each picks one of the six looks), the third shot until it leaks, then the fourth blown up (the others go with it).
+// The game freezes for two seconds at each view so the picture catches the fire mid-blast; prints "cubeview: N".
+class CubeCylFireView : EventHandler
+{
+	double a0;
+	Vector3 p0;
+	int g, hold, n;
+	Array<Actor> cyl;
+
+	void View()
+	{
+		Level.SetFrozen(true);
+		hold = 140;
+		Console.Printf("cubeview: %d", n);
+		n++;
+	}
+
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		if (hold > 0)
+		{
+			hold--;
+			if (hold == 0) Level.SetFrozen(false);
+			return;
+		}
+		g++;
+		if (g == 2)
+		{
+			p.player.cheats |= CF_NOTARGET | CF_GODMODE;
+			a0 = p.angle + 90;                       // the lit corridor (viewtest view 1)
+			p.angle = a0;
+			p.pitch = 12;
+			p0 = p.pos;
+			for (int i = 0; i < 6; i++)
+			{
+				Vector3 at = p0 + (Actor.AngleToVector(a0, 150), 0) + (Actor.AngleToVector(a0 + 90, (i - 2.5) * 30), 0);
+				let a = Actor.Spawn("PROPExplosiveCylinder", at, ALLOW_REPLACE);   // as the map does: the look swap applies
+				if (a) { a.angle = a0 + 180; cyl.Push(a); Console.Printf("cylinder %d: %s", i, a.GetClassName()); }
+			}
+		}
+		if (g == 60) View();
+		if (g == 62 && cyl.Size() > 2 && cyl[2]) cyl[2].DamageMobj(null, null, 25, 'None');   // below its wound health: it leaks
+		if (g == 75 || g == 81) View();
+		if (g == 90 && cyl.Size() > 3 && cyl[3]) cyl[3].DamageMobj(null, null, 200, 'None');  // it bursts
+		if (g == 92 || g == 96 || g == 101 || g == 108 || g == 120 || g == 140 || g == 175) View();
+	}
+}

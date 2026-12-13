@@ -72,6 +72,14 @@ def main():
         m2 = r"D:\Ashes 2063\3D blender\meshy set 2026-11-27\pk3\ep1"
         files += [os.path.join(m2, f) for f in ("m2_silenced_mp.pk3", "m2_michonne_ultra.pk3", "m2_classic_shotgun.pk3")]
         files += [view]
+    if mode == "cylfire":                  # gas cylinders and cube fire (2026-12-13, ASH-030/031): leak and burst views
+        view = os.path.join(HERE, "build", "cylfire_view.pk3")
+        import zipfile
+        with zipfile.ZipFile(view, "w") as z:
+            for f in ("zscript.txt", "mapinfo.txt"):
+                z.write(os.path.join(HERE, "cylfire_view", f), f)
+        files = [os.path.join(HERE, "build", "cubeprops_test.pk3"),
+                 r"D:\Ashes 2063\3D blender\cube fire 2026-12-13\cubefire_test.pk3", view]
     if mode == "allprops":                 # every cube prop in a row down the first corridor (2026-12-01)
         files = [os.path.join(HERE, "build", f) for f in ("cubeprops_test.pk3", "propall.pk3")]
     if mode in ("props", "props_plain"):   # cube props (2026-12-01): three .45 boxes put in front of the player
@@ -94,10 +102,10 @@ def main():
         return 1
     print("window:", title)
     seen = set()
-    VIEWS = 7 if mode == "enemies" else 5
+    VIEWS = {"enemies": 7, "cylfire": 10}.get(mode, 5)
     t0 = time.time()
     verdict_done = False
-    while time.time() - t0 < 60 and len(seen) < VIEWS:
+    while time.time() - t0 < 90 and len(seen) < VIEWS:
         time.sleep(0.25)
         text = open(log, encoding="latin-1", errors="replace").read() if os.path.exists(log) else ""
         if not verdict_done and "cubeview: 0" in text:
@@ -117,7 +125,7 @@ def main():
     text = open(log, encoding="latin-1", errors="replace").read()
     for line in text.splitlines():
         low = line.lower()
-        if ("adding" in low and ".pk3" in low) or "error" in low or "gvr" in low[:40]:
+        if ("adding" in low and ".pk3" in low) or "error" in low or "gvr" in low[:40] or "cylinder" in low or "warning" in low:
             print("log:", line[:200])
 
 
