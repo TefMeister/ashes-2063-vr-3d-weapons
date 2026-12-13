@@ -1,7 +1,7 @@
 # Cube prop: one Meshy (or other free) .glb -> a mixed-size cube model the game draws in place of a sprite thing.
 # 2026-12-01, Build PC. First use: the .45 ammo box (Tefa's Meshy model).
 #   blender -b --factory-startup --python cube_prop.py -- <model.glb> <out folder> <name> <length in map units>
-#       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
+#       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--cells <n>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
 # Out: <out>/<name>.md3 + <name>_skin.png (one texel per colour), and a line of facts for MODELDEF.
 #
 # The guns' rule (Tefa 2026-11-29, "always mean different size cubes"): double cubes where a 2x2x2 block is solid,
@@ -28,6 +28,8 @@ QUANT = 4                        # colours rounded to this step so the skin stay
 
 args = sys.argv[sys.argv.index("--") + 1:]
 GLB, OUT, NAME, LENGTH = args[0], os.path.abspath(args[1]), args[2], float(args[3])
+if "--cells" in args:            # whole cubes along the longest side (small pickups: fewer, 56 on the .45 rounds = 62k triangles)
+    CELLS_LONG = int(args[args.index("--cells") + 1])
 UP = args[args.index("--up") + 1] if "--up" in args else "z"
 TURN = float(args[args.index("--turn") + 1]) if "--turn" in args else 0.0
 # --break <degrees>: round things (2026-12-13, Tefa on the yellow gas cylinder: "long rows of cubes that run perfectly
@@ -387,6 +389,8 @@ if "--preview" in args:
         for li in poly.loop_indices:
             c = inv[colours_of[me.loops[li].vertex_index]]
             attr.data[li].color_srgb = (c[0] / 255, c[1] / 255, c[2] / 255, 1)
+    for o_ in bpy.data.objects:               # the source model stays out of the picture (it showed grey beside the cubes)
+        o_.hide_render = True
     ob = bpy.data.objects.new(NAME, me)
     bpy.context.scene.collection.objects.link(ob)
     sc = bpy.context.scene
