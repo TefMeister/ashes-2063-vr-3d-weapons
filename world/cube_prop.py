@@ -1,7 +1,7 @@
 # Cube prop: one Meshy (or other free) .glb -> a mixed-size cube model the game draws in place of a sprite thing.
 # 2026-12-01, Build PC. First use: the .45 ammo box (Tefa's Meshy model).
 #   blender -b --factory-startup --python cube_prop.py -- <model.glb> <out folder> <name> <length in map units>
-#       [--up z|y] [--turn <degrees about up>]
+#       [--up z|y] [--turn <degrees about up>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
 # Out: <out>/<name>.md3 + <name>_skin.png (one texel per colour), and a line of facts for MODELDEF.
 #
 # The guns' rule (Tefa 2026-11-29, "always mean different size cubes"): double cubes where a 2x2x2 block is solid,
@@ -101,9 +101,50 @@ def outer_hit(p):
     return best
 
 
+# --paint <prep_square.py picture> [--paint-front -y|+y|-x|+x]: colour the cubes straight from the chosen picture (2026-12-13, TRELLIS.2
+# props: its baked texture came out darker than the picture and mangled the gas cylinder's warning label). The picture is
+# laid on the model's front from the front and, mirrored, on its back, so a label reads from both sides; where the
+# picture shows background (silhouette edges) the model's own texture is used.
+PAINT = None
+if "--paint" in args:
+    _pim = bpy.data.images.load(os.path.abspath(args[args.index("--paint") + 1]))
+    _pw, _ph = _pim.size
+    _ppx = list(_pim.pixels[:])
+    _rows = [y for y in range(_ph) if any(min(_ppx[(y * _pw + x) * 4:(y * _pw + x) * 4 + 3]) < 0.9 for x in range(0, _pw, 4))]
+    _cols = [x for x in range(_pw) if any(min(_ppx[(y * _pw + x) * 4:(y * _pw + x) * 4 + 3]) < 0.9 for y in range(0, _ph, 4))]
+    PAINT = (_ppx, _pw, _ph, min(_cols), max(_cols), min(_rows), max(_rows))
+    _f = args[args.index("--paint-front") + 1] if "--paint-front" in args else "-y"
+    PAINT_AXIS, PAINT_SIGN = "xy".index(_f[1]), (1 if _f[0] == "+" else -1)
+    print(f"cube_prop paint: picture object box x {min(_cols)}-{max(_cols)}, y {min(_rows)}-{max(_rows)}, front {_f}")
+
+
+def paint_at(loc, nrm):
+    px, w, h, x0, x1, y0, y1 = PAINT
+    across = 1 - PAINT_AXIS                       # the model axis that runs left-right in the picture
+    half = ext[across] / 2
+    u = (loc[across] + half) / (2 * half)
+    # seen from the front (-y), picture left is model -x; turn that round for the other fronts
+    if (PAINT_AXIS == 1 and PAINT_SIGN > 0) or (PAINT_AXIS == 0 and PAINT_SIGN < 0):
+        u = 1 - u
+    if nrm[PAINT_AXIS] * PAINT_SIGN < 0:          # the back half: the picture mirrored, so it reads from behind
+        u = 1 - u
+    v = loc.z / ext.z                             # 0 bottom .. 1 top; Blender image rows run bottom-up
+    x = int(x0 + min(1, max(0, u)) * (x1 - x0))
+    y = int(y0 + min(1, max(0, v)) * (y1 - y0))
+    i = (y * w + x) * 4
+    c = px[i:i + 3]
+    if min(c) > 0.995:                            # background (pure white after prep_square.py's flood fill): not ours
+        return None
+    return tuple(int(255 * min(1, max(0, c[j]))) for j in range(3))
+
+
 def tex_at(p):
     hit = outer_hit(p)
     loc, nrm, fi, d = hit if hit and hit[3] < 3 * C else tree.find_nearest(p)
+    if PAINT and loc is not None:
+        got = paint_at(loc, nrm)
+        if got:
+            return got
     if fi is None or TEX is None:
         return (128, 128, 128)
     f = bm.faces[fi]

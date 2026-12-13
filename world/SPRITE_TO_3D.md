@@ -12,7 +12,13 @@ The to-do list by episode, with a prompt for each thing, is the Desktop file
 2. Tefa picks a number or says "again" (and what to change). Nothing moves on until Tefa has picked.
 3. `prep_square.py` (white background, square), then TRELLIS.2 (`D:\TRELLIS2\trellis2_direct.py`, run from
    `D:\TRELLIS2\ComfyUI`) makes the .glb. Free ComfyUI's graphics memory first (POST :8188/free).
-4. Voxel CubeKit, mixed cube sizes (never one size), at the size the game draws the sprite (`cube_free.py`).
+4. Voxel CubeKit, mixed cube sizes (never one size), at the size the game draws the sprite (`cube_free.py` gives the
+   size; `cube_prop.py <glb> <out> <name> <length> --preview --paint <the _sq picture>`). **Paint from the picture:**
+   TRELLIS.2 bakes its colours darker and more saturated than the picture (gas cylinder: green 1,41,27 against the
+   picture's 39,67,47) and mangles print such as a warning label, so `--paint` colours the cubes from the chosen picture,
+   laid on the front and mirrored on the back (`--paint-front` if the model faces another way); the model's own colours
+   only where the picture shows background. `D:\TRELLIS2\match_colours.py` (colour match of the texture itself) was
+   tried first and is not enough on its own.
 5. MODELDEF for **every state** of the thing, then a flat look, then Tefa wears it.
 
 Files: `D:\Ashes 2063\3D blender\trellis props 2026-12-13\<thing>\`.
