@@ -1,7 +1,7 @@
 # Cube prop: one Meshy (or other free) .glb -> a mixed-size cube model the game draws in place of a sprite thing.
 # 2026-12-01, Build PC. First use: the .45 ammo box (Tefa's Meshy model).
 #   blender -b --factory-startup --python cube_prop.py -- <model.glb> <out folder> <name> <length in map units>
-#       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--cells <n>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
+#       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--cells <n>] [--hollow] [--paint <picture> [--paint-front -y|+y|-x|+x]]
 # Out: <out>/<name>.md3 + <name>_skin.png (one texel per colour), and a line of facts for MODELDEF.
 #
 # The guns' rule (Tefa 2026-11-29, "always mean different size cubes"): double cubes where a 2x2x2 block is solid,
@@ -242,6 +242,8 @@ DIRS = [Vector(d) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0,
 
 
 FILL_HITS = 5     # props: a point closed in by the model on this many of six sides is filled (hollow box, can, bin)
+if "--hollow" in args:   # open containers (a bin with no lid) stay hollow: the fill made them full to the brim (2026-12-13)
+    FILL_HITS = 99
 
 
 def inside(p):
