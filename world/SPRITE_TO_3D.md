@@ -1,0 +1,44 @@
+# Ashes 2063: how a sprite thing becomes 3D (Tefa's rules, 2026-12-13)
+
+The to-do list by episode, with a prompt for each thing, is the Desktop file
+"Ashes 2063 - done, to do and Meshy prompts.txt". This page is the method.
+
+## The loop, one thing at a time
+
+1. FLUX (local ComfyUI) makes four picture choices on one numbered sheet:
+   `D:\ComfyUI models\pick_sheet.py <outdir> <name> "<prompt>" [count] [first seed]`.
+   Prompt shape: the thing, then "studio product photo, three-quarter view from slightly above, plain white
+   background, soft even lighting, whole object in frame".
+2. Tefa picks a number or says "again" (and what to change). Nothing moves on until Tefa has picked.
+3. `prep_square.py` (white background, square), then TRELLIS.2 (`D:\TRELLIS2\trellis2_direct.py`, run from
+   `D:\TRELLIS2\ComfyUI`) makes the .glb. Free ComfyUI's graphics memory first (POST :8188/free).
+4. Voxel CubeKit, mixed cube sizes (never one size), at the size the game draws the sprite (`cube_free.py`).
+5. MODELDEF for **every state** of the thing, then a flat look, then Tefa wears it.
+
+Files: `D:\Ashes 2063\3D blender\trellis props 2026-12-13\<thing>\`.
+Order (Tefa "ok"): gas cylinder, then ammo and pickups, Episode 1 enemies, props, gore.
+
+## The rules
+
+- **Every state gets the model** (ASH-030). Only the Spawn pictures were ever pointed at the cube models, so anything
+  with a wound, leak, death or break state falls back to the flat sprite. Example: the gas cylinder
+  (`PROPExplosiveCylinder`): `Wound` = BAR1 C-E (cylinder + flame jet), `Death` = BEXP A-K (fireball with the old
+  cylinder in the first frames, then cylinder shards). The explosion is real (A_Explode 100 damage, radius 192,
+  NapalmDebris and firesmoke thrown); only its look is flat.
+- **Fire and explosions in cubes** (ASH-031): 3D fireballs, sparks, hot bits flying off, some bouncing on the ground.
+  No flat fireball pictures left.
+- **Burning enemies in 3D** (ASH-032): enemies set on fire burn with cube fire that matches their voxel body.
+- **Enemy variety, weapon colour sticks out** (ASH-033). Every human enemy with a given weapon wears one signal colour
+  clearly, across several different looks, so the player reads the threat at once:
+  - shotgun Vulture (Vulture Outlaw): RED. One red jacket, one red bandana, one red boots and goggles, one red
+    mohawk, and so on.
+  - revolver Vulture Thug: GREEN, with clothes, boots and haircut different from the shotgun men.
+  - the same blueprint for every human enemy; a weapon type with no colour yet gets one from Tefa.
+  Tefa: keep the feel of Ashes as a boomer shooter, and make it "more".
+- **Three slightly different looks of every prop** (ASH-034): boxes, chairs, scrap, armour, health pills, med kits,
+  gas cylinders and the rest, one picked at random when it appears (as the office chair does, ASH-026).
+
+## Done so far
+
+- Gas cylinder: green look = choice 2 of the first sheet (2026-12-13); the red Poly Haven stand-in stays as the second
+  look; a third look is being picked.
