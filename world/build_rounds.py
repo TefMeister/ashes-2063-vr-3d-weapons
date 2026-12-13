@@ -14,7 +14,7 @@ CASE_R, CASE_L, RIM_R, RIM_L = 1.0, 3.6, 1.08, 0.18      # a .45 ACP: 12 mm wide
 TIP_L = 1.7
 COLOURS = {   # (case, rim, tip, spot) as 0-255
     "clean": ((214, 166, 74), (190, 140, 60), (184, 104, 64), None),
-    "old": ((160, 124, 62), (132, 102, 52), (138, 86, 58), (96, 140, 92)),
+    "old": ((160, 124, 62), (132, 102, 52), (138, 86, 58), (104, 112, 70)),
     "dusty": ((176, 140, 80), (150, 118, 66), (150, 96, 70), (190, 180, 160)),
 }
 LAYOUT = {    # (x, y, lying?, turn degrees)
@@ -79,7 +79,9 @@ for x, y, lying, turn in LAYOUT[LOOK]:
     before = set(bm.verts)
     part(RIM_R, 0.0, RIM_L, 1)
     part(CASE_R * 0.92, RIM_L, RIM_L + 0.25, 1)                 # the groove above the rim
-    part(CASE_R, RIM_L + 0.25, CASE_L, 0)
+    for k in range(6):                                          # the case in six rings, so tarnish makes patches, not
+        z0 = RIM_L + 0.25 + (CASE_L - RIM_L - 0.25) * k / 6     # stripes the full length (a green line, Tefa 2026-12-13)
+        part(CASE_R, z0, z0 + (CASE_L - RIM_L - 0.25) / 6, 0)
     part(CASE_R * 0.98, CASE_L, CASE_L + TIP_L, 2, dome=True)
     new = [v for v in bm.verts if v not in before]
     m = Matrix.Identity(4)
@@ -89,7 +91,7 @@ for x, y, lying, turn in LAYOUT[LOOK]:
 # spots of tarnish / dust: a few faces of each case recoloured
 if COLOURS[LOOK][3]:
     for f in bm.faces:
-        if f.loops[0][uvl].uv.x == 0.125 and rnd.random() < 0.18:
+        if f.loops[0][uvl].uv.x == 0.125 and abs(f.normal.z) < 0.5 and rnd.random() < 0.12:
             for l in f.loops:
                 l[uvl].uv = (3.5 / 4.0, 0.5)
 me = bpy.data.meshes.new("rounds")

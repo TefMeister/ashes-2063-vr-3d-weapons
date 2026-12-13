@@ -1,7 +1,7 @@
 # Cube prop: one Meshy (or other free) .glb -> a mixed-size cube model the game draws in place of a sprite thing.
 # 2026-12-01, Build PC. First use: the .45 ammo box (Tefa's Meshy model).
 #   blender -b --factory-startup --python cube_prop.py -- <model.glb> <out folder> <name> <length in map units>
-#       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--cells <n>] [--hollow] [--paint <picture> [--paint-front -y|+y|-x|+x]]
+#       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--cells <n>] [--hollow] [--trimfloor <layers>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
 # Out: <out>/<name>.md3 + <name>_skin.png (one texel per colour), and a line of facts for MODELDEF.
 #
 # The guns' rule (Tefa 2026-11-29, "always mean different size cubes"): double cubes where a 2x2x2 block is solid,
@@ -276,6 +276,15 @@ for i in range(nx):
         for kk in range(nz):
             if inside(centre(i, j, kk)):
                 solid[(i, j, kk)] = True
+# --trimfloor <layers>: TRELLIS.2 reads a soft floor shadow as a thin plate of the object (the crushed box, 2026-12-13);
+# cells in the bottom <layers> whose column has nothing solid in the layers just above are cut away
+if "--trimfloor" in args:
+    TRIM = int(args[args.index("--trimfloor") + 1])
+    above = {(i, j) for (i, j, kk) in solid if TRIM <= kk < TRIM + 4}
+    cut = [c for c in solid if c[2] < TRIM and (c[0], c[1]) not in above]
+    for c in cut:
+        del solid[c]
+    print(f"cube_prop {NAME}: trimmed {len(cut)} floor cells")
 print(f"cube_prop {NAME}: {len(solid)} whole cells, cube {C:.3f} map units")
 
 # ---- mixed sizes ----
