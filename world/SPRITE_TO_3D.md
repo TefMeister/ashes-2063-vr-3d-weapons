@@ -58,6 +58,16 @@ Order (Tefa "ok"): gas cylinder, then ammo and pickups, Episode 1 enemies, props
 - Batch helper: `D:\ComfyUI models\pics_to_cubes.py <folder> <length> <name> ...` (picture -> TRELLIS.2 -> painted
   cubes, one sheet of all).
 
+## Lessons from the 3D step
+
+- The picture paints only faces turned toward or away from it; tops and side ends take the model's own colour,
+  brightened to the picture's level (striped box lids and can tops otherwise).
+- Soft floor shadows become a slab: `pics_to_cubes.py --tol 50` wipes them first.
+- TRELLIS.2 melts small things standing close together (the .45 rounds) and scattered rubbish into lumps or slabs:
+  cartridges are built from simple shapes (`world/build_rounds.py`); pictures with spilled rubbish, a knocked-over can
+  or two bags together are skipped.
+- Small pickups get fewer cubes (`--cells 32-40`; 56 on a 10-unit pickup made 62,000 triangles).
+
 ## Lessons from the game
 
 - MODELDEF: one block per sprite frame when frames use different models (one block draws all its models on every

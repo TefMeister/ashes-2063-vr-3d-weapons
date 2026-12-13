@@ -144,9 +144,36 @@ if "--paint" in args:
 ZSPAN = None
 
 
-def paint_at(loc, nrm):
-    global ZSPAN
+GAIN = None
+
+
+def model_colour_gain():
+    """Per channel, how much brighter the picture's object is than the model's own texture (TRELLIS.2 bakes darker):
+    used for the faces the picture cannot paint (tops), so they match the painted sides."""
     px, w, h, spans, y0, y1 = PAINT
+    pic = sorted(sum(px[(y * w + x) * 4:(y * w + x) * 4 + 3]) for y in range(0, h, 7) for x in range(0, w, 7)
+                 if min(px[(y * w + x) * 4:(y * w + x) * 4 + 3]) < 0.995)
+    tp, side = TEX
+    tex = [tp[i:i + 3] for i in range(0, len(tp), 4 * 37) if tp[i + 3] > 0.5]
+    g = []
+    for c in range(3):
+        a = sorted(p_[c] for p_ in tex)
+        b = sorted(px[(y * w + x) * 4 + c] for y in range(0, h, 7) for x in range(0, w, 7)
+                   if min(px[(y * w + x) * 4:(y * w + x) * 4 + 3]) < 0.995)
+        g.append(min(3.0, max(0.5, b[len(b) // 2] / max(0.02, a[len(a) // 2]))))
+    return g
+
+
+def paint_at(loc, nrm):
+    global ZSPAN, GAIN
+    px, w, h, spans, y0, y1 = PAINT
+    if GAIN is None and TEX is not None:
+        GAIN = model_colour_gain()
+    if nrm.z > 0.6 or abs(nrm[PAINT_AXIS]) < 0.35:
+        # tops and side ends: a picture from the front cannot paint them (box lids and can tops came out striped, a box's
+        # end got outline lines, 2026-12-13); they take the model's own colour, brightened to the picture's level
+        # (tex_at applies GAIN when this says None)
+        return None
     across = 1 - PAINT_AXIS                       # the model axis that runs left-right in the picture
     if ZSPAN is None:                             # the model's left-right extent at each height, from its solid cells
         ZSPAN = {}
@@ -207,7 +234,8 @@ def tex_at(p):
     x = int((uv.x % 1.0) * side) % side
     y = int((uv.y % 1.0) * side) % side
     i = (y * side + x) * 4
-    return tuple(int(255 * min(1, max(0, px[i + j]))) for j in range(3))   # Blender holds image pixels as sRGB bytes/255
+    g = GAIN if (PAINT and GAIN) else (1.0, 1.0, 1.0)
+    return tuple(int(255 * min(1, max(0, px[i + j] * g[j]))) for j in range(3))   # Blender holds image pixels as sRGB bytes/255
 
 
 DIRS = [Vector(d) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
