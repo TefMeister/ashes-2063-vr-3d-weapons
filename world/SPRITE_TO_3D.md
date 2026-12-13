@@ -55,6 +55,17 @@ Order (Tefa "ok"): gas cylinder, then ammo and pickups, Episode 1 enemies, props
 - Gas cylinder (ASH-030, 2026-12-13): six looks at random: green (FLUX pick 2), red (the Poly Haven one), yellow,
   blue-grey, orange, white (Tefa took all four of the third sheet). `world/pack_cylfire.py` builds the pack; flat test
   `world/look.py cylfire`. Fire for every blast in the game (ASH-031): `world/cube_fire.py`.
+- Pieces a prop breaks into (2026-12-13, Tefa: "the little cardboard parts that appear when breaking a cardboard box,
+  also the parts of propane tanks that fly off when the tanks explode"): `world/cube_chunks.py` cuts the prop's own cube
+  model into pieces (Voronoi round seed points spread over the surface, each piece given an inner face so it reads as a
+  plate, turned to lie flat outside up), so the pieces carry the prop's paint. `game_parts()` writes the ZScript piece
+  class (tumbles with pitch and roll, bounces four times, lies flat, fades) and the spawn code for an event handler's
+  WorldThingDied. Gas cylinders burst into 10 shell pieces of their own colour (pack_cylfire.py); every cardboard box
+  look, the game's own cube box included, falls apart in 10 cardboard pieces instead of the game's four brown splinters
+  (pack_props_variety.py). Quick picture of pieces without Blender: `world/chunk_sheet.py`. Flat test: `look.py chunks`.
+- Junk pickups (2026-12-13): gear, nuts, cable, pipe, spares, tools in three looks each, Claude's picks from the sheets
+  (Tefa: no per-item check, judged from the pictures; not headset tests). Flat things shot from above (the gears) are
+  cubed with `pics_to_cubes.py --nopaint`: the picture would only paint their rims, speckled white.
 - Batch helper: `D:\ComfyUI models\pics_to_cubes.py <folder> <length> <name> ...` (picture -> TRELLIS.2 -> painted
   cubes, one sheet of all).
 

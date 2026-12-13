@@ -1,0 +1,64 @@
+version "4.0"
+
+// chunks_view: a TEST helper (2026-12-13), never shipped. Two gas cylinders and three cardboard boxes out in the open
+// in front of the player, seen from above; the cylinders burst, then the boxes break. The game freezes at each view;
+// prints "cubeview: N". The six junk pickups lie in rows close in front.
+class CubeChunksView : EventHandler
+{
+	double a0;
+	Vector3 p0;
+	int g, hold, n;
+	Array<Actor> cyl, box;
+
+	void View()
+	{
+		Level.SetFrozen(true);
+		hold = 70;
+		Console.Printf("cubeview: %d", n);
+		n++;
+	}
+
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		if (hold > 0)
+		{
+			hold--;
+			if (hold == 0) Level.SetFrozen(false);
+			return;
+		}
+		g++;
+		if (g == 2)
+		{
+			p.player.cheats |= CF_NOTARGET | CF_GODMODE;
+			a0 = p.angle + 90;                       // the lit corridor (viewtest view 1)
+			p.angle = a0;
+			p.pitch = 30;
+			p0 = p.pos;
+			for (int i = 0; i < 2; i++)
+			{
+				let a = Actor.Spawn("PROPExplosiveCylinder", p0 + (Actor.AngleToVector(a0, 150), 0) + (Actor.AngleToVector(a0 + 90, (i - 0.5) * 24), 0), ALLOW_REPLACE);
+				if (a) { a.angle = a0 + 180; cyl.Push(a); Console.Printf("cylinder %d: %s", i, a.GetClassName()); }
+			}
+			for (int i = 0; i < 3; i++)
+			{
+				let a = Actor.Spawn("CONTCardbox", p0 + (Actor.AngleToVector(a0, 70), 0) + (Actor.AngleToVector(a0 + 90, (i - 1) * 26), 0), ALLOW_REPLACE);
+				if (a) { a.angle = a0 + 160 + 20 * i; box.Push(a); Console.Printf("box %d: %s", i, a.GetClassName()); }
+			}
+			// the six junk pickups, three of each, in a row close in front (each picks its look at random)
+			static const Name junk[] = { "JUNKtools", "JUNKspares", "JUNKgear", "JUNKnuts", "JUNKcable", "JUNKpipe" };
+			for (int i = 0; i < 6; i++)
+				for (int k = 0; k < 3; k++)
+				{
+					let a = Actor.Spawn(junk[i], p0 + (Actor.AngleToVector(a0, 34 + k * 12), 0) + (Actor.AngleToVector(a0 + 90, (i - 2.5) * 13), 0), ALLOW_REPLACE);
+					if (a) { a.angle = a0 + 180 + k * 50; Console.Printf("junk %s -> %s", junk[i], a.GetClassName()); }
+				}
+		}
+		if (g == 40) View();
+		if (g == 45) for (int i = 0; i < box.Size(); i++) if (box[i]) box[i].DamageMobj(null, null, 50, 'None');
+		if (g == 47 || g == 52 || g == 80) View();
+		if (g == 90) for (int i = 0; i < cyl.Size(); i++) if (cyl[i]) cyl[i].DamageMobj(null, null, 200, 'None');
+		if (g == 93 || g == 98 || g == 106 || g == 160) View();
+	}
+}

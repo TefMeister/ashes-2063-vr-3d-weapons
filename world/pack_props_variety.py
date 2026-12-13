@@ -12,12 +12,19 @@ import os
 import sys
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cube_chunks as cc  # noqa: E402
+
 V = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\variety batch"
+J = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\junk"
 R = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\45 loose rounds\cubes"
 # game class: (sprite, frames, MODELDEF scale, keep the game's own cube look as a choice?, [(look, folder, model)])
 PROPS = {
-    "CONTCardbox": ("BOX1", "A", 1 / 0.7, True, [("open", V + r"\box\cubes", "box_a"), ("taped", V + r"\box\cubes", "box_b"),
-                                                  ("crushed", V + r"\box\cubes", "box_c2")]),
+    # the game's own cube look is a class of its own here too (not kept as the plain class), so every box breaks into
+    # its own cardboard pieces
+    "CONTCardbox": ("BOX1", "A", 1 / 0.7, False, [("open", V + r"\box\cubes", "box_a"), ("taped", V + r"\box\cubes", "box_b"),
+                                                   ("crushed", V + r"\box\cubes", "box_c2"),
+                                                   ("game", os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "props"), "free_004")]),
     "CONTTrashcan": ("TRSC", "A", 1.0, True, [("lid", V + r"\trashcan\cubes", "trashcan_a"),
                                               ("rusty", V + r"\trashcan\cubes", "trashcan_b"),
                                               ("crooked", V + r"\trashcan\cubes", "trashcan_d")]),
@@ -25,11 +32,30 @@ PROPS = {
                                                    ("green", V + r"\bin\cubes", "bin_d")]),
     "PropRubbishBag": ("RBAG", "A", 1.0, True, [("tied", V + r"\bag\cubes", "bag_a"), ("torn", V + r"\bag\cubes", "bag_b"),
                                                 ("grey", V + r"\bag\cubes", "bag_d")]),
+    # Junk pickups (2026-12-13, Tefa: "the junk items - these don't really count towards adding up to the test queue"):
+    # three looks each, picked by Claude from the picture sheets; the game draws SEL1 26 px at scale 0.4 (10.4 units).
+    # Junk tools keeps its free-model cube look as a fourth choice.
+    "JUNKtools": ("SEL1", "A", 2.5, True, [("green", J + r"\tools\cubes", "tools_2"), ("leather", J + r"\tools\cubes", "tools_3"),
+                                          ("toolbox", J + r"\tools\cubes", "tools_4")]),
+    "JUNKspares": ("SEL1", "B", 2.5, False, [("box", J + r"\spares\cubes", "spares_1"), ("crate", J + r"\spares\cubes", "spares_2"),
+                                            ("tin", J + r"\spares\cubes", "spares_3")]),
+    "JUNKgear": ("SEL1", "C", 2.5, False, [("rusty", J + r"\gear\cubes", "gear_1"), ("dark", J + r"\gear\cubes", "gear_2"),
+                                          ("spoked", J + r"\gear\cubes", "gear_3")]),
+    "JUNKnuts": ("SEL1", "D", 2.5, False, [("rusty", J + r"\nuts\cubes", "nuts_1"), ("upright", J + r"\nuts\cubes", "nuts_2"),
+                                          ("washer", J + r"\nuts\cubes", "nuts_3")]),
+    "JUNKcable": ("SEL1", "E", 2.5, False, [("blue", J + r"\cable\cubes", "cable_1"), ("orange", J + r"\cable\cubes", "cable_3"),
+                                           ("tangled", J + r"\cable\cubes", "cable_4")]),
+    "JUNKpipe": ("SEL1", "F", 2.5, False, [("bent", J + r"\pipe\cubes", "pipe_1"), ("grey", J + r"\pipe\cubes", "pipe_3"),
+                                          ("copper", J + r"\pipe\cubes", "pipe_4")]),
     # the rounds are built 10 units long; the game draws LOOS 25 px at the actor's scale (0.6 here, 1 for the cylinder one)
     "fortyfiveLoose": ("LOOS", "A", 2.5, False, [("clean", R, "rounds_clean"), ("old", R, "rounds_old"), ("dusty", R, "rounds_dusty")]),
     "fortyfivecylinder": ("LOOS", "A", 2.5, False, [("clean", R, "rounds_clean"), ("old", R, "rounds_old"), ("dusty", R, "rounds_dusty")]),
 }
 P = "models/propvariety"
+# Cardboard pieces (Tefa 2026-12-13: "the little cardboard parts that appear when breaking a cardboard box"): each box
+# look breaks into ten pieces cut from its own cube model (cube_chunks.py), instead of the game's four brown splinters.
+CARD = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\chunks\card"
+CARD_PIECES = 10
 out = sys.argv[1]
 
 decorate = ["// More prop looks (world/pack_props_variety.py, 2026-12-13): classes that only inherit the game's ones."]
@@ -40,7 +66,10 @@ for game, (sprite, frames, scale, keep, looks) in PROPS.items():
     for look, folder, model in looks:
         cls = "CubeLook_%s_%s" % (game, look)
         names.append(cls)
-        decorate.append("actor %s : %s {}" % (cls, game))
+        if game == "CONTCardbox":      # breaks without the game's splinters; the handler throws the cardboard pieces
+            decorate.append("actor %s : %s { States { Death: NULL A 0 A_Scream NULL A 0 A_NoBlocking Stop } }" % (cls, game))
+        else:
+            decorate.append("actor %s : %s {}" % (cls, game))
         for L in frames:      # one block per frame (world/SPRITE_TO_3D.md: a block draws all its models on every frame)
             modeldef += ["Model %s" % cls, "{", '   Path "%s"' % P, '   Model 0 "%s.md3"' % model,
                          '   Skin 0 "%s_skin.png"' % model, "   Scale %.4f %.4f %.4f" % (scale, scale, scale),
@@ -59,6 +88,16 @@ for game, (sprite, frames, scale, keep, looks) in PROPS.items():
 			return;
 		}''' % (game, game, arr, n - 1, len(names), game))
 
+card_looks = []
+for look, folder, model in PROPS["CONTCardbox"][4]:
+    if not os.path.exists(os.path.join(CARD, "card_%s_chunks.json" % look)):
+        cc.cut(os.path.join(folder, model + ".md3"), CARD, "card_" + look, CARD_PIECES, 3, thick=0.5)
+    card_looks.append((look, CARD, "card_" + look, "%s_skin.png" % model))
+card_zs, card_md, card_files, card_spawn = cc.game_parts("CubeCardChunk", "CCRD", card_looks, P, gravity=0.45, bounce=0.25,
+                                                         life=1050, hspeed=(1, 4), vspeed=(2, 6))
+modeldef += card_md
+files += card_files
+
 zscript = '''version "4.0"
 
 // More prop looks (pack_props_variety.py, 2026-12-13): each of these props becomes one of its looks at random.
@@ -70,13 +109,26 @@ class CubePropVarietyHandler : EventHandler
 		name n = e.Replacee.GetClassName();
 %s
 	}
+
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (e.Thing && e.Thing is "CONTCardbox")
+		{
+			string n = e.Thing.GetClassName();
+			if (n.Left(20) == "CubeLook_CONTCardbox") SpawnCubeCardChunk(e.Thing, n.Mid(21));
+		}
+	}
+%s
 }
-''' % "\n".join(branches)
+%s
+''' % ("\n".join(branches), card_spawn, card_zs)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("decorate.propvariety", "\n".join(decorate) + "\n")
     z.writestr("modeldef.propvariety", "\n".join(modeldef))
     z.writestr("zscript.txt", zscript)
     z.writestr("mapinfo.txt", 'GameInfo\n{\n\tAddEventHandlers = "CubePropVarietyHandler"\n}\n')
+    for L in cc.LETTERS[:CARD_PIECES]:
+        z.writestr("sprites/CCRD%s0.png" % L, cc.tiny_png())
     for src, dst in files:
         z.write(src, dst)
 print("pk3", out, len(files), "files;", sum(len(v[4]) for v in PROPS.values()), "looks over", len(PROPS), "classes")

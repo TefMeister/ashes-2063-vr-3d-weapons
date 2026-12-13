@@ -20,12 +20,15 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cube_fire as cf  # noqa: E402
+import cube_chunks as cc  # noqa: E402
 
 CYL = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\gas cylinder\cubes"
 RED = os.path.join(HERE, "build", "props")
 FIRE = r"D:\Ashes 2063\3D blender\cube fire 2026-12-13"
 LOOKS = [("green", CYL, "gascyl_green"), ("red", RED, "free_006"), ("yellow", CYL, "gascyl3_1"),
          ("bluegrey", CYL, "gascyl3_2"), ("orange", CYL, "gascyl3_3"), ("white", CYL, "gascyl3_4")]
+CHUNKS = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\chunks\cylinder"
+PIECES = 10             # shell pieces a cylinder bursts into (cube_chunks.py, cut from its own painted model)
 SPARKS = 24             # cube sparks per burst
 HOT_BITS = 10           # bouncing hot bits per burst
 BOUNCY_SHARE = 0.4      # share of the game's burning bits (NapalmDebris) that bounce instead
@@ -126,6 +129,17 @@ for look, folder, model in LOOKS:
     fr += [("BEXP", L, [("bexp_%s.md3" % L, "fire_skin.png")]) for L in cf.SETS["bexp"]["letters"]]
     modeldef += blocks(cls, fr)
     print(f"{look}: valve top at {vx:.1f} {vy:.1f} {top:.1f}")
+
+# the shell pieces each look bursts into (Tefa 2026-12-13: "the parts of propane tanks that fly off when the tanks explode")
+chunk_looks = []
+for look, folder, model in LOOKS:
+    if not os.path.exists(os.path.join(CHUNKS, "cyl_%s_chunks.json" % look)):
+        cc.cut(os.path.join(folder, model + ".md3"), CHUNKS, "cyl_" + look, PIECES, 7)
+    chunk_looks.append((look, CHUNKS, "cyl_" + look, "cyl_%s_skin.png" % look))
+chunk_zs, chunk_md, chunk_files, chunk_spawn = cc.game_parts("CubeCylChunk", "CCYL", chunk_looks, P.rstrip("/"),
+                                                            gravity=0.8, bounce=0.4, life=700, hspeed=(5, 11), vspeed=(5, 12))
+modeldef += chunk_md
+files += chunk_files
 
 spawn_sparks = 'BEXP %s 0 A_SpawnItemEx("CubeSpark", 0, 0, frandom(12, 38), frandom(6, 18), 0, frandom(2, 13), random(0, 359), SXF_NOCHECKPOSITION)' % ("A" * SPARKS)
 spawn_bits = 'BEXP %s 0 A_SpawnItemEx("CubeHotBit", 0, 0, frandom(15, 35), frandom(3, 9), 0, frandom(4, 11), random(0, 359), SXF_NOCHECKPOSITION)' % ("A" * HOT_BITS)
@@ -252,10 +266,21 @@ class CubeCylFireHandler : EventHandler
 			e.Replacement = (class<Actor>)(s);
 		}
 	}
+
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (e.Thing && e.Thing is "CubeGasCylBase")
+		{
+			string n = e.Thing.GetClassName();
+			SpawnCubeCylChunk(e.Thing, n.Mid(11));
+		}
+	}
+%s
 }
+%s
 ''' % (", ".join('"%s"' % c for c in cls_names), len(cls_names) - 1,
    "\n".join('\t\telse if (n == \'%s\') { string s = "%s"; e.Replacement = (class<Actor>)(s); }' % (o, w)
-             for o, w in SOLID_FIRE.items()), BOUNCY_SHARE)
+             for o, w in SOLID_FIRE.items()), BOUNCY_SHARE, chunk_spawn, chunk_zs)
 
 # a one-pixel picture for the spark's sprite name (a model needs its sprite name to exist)
 def tiny_png():
@@ -272,6 +297,8 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("zscript.txt", zscript)
     z.writestr("mapinfo.txt", 'GameInfo\n{\n\tAddEventHandlers = "CubeCylFireHandler"\n}\n')
     z.writestr("sprites/CSPKA0.png", tiny_png())
+    for L in cc.LETTERS[:PIECES]:
+        z.writestr("sprites/CCYL%s0.png" % L, tiny_png())
     for src, dst in files:
         z.write(src, dst)
 print("pk3", out, len(files), "files;", len(cls_names), "cylinder looks")

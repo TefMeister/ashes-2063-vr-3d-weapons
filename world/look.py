@@ -89,6 +89,15 @@ def main():
         files = [os.path.join(HERE, "build", "cubeprops_test.pk3"),
                  r"D:\Ashes 2063\3D blender\cube fire 2026-12-13\cubefire_test.pk3",
                  r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\props_variety_test.pk3", view]
+    if mode == "chunks":                   # cylinder and cardboard pieces (2026-12-13): boxes break, then cylinders burst
+        view = os.path.join(HERE, "build", "chunks_view.pk3")
+        import zipfile
+        with zipfile.ZipFile(view, "w") as z:
+            for f in ("zscript.txt", "mapinfo.txt"):
+                z.write(os.path.join(HERE, "chunks_view", f), f)
+        files = [os.path.join(HERE, "build", "cubeprops_test.pk3"),
+                 r"D:\Ashes 2063\3D blender\cube fire 2026-12-13\cubefire_test.pk3",
+                 r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\props_variety_test.pk3", view]
     if mode == "allprops":                 # every cube prop in a row down the first corridor (2026-12-01)
         files = [os.path.join(HERE, "build", f) for f in ("cubeprops_test.pk3", "propall.pk3")]
     if mode in ("props", "props_plain"):   # cube props (2026-12-01): three .45 boxes put in front of the player
@@ -111,7 +120,7 @@ def main():
         return 1
     print("window:", title)
     seen = set()
-    VIEWS = {"enemies": 7, "cylfire": 10, "propvariety": 3}.get(mode, 5)
+    VIEWS = {"enemies": 7, "cylfire": 10, "propvariety": 3, "chunks": 8}.get(mode, 5)
     t0 = time.time()
     verdict_done = False
     while time.time() - t0 < 90 and len(seen) < VIEWS:
@@ -134,7 +143,7 @@ def main():
     text = open(log, encoding="latin-1", errors="replace").read()
     for line in text.splitlines():
         low = line.lower()
-        if ("adding" in low and ".pk3" in low) or "error" in low or "gvr" in low[:40] or "cylinder" in low or "warning" in low or low.startswith("prop "):
+        if ("adding" in low and ".pk3" in low) or "error" in low or "gvr" in low[:40] or "cylinder" in low or "chunk" in low or low.startswith("box ") or low.startswith("junk ") or "warning" in low or low.startswith("prop "):
             print("log:", line[:200])
 
 
