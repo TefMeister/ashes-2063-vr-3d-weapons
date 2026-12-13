@@ -41,6 +41,12 @@ Order (Tefa "ok"): gas cylinder, then ammo and pickups, Episode 1 enemies, props
   - revolver Vulture Thug: GREEN, with clothes, boots and haircut different from the shotgun men.
   - the same blueprint for every human enemy; a weapon type with no colour yet gets one from Tefa.
   Tefa: keep the feel of Ashes as a boomer shooter, and make it "more".
+- **Everything has variants** (Tefa 2026-12-13, part of ASH-034): ammo too. Ammo boxes differ in weathering and not
+  all have bullets out of the case.
+- **Round things: `cube_prop.py --break <degrees>`** (Tefa 2026-12-13 on the yellow cylinder: *"long rows of cubes
+  that run perfectly from top to bottom, can you disrupt these so the 3d prop actually looks more round and not like a
+  cuboid with smoothed out edges"*): each 2-cube band is sampled turned by a random few degrees, so the stair steps do
+  not line up into seams; only the shape turns, the colour is read from the true position.
 - **Three slightly different looks of every prop** (ASH-034): boxes, chairs, scrap, armour, health pills, med kits,
   gas cylinders and the rest, one picked at random when it appears (as the office chair does, ASH-026).
 

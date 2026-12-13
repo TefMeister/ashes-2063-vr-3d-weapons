@@ -1,7 +1,7 @@
 # Cube prop: one Meshy (or other free) .glb -> a mixed-size cube model the game draws in place of a sprite thing.
 # 2026-12-01, Build PC. First use: the .45 ammo box (Tefa's Meshy model).
 #   blender -b --factory-startup --python cube_prop.py -- <model.glb> <out folder> <name> <length in map units>
-#       [--up z|y] [--turn <degrees about up>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
+#       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
 # Out: <out>/<name>.md3 + <name>_skin.png (one texel per colour), and a line of facts for MODELDEF.
 #
 # The guns' rule (Tefa 2026-11-29, "always mean different size cubes"): double cubes where a 2x2x2 block is solid,
@@ -30,6 +30,14 @@ args = sys.argv[sys.argv.index("--") + 1:]
 GLB, OUT, NAME, LENGTH = args[0], os.path.abspath(args[1]), args[2], float(args[3])
 UP = args[args.index("--up") + 1] if "--up" in args else "z"
 TURN = float(args[args.index("--turn") + 1]) if "--turn" in args else 0.0
+# --break <degrees>: round things (2026-12-13, Tefa on the yellow gas cylinder: "long rows of cubes that run perfectly
+# from top to bottom ... make it look more round and not like a cuboid with smoothed out edges"). A straight round
+# shape steps at the same places at every height, so the steps line up into long seams. Each band of BREAK_BAND whole
+# cubes is sampled turned by a random angle up to +-<degrees> about the up axis (and a hair wider or narrower), so the
+# steps land somewhere else in every band and the seams break up. 0 = off (boxes keep their straight faces).
+BREAK = float(args[args.index("--break") + 1]) if "--break" in args else 0.0
+BREAK_BAND = 2                   # whole cubes per band
+BREAK_SCALE = 0.025              # +- share of width per band
 os.makedirs(OUT, exist_ok=True)
 
 # ---- load and place ----
@@ -167,7 +175,20 @@ def paint_at(loc, nrm):
     return tuple(int(255 * min(1, max(0, c[j]))) for j in range(3))
 
 
+def warp(p):
+    """--break: the sampling point turned (and scaled) about the up axis by its band's random amount."""
+    if not BREAK:
+        return p
+    band = int(math.floor(p.z / (BREAK_BAND * C)))
+    n = (band * 2654435761 + 97) & 0xffffffff
+    a = math.radians(BREAK * (2 * ((n & 0xffff) / 65535.0) - 1))
+    k_ = 1 + BREAK_SCALE * (2 * ((n >> 16) / 65535.0) - 1)
+    ca, sa = math.cos(a), math.sin(a)
+    return Vector(((p.x * ca - p.y * sa) * k_, (p.x * sa + p.y * ca) * k_, p.z))
+
+
 def tex_at(p):
+    # colour from the true position: --break turns only the shape (turning the colour too scrambled the label)
     hit = outer_hit(p)
     loc, nrm, fi, d = hit if hit and hit[3] < 3 * C else tree.find_nearest(p)
     if PAINT and loc is not None:
@@ -194,6 +215,7 @@ FILL_HITS = 5     # props: a point closed in by the model on this many of six si
 
 
 def inside(p):
+    p = warp(p)
     votes = hits = 0
     for d in DIRS:
         hit = tree.ray_cast(p, d, 10 * LENGTH)
