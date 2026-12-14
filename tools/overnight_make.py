@@ -1,0 +1,125 @@
+"""Overnight maker (2026-12-15, Tefa asleep): chosen pictures -> TRELLIS.2 -> cube model, for enemies and guns.
+Like D:/ComfyUI models/pics_to_cubes.py, but enemies go through enemies/cube_enemy.py (body in mixed cubes, the face
+pass on the head, its own texture: a front picture painted on the back would put a face on the back of the head), and
+a TRELLIS crash (exit 3221225477) is retried on its own instead of taking the rest of the run down.
+
+Usage: python overnight_make.py <folder> enemy <height m> <person|beast> <name> [<name> ...]
+       python overnight_make.py <folder> gun <length map units> <name> [<name> ...]
+For each <folder>/<name>.png: <name>_sq.png, <name>.glb (+ .recipe.json), cubes/<name>.md3 (+ skin, recipe, pictures),
+then <folder>/cubes_sheet.png and an asset ID scan. Options: --tol <n> (prep_square), --cells <n> (guns), --turn <deg>,
+--pipe 512|1024|1024_cascade (TRELLIS.2's pipeline, default 1024_cascade)."""
+import os, sys, json, time, subprocess, urllib.request
+from PIL import Image
+
+argv = sys.argv[1:]
+opts = {}
+REMBG = "--rembg" in argv        # TRELLIS.2's background model: needs onnxruntime/BiRefNet weights, not on this PC yet
+if REMBG:
+    argv.remove("--rembg")
+for key in ("--tol", "--cells", "--turn", "--trimfloor", "--break", "--pipe"):
+    if key in argv:
+        i = argv.index(key); opts[key] = argv[i + 1]; del argv[i:i + 2]
+folder, mode = argv[0], argv[1]
+if mode == "enemy":
+    height, kind, names = argv[2], argv[3], argv[4:]
+else:
+    length, names = argv[2], argv[3:]
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+COMFY = r"D:\ComfyUI models"
+TRELLIS = r"D:\TRELLIS2"
+BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+CRASH_RETRIES = 2                      # a TRELLIS crash (exit 3221225477) is retried this many times
+
+
+def free_comfy():
+    try:
+        urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8188/free",
+                               data=b'{"unload_models":true,"free_memory":true}',
+                               headers={"Content-Type": "application/json"}), timeout=10)
+    except Exception:
+        pass
+
+
+free_comfy()
+# 1. every picture squared; 2. one TRELLIS.2 process for all models still missing (models loaded once, trellis2_batch.py);
+# a crash (exit 3221225477) takes that process down: run it again for what is still missing, up to CRASH_RETRIES times
+for n in names:
+    if not os.path.exists(os.path.join(folder, n + ".glb")):     # made already: its squared picture stays
+        subprocess.run([sys.executable, os.path.join(COMFY, "prep_square.py"), os.path.join(folder, n + ".png"),
+                        os.path.join(folder, n + "_sq.png")] + ([opts["--tol"]] if "--tol" in opts else []), check=True)
+    # the soft floor shadow out (tools/cut_shadow.py; the white flood leaves a shadow that legs close in)
+    subprocess.run([sys.executable, os.path.join(REPO, "tools", "cut_shadow.py"), os.path.join(folder, n + "_sq.png"),
+                    os.path.join(folder, n + "_sq.png")], check=True)
+PIPE = opts.get("--pipe", "1024_cascade")
+for attempt in range(CRASH_RETRIES + 1):
+    missing = [n for n in names if not os.path.exists(os.path.join(folder, n + ".glb"))]
+    if not missing:
+        break
+    pairs = sum([[os.path.join(folder, n + "_sq.png"), os.path.join(folder, n + ".glb")] for n in missing], [])
+    with open(os.path.join(folder, "_trellis_batch.log"), "a") as log:
+        r = subprocess.run([os.path.join(TRELLIS, "venv", "Scripts", "python.exe"), "-u",
+                            os.path.join(REPO, "tools", "trellis2_batch.py")] + (["--rembg"] if REMBG else []) + [PIPE] + pairs,
+                           cwd=os.path.join(TRELLIS, "ComfyUI"), stdout=log, stderr=subprocess.STDOUT)
+    print("TRELLIS batch exit", r.returncode, "attempt", attempt + 1, flush=True)
+done = []
+for n in names:
+    t0 = time.time()
+    pic, sq, glb = (os.path.join(folder, n + s) for s in (".png", "_sq.png", ".glb"))
+    cut = os.path.join(folder, n + "_cut.png")       # the background model's cut-out on white (--rembg), else the white flood
+    if not os.path.exists(cut):
+        cut = sq
+    if not os.path.exists(glb):
+        print(n, "FAILED: no 3D model", flush=True); continue
+    if not os.path.exists(glb[:-4] + ".recipe.json"):
+        with open(glb[:-4] + ".recipe.json", "w", encoding="utf-8") as f:
+            json.dump({"made_by": "TRELLIS.2 (trellis2_batch.py, " + PIPE + ")", "from_file": pic, "squared": sq, "seed": 1,
+                       "prep_tol": opts.get("--tol"), "date": time.strftime("%Y-%m-%d")}, f, indent=1)
+    out = os.path.join(folder, "cubes")
+    if mode == "enemy":
+        cmd = [BLENDER, "-b", "--factory-startup", "--python", os.path.join(REPO, "enemies", "cube_enemy.py"), "--",
+               glb, out, n, "--height", height, "--kind", kind, "--picture", cut] + (["--turn", opts["--turn"]] if "--turn" in opts else [])
+        maker = "Voxel CubeKit (cube_enemy.py)"
+    else:
+        cmd = [BLENDER, "-b", "--factory-startup", "--python", os.path.join(REPO, "world", "cube_prop.py"), "--",
+               glb, out, n, length, "--preview", "--paint", cut] + \
+              sum([[k, opts[k]] for k in ("--cells", "--turn", "--trimfloor", "--break") if k in opts], [])
+        maker = "Voxel CubeKit (cube_prop.py)"
+    r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+    md3 = os.path.join(out, n + ".md3")
+    if not os.path.exists(md3):
+        print(n, "FAILED: no cube model", r.stdout[-600:], r.stderr[-300:], flush=True); continue
+    with open(os.path.join(out, n + ".recipe.json"), "w", encoding="utf-8") as f:
+        json.dump({"made_by": maker, "from_file": glb, "mode": mode,
+                   "height_m" if mode == "enemy" else "length": height if mode == "enemy" else length,
+                   "paint": cut, "picture": cut, "options": {k: opts[k] for k in opts if k not in ("--tol", "--pipe")},
+                   "date": time.strftime("%Y-%m-%d")}, f, indent=1)
+    done.append(n)
+    print(n, "OK", f"{time.time() - t0:.0f}s", flush=True)
+
+
+def views(n):
+    """The cube pictures each builder leaves: cube_prop.py <n>_preview_front/iso; cube_enemy.py <n>_pic_*."""
+    out = os.path.join(folder, "cubes")
+    got = [os.path.join(out, f"{n}_preview_{v}.png") for v in ("front", "iso")]
+    if all(os.path.exists(g) for g in got):
+        return got
+    pics = sorted(f for f in os.listdir(out) if f.startswith(n + "_pic_") and f.endswith(".png"))
+    return [os.path.join(out, f) for f in pics[:2]]
+
+
+cols = []
+for n in done:
+    ims = [Image.open(os.path.join(folder, n + ".png")).convert("RGB")] + [Image.open(v).convert("RGB") for v in views(n)]
+    ims = [i.resize((max(1, int(i.width * 400 / i.height)), 400)) for i in ims]
+    col = Image.new("RGB", (max(i.width for i in ims), 400 * len(ims)), "white")
+    for k, i in enumerate(ims):
+        col.paste(i, (0, 400 * k))
+    cols.append(col)
+if cols:
+    sheet = Image.new("RGB", (sum(c.width for c in cols), max(c.height for c in cols)), "white")
+    x = 0
+    for c in cols:
+        sheet.paste(c, (x, 0)); x += c.width
+    sheet.save(os.path.join(folder, "cubes_sheet.png"))
+    print("SHEET", os.path.join(folder, "cubes_sheet.png"))
+subprocess.run([sys.executable, os.path.join(REPO, "tools", "asset_ids.py"), "scan"])

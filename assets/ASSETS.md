@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-1143 items. Per kind: picture 159, 3D model (before cubes) 253, cube model 717, sound 2, animation 12.
+1214 items. Per kind: picture 203, 3D model (before cubes) 265, cube model 732, sound 2, animation 12.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1328,6 +1328,127 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0335 | ASH-MDL-0124 | chair_B_nowheels.md3 | Voxel CubeKit |
 | ASH-CUB-0336 | ASH-MDL-0119 | chair_B_onearm.md3 | Voxel CubeKit |
 | ASH-CUB-0337 | ASH-MDL-0120 | chair_B_wreck.md3 | Voxel CubeKit |
+
+## overnight 2026-12-15 / _cleantest
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0734 |  | ripper_private_2.md3 | Voxel CubeKit |
+| ASH-CUB-0737 |  | ripper_private_1.md3 | Voxel CubeKit |
+
+## overnight 2026-12-15 / _cleantest / noface
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0733 |  | ripper_private_2.md3 | Voxel CubeKit |
+
+## overnight 2026-12-15 / episode 1 / gasbag
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0176 |  | gasbag_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0177 |  | gasbag_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0178 |  | gasbag_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0179 |  | gasbag_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0200 |  | gasbag2_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0201 |  | gasbag2_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0202 |  | gasbag2_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0203 |  | gasbag2_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / episode 1 / gasbag_nursery
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0181 |  | gasbag_nursery_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0182 |  | gasbag_nursery_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0183 |  | gasbag_nursery_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0204 |  | gasbag_nursery_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0206 |  | gasbag_nursery_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0207 |  | gasbag_nursery_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0208 |  | gasbag_nursery_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / episode 1 / old sheets
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0192 |  | rad_roach_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0193 |  | rad_roach_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0194 |  | rad_roach_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0195 |  | rad_roach_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0205 |  | gasbag_nursery_1.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / episode 1 / rad_roach
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0188 |  | rad_roach_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0189 |  | rad_roach_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0190 |  | rad_roach_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0191 |  | rad_roach_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0263 | ASH-IMG-0188 | rad_roach_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0264 | ASH-IMG-0189 | rad_roach_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0265 | ASH-IMG-0190 | rad_roach_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0735 | ASH-MDL-0263 | rad_roach_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-0736 | ASH-MDL-0264 | rad_roach_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-0738 | ASH-MDL-0265 | rad_roach_3.md3 | Voxel CubeKit (cube_enemy.py) |
+
+## overnight 2026-12-15 / episode 1 / ripper_corporal
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0164 |  | ripper_corporal_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0165 |  | ripper_corporal_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0166 |  | ripper_corporal_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0167 |  | ripper_corporal_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0256 | ASH-IMG-0164 | ripper_corporal_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0257 | ASH-IMG-0165 | ripper_corporal_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0258 | ASH-IMG-0167 | ripper_corporal_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0724 | ASH-MDL-0256 | ripper_corporal_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-0725 | ASH-MDL-0257 | ripper_corporal_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-0726 | ASH-MDL-0258 | ripper_corporal_4.md3 | Voxel CubeKit (cube_enemy.py) |
+
+## overnight 2026-12-15 / episode 1 / ripper_private
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0160 |  | ripper_private_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0161 |  | ripper_private_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0162 |  | ripper_private_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0163 |  | ripper_private_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0254 | ASH-IMG-0160 | ripper_private_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0255 | ASH-IMG-0161 | ripper_private_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0259 | ASH-IMG-0163 | ripper_private_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0722 | ASH-MDL-0254 | ripper_private_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-0723 | ASH-MDL-0255 | ripper_private_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-0727 | ASH-MDL-0259 | ripper_private_4.md3 | Voxel CubeKit (cube_enemy.py) |
+
+## overnight 2026-12-15 / episode 1 / ripper_sergeant
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0168 |  | ripper_sergeant_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0169 |  | ripper_sergeant_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0170 |  | ripper_sergeant_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0171 |  | ripper_sergeant_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0260 | ASH-IMG-0169 | ripper_sergeant_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0261 | ASH-IMG-0170 | ripper_sergeant_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0262 | ASH-IMG-0171 | ripper_sergeant_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0729 | ASH-MDL-0260 | ripper_sergeant_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-0730 | ASH-MDL-0261 | ripper_sergeant_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-0732 | ASH-MDL-0262 | ripper_sergeant_4.md3 | Voxel CubeKit (cube_enemy.py) |
+
+## overnight 2026-12-15 / episode 1 / trash_hag
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0184 |  | trash_hag_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0185 |  | trash_hag_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0186 |  | trash_hag_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0187 |  | trash_hag_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0196 |  | trash_hag_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0197 |  | trash_hag_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0198 |  | trash_hag_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0199 |  | trash_hag_4.png | ComfyUI FLUX.1 schnell fp8 |
 
 ## pickup / Ukulele_01_1k
 

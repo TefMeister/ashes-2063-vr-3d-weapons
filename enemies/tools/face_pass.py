@@ -48,7 +48,7 @@ def occlusion(tree, loc, nrm):
     return hit / n if n else 0.0
 
 
-def face_pass(m, world, tree, paint, zone, step=0.5, cube_m=None, extra=None, drop=None):
+def face_pass(m, world, tree, paint, zone, step=0.5, cube_m=None, extra=None, drop=None, inside=None):
     """Rebuild the cubes of forge model `m` that lie in `zone` in cubes of `step` main units (0.5 or 0.25).
 
     world(x, y, z): a point in the model's main units -> the posed mesh's metres (Vector).
@@ -60,6 +60,9 @@ def face_pass(m, world, tree, paint, zone, step=0.5, cube_m=None, extra=None, dr
     where it answers, the small cube is solid and takes that colour as it is.
     drop(rgb 0-1, face_index) -> True: leave that small cube out (what the builder cut away: the goon's green mohawk,
     which came back green under his ginger cap in the first try, 2026-12-11).
+    inside(p) -> True: the builder's own inside test for a small cube's centre (2026-12-15: TRELLIS.2's lumpy skin has
+    normals that flip from spot to spot, so the nearest-normal test below left holes all over a face, and the inside of
+    the back of the head showed through them); without it, the nearest-normal test.
     Returns how many small cubes went in."""
     centre, radius = zone
     q = int(round(step * FINE))
@@ -81,6 +84,8 @@ def face_pass(m, world, tree, paint, zone, step=0.5, cube_m=None, extra=None, dr
     def solid(p):
         if extra is not None and extra(p):
             return True
+        if inside is not None:
+            return inside(p)
         loc, nrm, fi, dist = tree.find_nearest(p)
         if loc is None:
             return False

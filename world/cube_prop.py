@@ -2,6 +2,7 @@
 # 2026-12-01, Build PC. First use: the .45 ammo box (Tefa's Meshy model).
 #   blender -b --factory-startup --python cube_prop.py -- <model.glb> <out folder> <name> <length in map units>
 #       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--cells <n>] [--hollow] [--trimfloor <layers>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
+#       [--picture <reference picture for the clean-up, default the --paint one>] [--noclean]
 # Out: <out>/<name>.md3 + <name>_skin.png (one texel per colour), and a line of facts for MODELDEF.
 #
 # The guns' rule (Tefa 2026-11-29, "always mean different size cubes"): double cubes where a 2x2x2 block is solid,
@@ -285,6 +286,16 @@ if "--trimfloor" in args:
     for c in cut:
         del solid[c]
     print(f"cube_prop {NAME}: trimmed {len(cut)} floor cells")
+# clean-up (Tefa 2026-12-15): loose bits away, openings the reference picture shows as solid and shut-in cavities filled
+# (kit/cube_clean.py); --noclean skips it; --picture <file> gives the reference picture (default: the --paint picture)
+ADDED = set()
+if "--noclean" not in args:
+    import importlib.util as _ilu
+    _sp = _ilu.spec_from_file_location("cube_clean", os.path.join(HERE, "..", "kit", "cube_clean.py"))
+    cube_clean = _ilu.module_from_spec(_sp); _sp.loader.exec_module(cube_clean)
+    _pic = args[args.index("--picture") + 1] if "--picture" in args else (args[args.index("--paint") + 1] if "--paint" in args else None)
+    _new, ADDED = cube_clean.clean(set(solid), _pic, name=NAME)
+    solid = {c: True for c in _new}
 print(f"cube_prop {NAME}: {len(solid)} whole cells, cube {C:.3f} map units")
 
 # ---- mixed sizes ----
@@ -311,7 +322,7 @@ for (i, j, kk) in solid:
         continue
     halves = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)
               if inside(Vector((ox + (i + 0.25 + 0.5 * a) * C, oy + (j + 0.25 + 0.5 * b) * C, (kk + 0.25 + 0.5 * c) * C)))]
-    if len(halves) >= 6 or len(halves) == 0:      # mostly inside: one whole cube
+    if len(halves) >= 6 or len(halves) == 0 or (i, j, kk) in ADDED:      # mostly inside (or filled by the clean-up): one whole cube
         cubes.append((ox + i * C, oy + j * C, kk * C, C))
     else:
         for a, b, c in halves:

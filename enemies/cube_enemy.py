@@ -5,6 +5,7 @@
 # on every walking and attacking frame, and the death frames tip it over (TIPS).
 #   blender -b --factory-startup --python cube_enemy.py -- <meshy.glb> <out folder> <name> --height <metres>
 #       [--kind person|beast] [--step 0.5|0.25] [--face x,y,z,r] [--no-face] [--turn <degrees>]
+#       [--picture <reference picture for the clean-up (kit/cube_clean.py)>] [--noclean]
 # Out: <name>.md3 (frames: stand + the tips), <name>_skin.png, <name>.blend, <name>_pic_*.png.
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
@@ -64,6 +65,7 @@ for slot in src.material_slots:
 rest = bmesh.new(); rest.from_mesh(src.data); rest.transform(src.matrix_world)
 bmesh.ops.remove_doubles(rest, verts=rest.verts, dist=WELD_M * 0.2)
 bmesh.ops.triangulate(rest, faces=rest.faces)
+TURNED = 0.0                     # how far the model was turned about z (the picture's front turns with it)
 if KIND == 'beast' or TURN is not None:
     if TURN is not None:
         ang = math.radians(float(TURN))
@@ -84,6 +86,7 @@ if KIND == 'beast' or TURN is not None:
         if top_hi > top_lo:
             rest.transform(Matrix.Rotation(math.pi, 4, 'Z')); ang += math.pi
     print("turned", round(math.degrees(ang) % 360, 1), "degrees")
+    TURNED = ang
 zs = [v.co.z for v in rest.verts]
 k = HEIGHT / (max(zs) - min(zs)); z0 = min(zs)
 xs = [v.co.x for v in rest.verts]; ys = [v.co.y for v in rest.verts]
@@ -142,6 +145,175 @@ else:
     ZONE = (c, rad * HEIGHT)
 print("face zone centre", tuple(round(v, 3) for v in ZONE[0]), "radius", round(ZONE[1], 3))
 
+# ---- colours from the reference picture (2026-12-15, Tefa: accuracy first) ----
+# TRELLIS.2 bakes its colours darker than the picture and turns a small face to mush. With --picture (the prep_square
+# picture the model was made from, a front view): every surface spot the front camera can see (a ray from it towards
+# -y leaves the model) takes the picture's colour; the picture row is the height, the place across the row is the
+# model's own left-right extent at that height. In the face zone the extent is the head's alone and the picture run
+# is the one under the head, so eyes and mouth land on the head even with hands at the same height. Spots the front
+# cannot see (back, sides, under the arms) keep the model's texture, brightened per channel to the picture's level.
+PIC = None
+PIC_STATS = {"picture": 0, "texture": 0}
+if "--picture" in args and "--texture-only" not in args:
+    _fim = bpy.data.images.load(opt("--picture"))
+    _fw, _fh = _fim.size
+    _fpx = list(_fim.pixels[:])
+    bpy.data.images.remove(_fim)
+    _rows = {}
+    for y in range(_fh):                     # Blender rows: y = 0 at the bottom
+        xs_ = [x for x in range(0, _fw, 2) if min(_fpx[(y * _fw + x) * 4:(y * _fw + x) * 4 + 3]) < 250 / 255]
+        if xs_:
+            runs, st, prev = [], xs_[0], xs_[0]
+            for x in xs_[1:]:
+                if x - prev > 4:
+                    runs.append((st, prev)); st = x
+                prev = x
+            runs.append((st, prev))
+            _rows[y] = runs
+    _ylo, _yhi = min(_rows), max(_rows)
+    # the picture's outline pixels are half background white (soft edges): read a few pixels inside the outline, so the
+    # sides of a head do not come out in pale streaks (first try 2026-12-15)
+    EDGE_IN = 4
+    _cols_obj = {}
+
+    def _obj(x, y):
+        return 0 <= x < _fw and 0 <= y < _fh and min(_fpx[(y * _fw + x) * 4:(y * _fw + x) * 4 + 3]) < 250 / 255
+
+    def _inward(x, y):
+        """Step a sample that sits within EDGE_IN pixels of the background away from it."""
+        for _ in range(EDGE_IN):
+            dx = (not _obj(x + EDGE_IN, y)) - (not _obj(x - EDGE_IN, y))
+            dy = (not _obj(x, y + EDGE_IN)) - (not _obj(x, y - EDGE_IN))
+            if not dx and not dy:
+                break
+            x, y = x - dx, y - dy
+        return x, y
+    _top = sorted(_rows, reverse=True)[:40]
+    _head_mid = sum((_rows[y][0][0] + _rows[y][-1][1]) / 2 for y in _top) / len(_top)
+    # the picture looks at the model as TRELLIS.2 made it, from -y; a beast was turned since (its spine along y), so the
+    # picture's frame is the model's turned back: ACROSS is the picture's left-to-right, INTO the camera's look
+    _ROT = Matrix.Rotation(TURNED, 3, 'Z')
+    _UNROT = _ROT.inverted()
+    ACROSS, INTO = _ROT @ Vector((1, 0, 0)), _ROT @ Vector((0, 1, 0))
+    _slab, _hslab = {}, {}
+    for v in rest.verts:
+        bz = int(v.co.z * 100)
+        vx = (_UNROT @ v.co).x
+        lo_, hi_ = _slab.get(bz, (vx, vx)); _slab[bz] = (min(lo_, vx), max(hi_, vx))
+        if (v.co - ZONE[0]).length < 1.6 * ZONE[1]:
+            lo_, hi_ = _hslab.get(bz, (vx, vx)); _hslab[bz] = (min(lo_, vx), max(hi_, vx))
+    PIC = True
+
+    _FRONT_TOL = 0.6 * CUBE_M                # a spot this close behind the front-most surface counts as seen
+    _SLOPE_STEP = 0.6 * CUBE_M               # the step either side for the slope
+    MAX_SLOPE = 2.5                          # depth change per sideways step: above this (about 68 degrees) the side is too edge-on
+
+    def front_seen(loc):
+        """The front camera sees this spot: it lies at (or a hair behind) the first surface a ray from straight in
+        front meets at its height and place across. (A ray out of the spot itself failed on TRELLIS.2's lumpy skin:
+        many face spots sit in tiny dents that face sideways.)"""
+        hit = tree.ray_cast(loc - INTO * 10.0, INTO)[0]
+        if hit is None or (loc - hit).dot(INTO) > _FRONT_TOL:
+            return False
+        # and the surface there faces the front: its slope, from the front depth a step either side, is not steep
+        # (a head's side seen edge-on smeared the picture's highlight into pale streaks, 2026-12-15)
+        d = _SLOPE_STEP
+        # side to side only: brows, noses and chins are steep up and down and must stay
+        a_ = tree.ray_cast(loc + ACROSS * d - INTO * 10.0, INTO)[0]
+        b_ = tree.ray_cast(loc - ACROSS * d - INTO * 10.0, INTO)[0]
+        if a_ is None or b_ is None or abs((a_ - b_).dot(INTO)) / (2 * d) > MAX_SLOPE:
+            return False
+        return True
+
+    def pic_at(loc, head=False):
+        bz = int(loc.z * 100)
+        sl = (_hslab if head else _slab).get(bz) or _slab.get(bz)
+        if not sl:
+            return None
+        u = ((_UNROT @ loc).x - sl[0]) / max(1e-6, sl[1] - sl[0])
+        y = int(round(_ylo + min(1, max(0, loc.z / HEIGHT)) * (_yhi - _ylo)))
+        while y not in _rows and y < _yhi:
+            y += 1
+        runs = _rows.get(y)
+        if not runs:
+            return None
+        if head:
+            l, r = min(runs, key=lambda t: abs((t[0] + t[1]) / 2 - _head_mid))
+        else:
+            l, r = runs[0][0], runs[-1][1]
+        x = int(l + min(1, max(0, u)) * (r - l))
+        x, y = _inward(x, y)
+        c = _fpx[(y * _fw + x) * 4:(y * _fw + x) * 4 + 3]
+        return None if min(c) >= 250 / 255 else (c[0], c[1], c[2])
+
+    # does the picture show the model from where we think? Its outline against the model's own outline seen from the
+    # picture's side, on a 48 x 48 grid (a beast pictured three-quarter on was turned; its picture does not fit: 0.46)
+    G_ = 48
+    _ux = [(_UNROT @ v.co).x for v in rest.verts]
+    _ux0, _ux1 = min(_ux), max(_ux)
+    model_g = {(min(G_ - 1, int((ux - _ux0) / max(1e-6, _ux1 - _ux0) * G_)), min(G_ - 1, int(v.co.z / HEIGHT * G_)))
+               for ux, v in zip(_ux, rest.verts)}
+    _px0 = min(r_[0][0] for r_ in _rows.values()); _px1 = max(r_[-1][1] for r_ in _rows.values())
+    pic_g = set()
+    for gy in range(G_):
+        y = int(_ylo + (gy + 0.5) / G_ * (_yhi - _ylo))
+        for gx in range(G_):
+            x = int(_px0 + (gx + 0.5) / G_ * (_px1 - _px0))
+            if any(l <= x <= r for l, r in _rows.get(y, [])):
+                pic_g.add((gx, gy))
+    PIC_MATCH = len(model_g & pic_g) / max(1, len(model_g | pic_g))
+    PIC_MATCH_MIN = 0.62
+    # the texture brightened to the picture's level, per channel: the picture's object against the whole texture,
+    # medians (cube_prop.py's way; spot by spot pairs went wild when the picture did not fit)
+    GAIN = [1.0, 1.0, 1.0]
+    if TEX:
+        _pp = [_fpx[i:i + 3] for i in range(0, len(_fpx), 4 * 53) if min(_fpx[i:i + 3]) < 250 / 255]
+        _tt = [c for c in TEX[0][::17] if max(c) > 0.02]
+        for n_ in range(3):
+            a_ = sorted(c[n_] for c in _pp)[len(_pp) // 2]; b_ = sorted(c[n_] for c in _tt)[len(_tt) // 2]
+            GAIN[n_] = min(1.6, max(0.7, a_ / max(0.02, b_)))
+    if PIC_MATCH < PIC_MATCH_MIN:
+        PIC = None
+    print("colours from the picture", opt("--picture"), "outline match", round(PIC_MATCH, 2),
+          "used" if PIC else "NOT used (does not fit)", "texture gain", [round(g, 2) for g in GAIN])
+
+    _paint_tex = paint
+    if os.environ.get("PIC_DEBUG"):          # a picture of what the front camera would paint, head and body
+        W_, H_ = 160, 320
+        dbg = bpy.data.images.new("dbg", W_, H_)
+        out_ = [0.0] * (W_ * H_ * 4)
+        xs0, xs1 = min(v.co.x for v in rest.verts), max(v.co.x for v in rest.verts)
+        for yy in range(H_):
+            for xx in range(W_):
+                x_ = xs0 + (xs1 - xs0) * xx / W_; z_ = HEIGHT * yy / H_
+                hit = tree.ray_cast(Vector((x_, -5, z_)), Vector((0, 1, 0)))
+                if hit[0] is not None:
+                    c = pic_at(hit[0], (hit[0] - ZONE[0]).length < ZONE[1]) or (1, 0, 1)
+                    out_[(yy * W_ + xx) * 4:(yy * W_ + xx) * 4 + 4] = [c[0], c[1], c[2], 1]
+        dbg.pixels.foreach_set(out_); dbg.filepath_raw = os.path.join(OUT, NAME + "_picdebug.png"); dbg.file_format = 'PNG'; dbg.save()
+
+    def paint(loc, fi, tex=None, head=False):
+        if PIC and front_seen(loc):
+            c = pic_at(loc, head)
+            if c:
+                PIC_STATS["picture"] += 1
+                return c
+        PIC_STATS["texture"] += 1
+        t = _paint_tex(loc, fi, tex)
+        return tuple(min(1.0, t[n_] * GAIN[n_]) for n_ in range(3))
+
+    FACE_WHY = {}
+
+    def paint_face(loc, fi):
+        why = "not seen" if not front_seen(loc) else ("no picture" if pic_at(loc, KIND == 'person') is None else "picture")
+        FACE_WHY[why] = FACE_WHY.get(why, 0) + 1
+        return paint(loc, fi, None, KIND == 'person')      # a beast's face is its front end: the whole row, not a head run
+    # the picture carries its own light and shade: the face pass's strong contrast and hollow shading (made for flat
+    # Meshy paint) turned TRELLIS.2's lumpy skin into dark blotches; kept only lightly
+    face_pass.CONTRAST, face_pass.AO_K = 1.12, 0.15
+else:
+    paint_face = paint
+
 # ---- cells, colour, mixed cubes ----
 DIRS = [Vector(d) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
 NB6 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
@@ -179,6 +351,31 @@ for i in range(-1, ni + 1):
             if dist < NEAR * CUBE_M or votes(p) >= 4:
                 cells[(i, j, kz)] = body_colour((i, j, kz), p)
 print("cells", len(cells))
+# a pale floor plate under the feet (2026-12-15: the picture's soft floor shadow, read by TRELLIS.2 as part of the body,
+# came out as white slabs at the boots): cells in the bottom FLOOR_LAYERS layers, pale, with nothing of the body in
+# the layers just above them, are cut away (dark boot toes stay: they are not pale)
+FLOOR_LAYERS, FLOOR_LOOK_UP, PALE, NEAR_WHITE = 2, 5, 150, 185
+_k0 = min(c[2] for c in cells)
+_above = {(c[0], c[1]) for c in cells if _k0 + FLOOR_LAYERS <= c[2] < _k0 + FLOOR_LAYERS + FLOOR_LOOK_UP}
+_cut = [c for c, rgb in cells.items() if c[2] < _k0 + FLOOR_LAYERS and (
+        ((c[0], c[1]) not in _above and sum(rgb) / 3 > PALE and max(rgb) - min(rgb) < 60)
+        or (sum(rgb) / 3 > NEAR_WHITE and max(rgb) - min(rgb) < 40))]       # near-white: a shadow plate even under the body
+for c in _cut:
+    del cells[c]
+print("floor plate cells cut", len(_cut))
+# clean-up (Tefa 2026-12-15): loose bits away, openings the reference picture shows as solid and shut-in cavities filled
+# (kit/cube_clean.py); --picture <prep_square picture> is the reference; --noclean skips it
+ADDED = set()
+if "--noclean" not in args:
+    import importlib.util as _ilu
+    _sp = _ilu.spec_from_file_location("cube_clean", os.path.join(HERE, "..", "kit", "cube_clean.py"))
+    cube_clean = _ilu.module_from_spec(_sp); _sp.loader.exec_module(cube_clean)
+    _new, ADDED = cube_clean.clean(set(cells), opt("--picture"), name=NAME)
+    for c in list(cells):
+        if c not in _new:
+            del cells[c]
+    for c in ADDED:
+        cells[c] = body_colour(c, world(c[0] + 0.5, c[1] + 0.5, c[2] + 0.5))
 
 m = sharp_kit.start(NAME)
 
@@ -187,6 +384,8 @@ def inside(x, y, z):
     c = (math.floor(x), math.floor(y), math.floor(z))
     if c not in cells:
         return False
+    if c in ADDED:               # filled by the clean-up: solid all through
+        return True
     nb = sum(1 for d in NB6 if (c[0] + d[0], c[1] + d[1], c[2] + d[2]) in cells)
     if nb == 6 or nb <= MIX_THIN_NBRS:
         return True
@@ -206,8 +405,12 @@ b0 = [min(c[a] for c in ks) - 1 for a in range(3)]
 b1 = [max(c[a] for c in ks) + 2 for a in range(3)]
 sharp_kit.chunky(m, inside, (b0[0], b1[0], b0[1], b1[1], b0[2], b1[2]), col, part='body')
 if "--no-face" not in args and img:
-    n = face_pass.face_pass(m, world, tree, paint, ZONE, step=STEP, cube_m=CUBE_M)
-    print("face pass:", n, "small cubes of", STEP, "in the face zone")
+    def _face_inside(p):          # the body's own test: most rays out of the point meet the skin from inside, or close
+        loc, nrm, fi, dist = tree.find_nearest(p)
+        return loc is not None and (dist < 0.3 * STEP * CUBE_M or votes(p) >= 4)
+    n = face_pass.face_pass(m, world, tree, paint_face, ZONE, step=STEP, cube_m=CUBE_M,
+                            inside=_face_inside if "--face-normals" not in args else None)
+    print("face pass:", n, "small cubes of", STEP, "in the face zone", PIC_STATS if PIC else "", FACE_WHY if PIC else "")
 
 # ---- one Blender object on a palette skin (as cube_thug.to_objects) ----
 fs = m.faces()
