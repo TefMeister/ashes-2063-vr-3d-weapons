@@ -18,6 +18,7 @@ import cube_chunks as cc  # noqa: E402
 V = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\variety batch"
 J = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\junk"
 R = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\45 loose rounds\cubes"
+N = r"D:\Ashes 2063\3D blender\trellis props 2026-12-14"
 # game class: (sprite, frames, MODELDEF scale, keep the game's own cube look as a choice?, [(look, folder, model)])
 PROPS = {
     # the game's own cube look is a class of its own here too (not kept as the plain class), so every box breaks into
@@ -50,6 +51,29 @@ PROPS = {
     # the rounds are built 10 units long; the game draws LOOS 25 px at the actor's scale (0.6 here, 1 for the cylinder one)
     "fortyfiveLoose": ("LOOS", "A", 2.5, False, [("clean", R, "rounds_clean"), ("old", R, "rounds_old"), ("dusty", R, "rounds_dusty")]),
     "fortyfivecylinder": ("LOOS", "A", 2.5, False, [("clean", R, "rounds_clean"), ("old", R, "rounds_old"), ("dusty", R, "rounds_dusty")]),
+    # Ten Episode 1 pickups (2026-12-14, Tefa: "another 10 props, so 30 models"), three looks each, Claude's picks from
+    # the sheets; built at the size the game draws the sprite, the MODELDEF scale undoes the actor's scale.
+    "Shotgunammo": ("SHEL", "A", 2.5, False, [("taped", N + r"\shells\cubes", "shells_1"), ("green", N + r"\shells\cubes", "shells_2"),
+                                             ("tray", N + r"\shells\cubes", "shells_4")]),
+    "Shotgunbox": ("SBOX", "A", 1 / 0.7, False, [("open", N + r"\shellbox\cubes", "shellbox_1"), ("closed", N + r"\shellbox\cubes", "shellbox_2"),
+                                                ("crate", N + r"\shellbox\cubes", "shellbox_4")]),
+    "NineMilAmmo": ("AMMO", "A", 2.0, False, [("mags", N + r"\ninemm\cubes", "ninemm_1"), ("can", N + r"\ninemm\cubes", "ninemm_2"),
+                                             ("box", N + r"\ninemm\cubes", "ninemm_3")]),
+    "Napalmammo": ("BROK", "A", 1.25, False, [("copper", N + r"\fuelcan\cubes", "fuelcan_1"), ("red", N + r"\fuelcan\cubes", "fuelcan_2"),
+                                             ("yellow", N + r"\fuelcan\cubes", "fuelcan_4")]),
+    "Slugammo": ("CELL", "A", 1 / 0.6, False, [("box", N + r"\slugs\cubes", "slugs_1"), ("case", N + r"\slugs\cubes", "slugs_3"),
+                                              ("bandolier", N + r"\slugs\cubes", "slugs_4")]),
+    "Falammo": ("FAMO", "A", 1 / 0.6, False, [("mag", N + r"\fal308\cubes", "fal308_1"), ("clip", N + r"\fal308\cubes", "fal308_2"),
+                                             ("can", N + r"\fal308\cubes", "fal308_3")]),
+    "AmmoPack": ("BPAK", "A", 1 / 0.9, False, [("olive", N + r"\ammopack\cubes", "ammopack_1"), ("pouches", N + r"\ammopack\cubes", "ammopack_3"),
+                                              ("tan", N + r"\ammopack\cubes", "ammopack_4")]),
+    "ArmorScrap": ("BON2", "A", 2.0, False, [("mixed", N + r"\armorscrap\cubes", "armorscrap_1"), ("plate", N + r"\armorscrap\cubes", "armorscrap_2"),
+                                            ("leather", N + r"\armorscrap\cubes", "armorscrap_3")]),
+    "ArmorLeather": ("ARM1", "A", 1.0, False, [("open", N + r"\leatherarmor\cubes", "leatherarmor2_2"),
+                                              ("redshoulders", N + r"\leatherarmor\cubes", "leatherarmor2_4"),
+                                              ("plated", N + r"\leatherarmor\cubes", "leatherarmor3_4")]),
+    "Painkillers": ("STIM", "A", 2.5, False, [("blue", N + r"\painkillers\cubes", "painkillers_1"), ("amber", N + r"\painkillers\cubes", "painkillers_2"),
+                                             ("glass", N + r"\painkillers\cubes", "painkillers_4")]),
 }
 P = "models/propvariety"
 # Cardboard pieces (Tefa 2026-12-13: "the little cardboard parts that appear when breaking a cardboard box"): each box
@@ -57,6 +81,15 @@ P = "models/propvariety"
 CARD = r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\chunks\card"
 CARD_PIECES = 10
 out = sys.argv[1]
+# asset IDs (tools/asset_ids.py, Tefa 2026-12-14): each model block names the cube model's ID
+_IDS = {}
+_tsv = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "ASSET_IDS.tsv")
+if os.path.exists(_tsv):
+    import csv
+    for _r in csv.DictReader(open(_tsv, encoding="utf-8"), delimiter="\t"):
+        if _r.get("state") != "gone":
+            for _p in [_r["file"]] + [x for x in _r.get("also_at", "").split(";") if x]:
+                _IDS[os.path.normcase(os.path.expanduser(_p))] = _r["id"]
 
 decorate = ["// More prop looks (world/pack_props_variety.py, 2026-12-13): classes that only inherit the game's ones."]
 modeldef = ["// More prop looks (world/pack_props_variety.py)."]
@@ -71,7 +104,8 @@ for game, (sprite, frames, scale, keep, looks) in PROPS.items():
         else:
             decorate.append("actor %s : %s {}" % (cls, game))
         for L in frames:      # one block per frame (world/SPRITE_TO_3D.md: a block draws all its models on every frame)
-            modeldef += ["Model %s" % cls, "{", '   Path "%s"' % P, '   Model 0 "%s.md3"' % model,
+            modeldef += ["// %s" % _IDS.get(os.path.normcase(os.path.join(folder, model + ".md3")), "no asset ID yet"),
+                         "Model %s" % cls, "{", '   Path "%s"' % P, '   Model 0 "%s.md3"' % model,
                          '   Skin 0 "%s_skin.png"' % model, "   Scale %.4f %.4f %.4f" % (scale, scale, scale),
                          "   FrameIndex %s %s 0 0" % (sprite, L), "}", ""]
         if model not in done:

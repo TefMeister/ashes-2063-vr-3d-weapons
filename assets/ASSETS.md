@@ -1,0 +1,2550 @@
+# Ashes 2063: every made item and its ID
+
+Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, ASH-MDL 3D model before cubes,
+ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
+`python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
+
+1043 items. Per kind: picture 119, 3D model (before cubes) 223, cube model 687, sound 2, animation 12.
+
+## ashes blaster sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0041 |  | as_sharp_bls_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0042 |  | as_sharp_bls_body.md3 | Voxel CubeKit |
+| ASH-CUB-0045 |  | as_sharp_bls_flash.md3 | Voxel CubeKit |
+
+## ashes crowbar meshy / export_crowbar / mcrow_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0096 |  | as_meshy_mcrow_body.md3 | Voxel CubeKit |
+
+## ashes crowbar sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0038 |  | as_sharp_crow_body.md3 | Voxel CubeKit |
+
+## ashes fal meshy / export_fal / mfal_bits
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0085 |  | as_meshy_mfal_bits.md3 | Voxel CubeKit |
+
+## ashes fal meshy / export_fal / mfal_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0087 |  | as_meshy_mfal_body.md3 | Voxel CubeKit |
+
+## ashes fal meshy / export_fal / mfal_flash
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0086 |  | as_meshy_mfal_flash.md3 | Voxel CubeKit |
+
+## ashes fal sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0022 |  | as_sharp_fal_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0023 |  | as_sharp_fal_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0024 |  | as_sharp_fal_body.md3 | Voxel CubeKit |
+
+## ashes handgun meshy / export / mglk_bits
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0076 |  | as_meshy_mglk_bits.md3 | Voxel CubeKit |
+
+## ashes handgun meshy / export / mglk_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0078 |  | as_meshy_mglk_body.md3 | Voxel CubeKit |
+
+## ashes handgun meshy / export / mglk_flash
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0077 |  | as_meshy_mglk_flash.md3 | Voxel CubeKit |
+
+## ashes handgun meshy / export / mglk_slide
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0079 |  | as_meshy_mglk_slide.md3 | Voxel CubeKit |
+
+## ashes handgun sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0032 |  | as_sharp_glk_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0033 |  | as_sharp_glk_body.md3 | Voxel CubeKit |
+| ASH-CUB-0035 |  | as_sharp_glk_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0036 |  | as_sharp_glk_slide.md3 | Voxel CubeKit |
+
+## ashes ingram meshy / export_heavy_mq11 / mq11h_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0095 |  | as_meshy_mq11h_body.md3 | Voxel CubeKit |
+
+## ashes ingram meshy / export_mq11 / mq11_bits
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0090 |  | as_meshy_mq11_bits.md3 | Voxel CubeKit |
+
+## ashes ingram meshy / export_mq11 / mq11_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0092 |  | as_meshy_mq11_body.md3 | Voxel CubeKit |
+
+## ashes ingram meshy / export_mq11 / mq11_flash
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0091 |  | as_meshy_mq11_flash.md3 | Voxel CubeKit |
+
+## ashes ingram meshy / export_mq11_silenced / mq11s_bits
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0093 |  | as_meshy_mq11s_bits.md3 | Voxel CubeKit |
+
+## ashes ingram meshy / export_mq11_silenced / mq11s_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0094 |  | as_meshy_mq11s_body.md3 | Voxel CubeKit |
+
+## ashes ingram sprite / sharp / export1
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0015 |  | as_sharp_ingram1_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0016 |  | as_sharp_ingram1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0017 |  | as_sharp_ingram1_flash.md3 | Voxel CubeKit |
+
+## ashes ingram sprite / sharp / export2
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0018 |  | as_sharp_ingram2_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0019 |  | as_sharp_ingram2_body.md3 | Voxel CubeKit |
+
+## ashes ingram sprite / sharp / export3
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0020 |  | as_sharp_ingram3_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0021 |  | as_sharp_ingram3_body.md3 | Voxel CubeKit |
+
+## ashes jackhammer sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0050 |  | as_sharp_jck_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0051 |  | as_sharp_jck_body.md3 | Voxel CubeKit |
+
+## ashes lantern / blender / backups
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0003 |  | cube_lantern_body.md3 | Voxel CubeKit |
+| ASH-CUB-0004 |  | cube_lantern_glass.md3 | Voxel CubeKit |
+| ASH-CUB-0005 |  | cube_lantern_haze.md3 | Voxel CubeKit |
+| ASH-CUB-0006 |  | cube_lantern_core.md3 | Voxel CubeKit |
+| ASH-CUB-0007 |  | cube_lantern_bolts.md3 | Voxel CubeKit |
+| ASH-CUB-0008 |  | cube_left_hand.md3 | Voxel CubeKit |
+| ASH-CUB-0010 |  | cube_lantern_body.md3 | Voxel CubeKit |
+| ASH-CUB-0011 |  | cube_lantern_glass.md3 | Voxel CubeKit |
+| ASH-CUB-0012 |  | cube_lantern_haze.md3 | Voxel CubeKit |
+| ASH-CUB-0013 |  | cube_lantern_core.md3 | Voxel CubeKit |
+| ASH-CUB-0014 |  | cube_lantern_bolts.md3 | Voxel CubeKit |
+
+## ashes lantern / blender / gzdoom
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0080 |  | cube_lantern_body.md3 | Voxel CubeKit |
+| ASH-CUB-0081 |  | cube_lantern_glass.md3 | Voxel CubeKit |
+| ASH-CUB-0082 |  | cube_lantern_haze.md3 | Voxel CubeKit |
+| ASH-CUB-0083 |  | cube_lantern_core.md3 | Voxel CubeKit |
+| ASH-CUB-0084 |  | cube_lantern_bolts.md3 | Voxel CubeKit |
+
+## ashes musket meshy / export_musket / mmsk_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0089 |  | as_meshy_mmsk_body.md3 | Voxel CubeKit |
+
+## ashes musket meshy / export_musket / mmsk_flash
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0088 |  | as_meshy_mmsk_flash.md3 | Voxel CubeKit |
+
+## ashes musket sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0037 |  | as_sharp_msk_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0039 |  | as_sharp_msk_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0040 |  | as_sharp_msk_body.md3 | Voxel CubeKit |
+
+## ashes pipebomb sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0048 |  | as_sharp_pipe_sparks.md3 | Voxel CubeKit |
+| ASH-CUB-0049 |  | as_sharp_pipe_bomb.md3 | Voxel CubeKit |
+
+## ashes pistol / blender / gzdoom
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0001 |  | voxel_pistol.md3 | Voxel CubeKit |
+
+## ashes revolver / blender / gzdoom
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0002 |  | cube_revolver.md3 | Voxel CubeKit |
+
+## ashes revolver meshy / export_revolver / mrev_bits
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0100 |  | as_meshy_mrev_bits.md3 | Voxel CubeKit |
+
+## ashes revolver meshy / export_revolver / mrev_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0102 |  | as_meshy_mrev_body.md3 | Voxel CubeKit |
+
+## ashes revolver meshy / export_revolver / mrev_cylinder
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0099 |  | as_meshy_mrev_cylinder.md3 | Voxel CubeKit |
+
+## ashes revolver meshy / export_revolver / mrev_flash
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0101 |  | as_meshy_mrev_flash.md3 | Voxel CubeKit |
+
+## ashes revolver sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0043 |  | as_sharp_rev_cylinder.md3 | Voxel CubeKit |
+| ASH-CUB-0044 |  | as_sharp_rev_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0046 |  | as_sharp_rev_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0047 |  | as_sharp_rev_body.md3 | Voxel CubeKit |
+
+## ashes sawed off meshy / export_sawed_off / msawn_barrels
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0105 |  | as_meshy_msawn_barrels.md3 | Voxel CubeKit |
+
+## ashes sawed off meshy / export_sawed_off / msawn_bits
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0103 |  | as_meshy_msawn_bits.md3 | Voxel CubeKit |
+
+## ashes sawed off meshy / export_sawed_off / msawn_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0104 |  | as_meshy_msawn_body.md3 | Voxel CubeKit |
+
+## ashes sawed off meshy / export_sawed_off / msawn_flash
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0106 |  | as_meshy_msawn_flash.md3 | Voxel CubeKit |
+
+## ashes sawed off sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0028 |  | as_sharp_sawn_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0030 |  | as_sharp_sawn_body.md3 | Voxel CubeKit |
+| ASH-CUB-0031 |  | as_sharp_sawn_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0034 |  | as_sharp_sawn_barrels.md3 | Voxel CubeKit |
+
+## ashes shotgun / blender / gzdoom
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0009 |  | cube_shotgun.md3 | Voxel CubeKit |
+
+## ashes shotgun meshy / export / meshy_bits
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0072 |  | as_meshy_pump_bits.md3 | Voxel CubeKit |
+
+## ashes shotgun meshy / export / meshy_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0075 |  | as_meshy_pump_body.md3 | Voxel CubeKit |
+
+## ashes shotgun meshy / export / meshy_flash
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0073 |  | as_meshy_pump_flash.md3 | Voxel CubeKit |
+
+## ashes shotgun meshy / export / meshy_pump
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0074 |  | as_meshy_pump_pump.md3 | Voxel CubeKit |
+
+## ashes shotgun sprite / sharp / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0025 |  | as_sharp_pump_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0026 |  | as_sharp_pump_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0027 |  | as_sharp_pump_body.md3 | Voxel CubeKit |
+| ASH-CUB-0029 |  | as_sharp_pump_pump.md3 | Voxel CubeKit |
+
+## ashes shotgun sprite / smudge / export
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0052 |  | as_smudge_pump_body.md3 | Voxel CubeKit |
+| ASH-CUB-0053 |  | as_smudge_pump_pump.md3 | Voxel CubeKit |
+| ASH-CUB-0054 |  | as_smudge_pump_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0055 |  | as_smudge_pump_bits.md3 | Voxel CubeKit |
+
+## ashes shotgun sprite / smudge / v10
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0060 |  | as_smudge_pump_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0061 |  | as_smudge_pump_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0062 |  | as_smudge_pump_body.md3 | Voxel CubeKit |
+| ASH-CUB-0063 |  | as_smudge_pump_pump.md3 | Voxel CubeKit |
+
+## ashes shotgun sprite / smudge / v11
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0064 |  | as_smudge_pump_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0065 |  | as_smudge_pump_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0066 |  | as_smudge_pump_body.md3 | Voxel CubeKit |
+| ASH-CUB-0067 |  | as_smudge_pump_pump.md3 | Voxel CubeKit |
+
+## ashes shotgun sprite / smudge / v12
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0068 |  | as_smudge_pump_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0069 |  | as_smudge_pump_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0070 |  | as_smudge_pump_body.md3 | Voxel CubeKit |
+| ASH-CUB-0071 |  | as_smudge_pump_pump.md3 | Voxel CubeKit |
+
+## ashes shotgun sprite / smudge / v9
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0056 |  | as_smudge_pump_bits.md3 | Voxel CubeKit |
+| ASH-CUB-0057 |  | as_smudge_pump_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0058 |  | as_smudge_pump_body.md3 | Voxel CubeKit |
+| ASH-CUB-0059 |  | as_smudge_pump_pump.md3 | Voxel CubeKit |
+
+## ashes stun ram meshy / export_stun_ram / mram_bits
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0097 |  | as_meshy_mram_bits.md3 | Voxel CubeKit |
+
+## ashes stun ram meshy / export_stun_ram / mram_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0098 |  | as_meshy_mram_body.md3 | Voxel CubeKit |
+
+## cube fire 2026-12-13
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0405 |  | splo_A.md3 | Voxel CubeKit |
+| ASH-CUB-0406 |  | splo_B.md3 | Voxel CubeKit |
+| ASH-CUB-0407 |  | splo_C.md3 | Voxel CubeKit |
+| ASH-CUB-0408 |  | splo_D.md3 | Voxel CubeKit |
+| ASH-CUB-0409 |  | splo_E.md3 | Voxel CubeKit |
+| ASH-CUB-0410 |  | splo_F.md3 | Voxel CubeKit |
+| ASH-CUB-0411 |  | splo_G.md3 | Voxel CubeKit |
+| ASH-CUB-0412 |  | splo_H.md3 | Voxel CubeKit |
+| ASH-CUB-0413 |  | splo_I.md3 | Voxel CubeKit |
+| ASH-CUB-0414 |  | splo_J.md3 | Voxel CubeKit |
+| ASH-CUB-0415 |  | splo_K.md3 | Voxel CubeKit |
+| ASH-CUB-0416 |  | splo_L.md3 | Voxel CubeKit |
+| ASH-CUB-0417 |  | splo_M.md3 | Voxel CubeKit |
+| ASH-CUB-0418 |  | splo_N.md3 | Voxel CubeKit |
+| ASH-CUB-0419 |  | splo_O.md3 | Voxel CubeKit |
+| ASH-CUB-0420 |  | splo_P.md3 | Voxel CubeKit |
+| ASH-CUB-0421 |  | hiex_A.md3 | Voxel CubeKit |
+| ASH-CUB-0422 |  | hiex_B.md3 | Voxel CubeKit |
+| ASH-CUB-0423 |  | hiex_C.md3 | Voxel CubeKit |
+| ASH-CUB-0424 |  | hiex_D.md3 | Voxel CubeKit |
+| ASH-CUB-0425 |  | hiex_E.md3 | Voxel CubeKit |
+| ASH-CUB-0426 |  | hiex_F.md3 | Voxel CubeKit |
+| ASH-CUB-0427 |  | hiex_G.md3 | Voxel CubeKit |
+| ASH-CUB-0428 |  | hiex_H.md3 | Voxel CubeKit |
+| ASH-CUB-0429 |  | hiex_I.md3 | Voxel CubeKit |
+| ASH-CUB-0430 |  | hiexdark_A.md3 | Voxel CubeKit |
+| ASH-CUB-0431 |  | hiexdark_B.md3 | Voxel CubeKit |
+| ASH-CUB-0432 |  | hiexdark_C.md3 | Voxel CubeKit |
+| ASH-CUB-0433 |  | hiexdark_D.md3 | Voxel CubeKit |
+| ASH-CUB-0434 |  | hiexdark_E.md3 | Voxel CubeKit |
+| ASH-CUB-0435 |  | hiexdark_F.md3 | Voxel CubeKit |
+| ASH-CUB-0436 |  | hiexdark_G.md3 | Voxel CubeKit |
+| ASH-CUB-0437 |  | hiexdark_H.md3 | Voxel CubeKit |
+| ASH-CUB-0438 |  | hiexdark_I.md3 | Voxel CubeKit |
+| ASH-CUB-0439 |  | bexp_A.md3 | Voxel CubeKit |
+| ASH-CUB-0440 |  | bexp_B.md3 | Voxel CubeKit |
+| ASH-CUB-0441 |  | bexp_C.md3 | Voxel CubeKit |
+| ASH-CUB-0442 |  | bexp_D.md3 | Voxel CubeKit |
+| ASH-CUB-0443 |  | bexp_E.md3 | Voxel CubeKit |
+| ASH-CUB-0444 |  | bexp_F.md3 | Voxel CubeKit |
+| ASH-CUB-0445 |  | bexp_G.md3 | Voxel CubeKit |
+| ASH-CUB-0446 |  | bexp_H.md3 | Voxel CubeKit |
+| ASH-CUB-0447 |  | bexp_I.md3 | Voxel CubeKit |
+| ASH-CUB-0448 |  | bexp_J.md3 | Voxel CubeKit |
+| ASH-CUB-0449 |  | bexp_K.md3 | Voxel CubeKit |
+| ASH-CUB-0617 |  | bits_A.md3 | Voxel CubeKit |
+| ASH-CUB-0618 |  | bits_B.md3 | Voxel CubeKit |
+| ASH-CUB-0619 |  | bits_C.md3 | Voxel CubeKit |
+| ASH-CUB-0620 |  | bits_D.md3 | Voxel CubeKit |
+| ASH-CUB-0621 |  | bits_E.md3 | Voxel CubeKit |
+| ASH-CUB-0622 |  | spark.md3 | Voxel CubeKit |
+| ASH-CUB-0623 |  | jet_green_C.md3 | Voxel CubeKit |
+| ASH-CUB-0624 |  | jet_green_D.md3 | Voxel CubeKit |
+| ASH-CUB-0625 |  | jet_green_E.md3 | Voxel CubeKit |
+| ASH-CUB-0626 |  | jet_red_C.md3 | Voxel CubeKit |
+| ASH-CUB-0627 |  | jet_red_D.md3 | Voxel CubeKit |
+| ASH-CUB-0628 |  | jet_red_E.md3 | Voxel CubeKit |
+| ASH-CUB-0629 |  | jet_yellow_C.md3 | Voxel CubeKit |
+| ASH-CUB-0630 |  | jet_yellow_D.md3 | Voxel CubeKit |
+| ASH-CUB-0631 |  | jet_yellow_E.md3 | Voxel CubeKit |
+| ASH-CUB-0632 |  | jet_bluegrey_C.md3 | Voxel CubeKit |
+| ASH-CUB-0633 |  | jet_bluegrey_D.md3 | Voxel CubeKit |
+| ASH-CUB-0634 |  | jet_bluegrey_E.md3 | Voxel CubeKit |
+| ASH-CUB-0635 |  | jet_orange_C.md3 | Voxel CubeKit |
+| ASH-CUB-0636 |  | jet_orange_D.md3 | Voxel CubeKit |
+| ASH-CUB-0637 |  | jet_orange_E.md3 | Voxel CubeKit |
+| ASH-CUB-0638 |  | jet_white_C.md3 | Voxel CubeKit |
+| ASH-CUB-0639 |  | jet_white_D.md3 | Voxel CubeKit |
+| ASH-CUB-0640 |  | jet_white_E.md3 | Voxel CubeKit |
+
+## enemies 2026-11-29 / goon
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0194 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0195 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0196 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0197 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0198 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0199 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0200 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0201 |  | fire.md3 | Voxel CubeKit |
+| ASH-CUB-0202 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0203 |  | wallhit.md3 | Voxel CubeKit |
+| ASH-CUB-0204 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0205 |  | sit.md3 | Voxel CubeKit |
+
+## enemies 2026-11-29 / goon-meshy
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0258 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0259 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0260 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0261 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0262 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0263 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-0264 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-0265 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-0266 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-0267 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-0268 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0269 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0270 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-0271 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0272 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0273 |  | fire.md3 | Voxel CubeKit |
+
+## enemies 2026-11-29 / goon-mixed
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0218 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0219 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0220 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0222 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0223 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0225 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0227 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0229 |  | fire.md3 | Voxel CubeKit |
+| ASH-CUB-0231 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0233 |  | wallhit.md3 | Voxel CubeKit |
+| ASH-CUB-0235 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0237 |  | sit.md3 | Voxel CubeKit |
+
+## enemies 2026-11-29 / textured
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0206 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0207 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0208 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0209 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0210 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0211 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0212 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0213 |  | fire.md3 | Voxel CubeKit |
+| ASH-CUB-0214 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0215 |  | wallhit.md3 | Voxel CubeKit |
+| ASH-CUB-0216 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0217 |  | sit.md3 | Voxel CubeKit |
+
+## enemies 2026-11-29 / thug-meshy
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0242 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0243 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0244 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0245 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0246 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0247 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-0248 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-0249 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-0250 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-0251 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-0252 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0253 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0254 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-0255 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0256 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0257 |  | fire.md3 | Voxel CubeKit |
+
+## enemies 2026-11-29 / thug-mixed
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0221 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0224 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0226 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0228 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0230 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0232 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0234 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0236 |  | fire.md3 | Voxel CubeKit |
+| ASH-CUB-0238 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0239 |  | wallhit.md3 | Voxel CubeKit |
+| ASH-CUB-0240 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0241 |  | sit.md3 | Voxel CubeKit |
+
+## enemies 2026-12-01 / red
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0291 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0292 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0293 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0294 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0295 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0296 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-0297 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-0298 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-0299 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-0300 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-0301 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0302 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0303 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-0304 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0305 |  | fire.md3 | Voxel CubeKit |
+| ASH-CUB-0306 |  | aimhalf.md3 | Voxel CubeKit |
+
+## enemies 2026-12-01 / red-test-on-vulture
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0275 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0276 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0277 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0278 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0279 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0280 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-0281 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-0282 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-0283 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-0284 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-0285 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0286 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0287 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-0288 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0289 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0290 |  | fire.md3 | Voxel CubeKit |
+
+## enemies 2026-12-11 / Pitfiend
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0389 | ASH-MDL-0126 | beast.md3 | Voxel CubeKit |
+
+## enemies 2026-12-11 / Pitfiend - second look
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0388 | ASH-MDL-0127 | beast2.md3 | Voxel CubeKit |
+
+## enemies 2026-12-11 / Savage Cannibal
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0386 | ASH-MDL-0125 | savage.md3 | Voxel CubeKit |
+
+## enemies 2026-12-11 / Savage Cannibal - second look
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0387 | ASH-MDL-0128 | savage2.md3 | Voxel CubeKit |
+
+## enemies 2026-12-11 / Vulture Outlaw
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0338 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0340 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0342 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0344 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0346 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0348 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-0350 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-0352 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-0355 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-0358 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-0361 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0364 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0367 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-0369 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0372 |  | fire.md3 | Voxel CubeKit |
+| ASH-CUB-0375 |  | aimhalf.md3 | Voxel CubeKit |
+
+## enemies 2026-12-11 / Vulture Thug
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0353 | ASH-MDL-0084 | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0356 | ASH-MDL-0084 | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0359 | ASH-MDL-0084 | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0362 | ASH-MDL-0084 | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0366 | ASH-MDL-0084 | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0370 | ASH-MDL-0084 | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-0373 | ASH-MDL-0084 | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-0376 | ASH-MDL-0084 | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-0378 | ASH-MDL-0084 | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-0379 | ASH-MDL-0084 | lying.md3 | Voxel CubeKit |
+| ASH-CUB-0380 | ASH-MDL-0084 | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0381 | ASH-MDL-0084 | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0382 | ASH-MDL-0084 | sit.md3 | Voxel CubeKit |
+| ASH-CUB-0383 | ASH-MDL-0084 | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0384 | ASH-MDL-0084 | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0385 | ASH-MDL-0084 | fire.md3 | Voxel CubeKit |
+
+## enemies 2026-12-11 / Vulture Thug - revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0339 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-0341 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-0343 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-0345 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-0347 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-0349 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-0351 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-0354 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-0357 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-0360 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-0363 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-0365 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-0368 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-0371 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-0374 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-0377 |  | fire.md3 | Voxel CubeKit |
+
+## enemy / 001 enemy - shotgun thug
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0112 |  | model.glb | meshy |
+
+## enemy / 002 enemy - pit fiend
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0114 |  | model.glb | meshy |
+
+## enemy / 1_thin
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0174 |  | 1_thin.glb |  |
+
+## enemy / 2_scarred
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0175 |  | 2_scarred.glb |  |
+
+## enemy / 3_big
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0169 |  | 3_big.glb |  |
+
+## enemy / 4_pale
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0170 |  | 4_pale.glb |  |
+
+## enemy / 5_red
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0171 |  | 5_red.glb |  |
+
+## enemy / 6_dark
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0172 |  | 6_dark.glb |  |
+
+## enemy / Meshy_AI_9mm_punk_20261129_generate
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0083 |  | Meshy_AI_9mm_punk_20261129_generate.glb | meshy |
+
+## enemy / Pitfiend
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0126 |  | Pitfiend.glb | meshy |
+
+## enemy / Pitfiend - second look
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0127 |  | Pitfiend - second look.glb | meshy |
+
+## enemy / Savage Cannibal
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0125 |  | Savage Cannibal.glb | meshy |
+
+## enemy / Savage Cannibal - second look
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0128 |  | Savage Cannibal - second look.glb | meshy |
+
+## enemy / Vulture Thug
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0084 |  | Vulture Thug.glb | meshy |
+
+## enemy / pitfiend_low
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0143 |  | pitfiend_low.glb |  |
+
+## enemy / pitfiend_rigged
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0144 |  | pitfiend_rigged.glb | skintokens-rig |
+
+## enemy / pitfiend_walk
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-ANM-0004 |  | pitfiend_walk_9.blend |  |
+| ASH-ANM-0005 |  | pitfiend_walk.blend |  |
+| ASH-ANM-0006 |  | pitfiend_walk_2.blend |  |
+| ASH-ANM-0007 |  | pitfiend_walk_3.blend |  |
+| ASH-ANM-0008 |  | pitfiend_walk_4.blend |  |
+| ASH-ANM-0009 |  | pitfiend_walk_5.blend |  |
+| ASH-ANM-0010 |  | pitfiend_walk_6.blend |  |
+| ASH-ANM-0011 |  | pitfiend_walk_7.blend |  |
+| ASH-ANM-0012 |  | pitfiend_walk_8.blend |  |
+
+## enemy / pot_enamel_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0107 |  | pot_enamel_01_1k.gltf | meshy |
+
+## enemy / red-thug_rest
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0113 |  | red-thug_rest.glb | meshy |
+
+## enemy / vulture-thug_rest
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0085 |  | vulture-thug_rest.glb | meshy |
+
+## meshy handoff / red-thug
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-ANM-0003 |  | red-thug_animated.glb |  |
+
+## meshy handoff / vulture-thug
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-ANM-0002 |  | vulture-thug_animated.glb |  |
+
+## meshy set 2026-11-27 / export / m2_battle_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0121 |  | m2_battle_rifle_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0122 |  | m2_battle_rifle_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0123 |  | m2_battle_rifle_ep1_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_bowling_ball
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0153 |  | m2_bowling_ball_hardreset_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_classic_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0402 |  | m2_classic_shotgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0403 |  | m2_classic_shotgun_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0404 |  | m2_classic_shotgun_ep1_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_crossbow
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0139 |  | m2_crossbow_hardreset_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0140 |  | m2_crossbow_hardreset_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_crowbar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0191 |  | m2_crowbar_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0192 |  | m2_crowbar_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0193 |  | m2_crowbar_hardreset_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_flamethrower
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0141 |  | m2_flamethrower_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0142 |  | m2_flamethrower_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0143 |  | m2_flamethrower_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0144 |  | m2_flamethrower_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0145 |  | m2_flamethrower_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0146 |  | m2_flamethrower_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0147 |  | m2_flamethrower_hardreset_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0148 |  | m2_flamethrower_hardreset_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0149 |  | m2_flamethrower_hardreset_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_grenade_launcher
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0150 |  | m2_grenade_launcher_hardreset_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0151 |  | m2_grenade_launcher_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0152 |  | m2_grenade_launcher_hardreset_mech.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_handgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0158 |  | m2_handgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0159 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0160 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0161 |  | m2_handgun_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0162 |  | m2_handgun_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0163 |  | m2_handgun_afterglow_mech.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_hunter_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0130 |  | m2_hunter_shotgun_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0131 |  | m2_hunter_shotgun_hardreset_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0132 |  | m2_hunter_shotgun_hardreset_mech.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_jackhammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0154 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0155 |  | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0156 |  | m2_jackhammer_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0157 |  | m2_jackhammer_afterglow_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_junker_musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0170 |  | m2_junker_musket_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0171 |  | m2_junker_musket_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0172 |  | m2_junker_musket_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0173 |  | m2_junker_musket_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0174 |  | m2_junker_musket_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0175 |  | m2_junker_musket_afterglow_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_lazer_gun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0119 |  | m2_lazer_gun_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0120 |  | m2_lazer_gun_afterglow_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_lever_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0185 |  | m2_lever_shotgun_hardreset_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0186 |  | m2_lever_shotgun_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0187 |  | m2_lever_shotgun_hardreset_mech.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_machine_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0176 |  | m2_machine_pistol_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0177 |  | m2_machine_pistol_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0178 |  | m2_machine_pistol_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0179 |  | m2_machine_pistol_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0180 |  | m2_machine_pistol_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0181 |  | m2_machine_pistol_afterglow_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_michonne_ultra
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0396 |  | m2_michonne_ultra_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0397 |  | m2_michonne_ultra_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0398 |  | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0399 |  | m2_michonne_ultra_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0400 |  | m2_michonne_ultra_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0401 |  | m2_michonne_ultra_afterglow_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_military_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0124 |  | m2_military_rifle_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0125 |  | m2_military_rifle_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0126 |  | m2_military_rifle_afterglow_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_modular_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0127 |  | m2_modular_rifle_hardreset_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0128 |  | m2_modular_rifle_hardreset_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0129 |  | m2_modular_rifle_hardreset_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_pipe_bomb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0188 |  | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0189 |  | m2_pipe_bomb_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0190 |  | m2_pipe_bomb_hardreset_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_police_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0182 |  | m2_police_pistol_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0183 |  | m2_police_pistol_hardreset_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0184 |  | m2_police_pistol_hardreset_mech.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_pump_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0164 |  | m2_pump_shotgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0165 |  | m2_pump_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0166 |  | m2_pump_shotgun_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0167 |  | m2_pump_shotgun_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0168 |  | m2_pump_shotgun_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0169 |  | m2_pump_shotgun_afterglow_mech.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0113 |  | m2_revolver_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0114 |  | m2_revolver_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0115 |  | m2_revolver_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0116 |  | m2_revolver_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0117 |  | m2_revolver_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0118 |  | m2_revolver_afterglow_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_sawn_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0133 |  | m2_sawn_off_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0134 |  | m2_sawn_off_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0135 |  | m2_sawn_off_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0136 |  | m2_sawn_off_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0137 |  | m2_sawn_off_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0138 |  | m2_sawn_off_afterglow_mech.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / export / m2_silenced_mp
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0390 |  | m2_silenced_mp_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0391 |  | m2_silenced_mp_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0392 |  | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0393 |  | m2_silenced_mp_afterglow_flash.md3 | Voxel CubeKit |
+| ASH-CUB-0394 |  | m2_silenced_mp_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-0395 |  | m2_silenced_mp_afterglow_body.md3 | Voxel CubeKit |
+
+## meshy set 2026-11-27 / pk3 / lantern
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0107 |  | m2_lantern_body.md3 | Voxel CubeKit |
+| ASH-CUB-0108 |  | m2_lantern_glass.md3 | Voxel CubeKit |
+| ASH-CUB-0109 |  | m2_lantern_haze.md3 | Voxel CubeKit |
+| ASH-CUB-0110 |  | m2_lantern_core.md3 | Voxel CubeKit |
+| ASH-CUB-0111 |  | m2_lantern_bolts.md3 | Voxel CubeKit |
+| ASH-CUB-0112 |  | cube_left_hand.md3 | Voxel CubeKit |
+
+## misc / 9mm Autoloader
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0046 |  | 9mm Autoloader.glb | meshy |
+
+## misc / Boltcaster
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0044 |  | Boltcaster.glb | meshy |
+
+## misc / Bowling Ball
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0043 |  | Bowling Ball.glb | meshy |
+
+## misc / Crow-bar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0045 |  | Crow-bar.glb | meshy |
+
+## misc / Grenade Launcher
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0060 |  | Grenade Launcher.glb | meshy |
+
+## misc / JackHammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0030 |  | JackHammer.glb | meshy |
+
+## misc / Junker Musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0041 |  | Junker Musket.glb | meshy |
+
+## misc / Master Blaster
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0047 |  | Master Blaster.glb | meshy |
+
+## misc / Meshy_AI_Ashes_Bootknife_1115230047_image-to-3d-texture
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0031 |  | Meshy_AI_Ashes_Bootknife_1115230047_image-to-3d-texture.glb | meshy |
+
+## misc / Pipebomb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0054 |  | Pipebomb.glb | meshy |
+
+## misc / Solar Lantern
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0059 |  | Solar Lantern.glb | meshy |
+
+## misc / ashes_glock19_meshy_2026-11-15
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0029 |  | ashes_glock19_meshy_2026-11-15.glb | meshy |
+
+## misc / left hand ashes
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0056 |  | left hand ashes.glb | meshy |
+
+## misc / left_hand_idle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-ANM-0001 |  | left_hand_idle.blend |  |
+
+## misc / left_hand_poses
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0002 |  | left_hand_poses.blend |  |
+
+## misc / m2_bowling_ball
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0073 |  | m2_bowling_ball.blend | meshy |
+
+## misc / m2_crossbow
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0069 |  | m2_crossbow.blend | meshy |
+
+## misc / m2_crowbar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0082 |  | m2_crowbar.blend | meshy |
+
+## misc / m2_flamethrower
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0071 |  | m2_flamethrower.blend | meshy |
+
+## misc / m2_grenade_launcher
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0072 |  | m2_grenade_launcher.blend | meshy |
+
+## misc / m2_jackhammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0074 |  | m2_jackhammer.blend | meshy |
+
+## misc / m2_junker_musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0079 |  | m2_junker_musket.blend | meshy |
+
+## misc / m2_lantern
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0061 |  | m2_lantern.blend | meshy |
+
+## misc / m2_pipe_bomb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0081 |  | m2_pipe_bomb.blend | meshy |
+
+## misc / m2_sawn_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0068 |  | m2_sawn_off.blend | meshy |
+
+## misc / m2_silenced_mp
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0133 |  | m2_silenced_mp.blend | meshy |
+
+## misc / meshy_crowbar_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0037 |  | meshy_crowbar_game.blend | meshy |
+
+## misc / meshy_fal_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0032 |  | meshy_fal_game.blend | meshy |
+
+## misc / meshy_heavy_mq11_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0036 |  | meshy_heavy_mq11_game.blend | meshy |
+
+## misc / meshy_mq11_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0034 |  | meshy_mq11_game.blend | meshy |
+
+## misc / meshy_mq11_silenced_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0035 |  | meshy_mq11_silenced_game.blend | meshy |
+
+## misc / meshy_musket_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0033 |  | meshy_musket_game.blend | meshy |
+
+## misc / meshy_sawed_off_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0040 |  | meshy_sawed_off_game.blend | meshy |
+
+## misc / meshy_stun_ram_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0038 |  | meshy_stun_ram_game.blend | meshy |
+
+## misc / sharp_blaster
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0019 |  | sharp_blaster.blend |  |
+
+## misc / sharp_crowbar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0018 |  | sharp_crowbar.blend |  |
+
+## misc / sharp_fal
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0012 |  | sharp_fal.blend |  |
+
+## misc / sharp_ingram1
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0010 |  | sharp_ingram1.blend |  |
+
+## misc / sharp_ingram2
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0011 |  | sharp_ingram2.blend |  |
+
+## misc / sharp_ingram3
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0013 |  | sharp_ingram3.blend |  |
+
+## misc / sharp_jackhammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0022 |  | sharp_jackhammer.blend |  |
+
+## misc / sharp_musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0017 |  | sharp_musket.blend |  |
+
+## misc / sharp_pipebomb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0021 |  | sharp_pipebomb.blend |  |
+
+## misc / sharp_sawed_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0015 |  | sharp_sawed_off.blend |  |
+
+## office chair 2026-12-11
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0330 | ASH-MDL-0118 | chair_B_noarms.md3 | Voxel CubeKit |
+| ASH-CUB-0331 | ASH-MDL-0121 | chair_A_full.md3 | Voxel CubeKit |
+| ASH-CUB-0332 | ASH-MDL-0122 | chair_A_noarms.md3 | Voxel CubeKit |
+| ASH-CUB-0333 | ASH-MDL-0123 | chair_A_wreck.md3 | Voxel CubeKit |
+| ASH-CUB-0334 | ASH-MDL-0117 | chair_B_full.md3 | Voxel CubeKit |
+| ASH-CUB-0335 | ASH-MDL-0124 | chair_B_nowheels.md3 | Voxel CubeKit |
+| ASH-CUB-0336 | ASH-MDL-0119 | chair_B_onearm.md3 | Voxel CubeKit |
+| ASH-CUB-0337 | ASH-MDL-0120 | chair_B_wreck.md3 | Voxel CubeKit |
+
+## pickup / Ukulele_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0109 |  | Ukulele_01_1k.gltf | meshy |
+
+## pickup / metal_jerrycan_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0108 |  | metal_jerrycan_1k.gltf | meshy |
+
+## pickup / portable_cassette_player_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0100 |  | portable_cassette_player_1k.gltf | meshy |
+
+## pickup / screwdrivers_02_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0106 |  | screwdrivers_02_1k.gltf | meshy |
+
+## prop / 004 prop - cardboard box
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0086 |  | model.glb | meshy |
+
+## prop / 010 pickup - 45 ammo box
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0111 |  | model.glb | meshy |
+
+## prop / 027 prop - metal trash can
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0088 |  | model.glb | meshy |
+
+## prop / Lantern_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0104 |  | Lantern_01_1k.gltf | meshy |
+
+## prop / ammo_box_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0092 |  | ammo_box_1k.gltf | meshy |
+
+## prop / bag_a
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0161 |  | bag_a.glb | trellis |
+
+## prop / bag_b
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0162 |  | bag_b.glb | trellis |
+
+## prop / bag_c
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0163 |  | bag_c.glb | trellis |
+
+## prop / bag_d
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0166 |  | bag_d.glb | trellis |
+
+## prop / bar_chair_round_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0101 |  | bar_chair_round_01_1k.gltf | meshy |
+
+## prop / barrel_stove_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0103 |  | barrel_stove_1k.gltf | meshy |
+
+## prop / bin_a
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0158 |  | bin_a.glb | trellis |
+
+## prop / bin_b
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0159 |  | bin_b.glb | trellis |
+
+## prop / bin_c
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0160 |  | bin_c.glb | trellis |
+
+## prop / bin_d
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0165 |  | bin_d.glb | trellis |
+
+## prop / box_a
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0152 |  | box_a.glb | trellis |
+
+## prop / box_b
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0153 |  | box_b.glb | trellis |
+
+## prop / box_c
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0154 |  | box_c.glb | trellis |
+
+## prop / box_c2
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0173 |  | box_c2.glb | trellis |
+
+## prop / can_rusted_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0096 |  | can_rusted_1k.gltf | meshy |
+
+## prop / cardboard_box_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0089 |  | cardboard_box_01_1k.gltf | meshy |
+
+## prop / chair A (tear on the back)
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0115 |  | chair A (tear on the back).glb | meshy |
+
+## prop / chair B (tear by the seat)
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0116 |  | chair B (tear by the seat).glb | meshy |
+
+## prop / chair_A_full
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0121 |  | chair_A_full.glb |  |
+
+## prop / chair_A_noarms
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0122 |  | chair_A_noarms.glb |  |
+
+## prop / chair_A_wreck
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0123 |  | chair_A_wreck.glb |  |
+
+## prop / chair_B_full
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0117 |  | chair_B_full.glb |  |
+
+## prop / chair_B_noarms
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0118 |  | chair_B_noarms.glb |  |
+
+## prop / chair_B_nowheels
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0124 |  | chair_B_nowheels.glb |  |
+
+## prop / chair_B_onearm
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0119 |  | chair_B_onearm.glb |  |
+
+## prop / chair_B_wreck
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0120 |  | chair_B_wreck.glb |  |
+
+## prop / gascyl3_1
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0145 |  | gascyl3_1.glb | trellis |
+
+## prop / gascyl3_2
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0146 |  | gascyl3_2.glb | trellis |
+
+## prop / gascyl3_3
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0147 |  | gascyl3_3.glb | trellis |
+
+## prop / gascyl3_4
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0148 |  | gascyl3_4.glb | trellis |
+
+## prop / gascyl_green
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0141 |  | gascyl_green.glb | trellis |
+
+## prop / gascyl_green_m
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0142 |  | gascyl_green_m.glb | trellis |
+
+## prop / hanging_industrial_lamp_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0094 |  | hanging_industrial_lamp_1k.gltf | meshy |
+
+## prop / korean_fire_extinguisher_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0091 |  | korean_fire_extinguisher_01_1k.gltf | meshy |
+
+## prop / medical_box_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0098 |  | medical_box_1k.gltf | meshy |
+
+## prop / metal_trash_can_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0097 |  | metal_trash_can_1k.gltf | meshy |
+
+## prop / model_2
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0087 |  | model_2.glb | meshy |
+
+## prop / old_tyre_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0093 |  | old_tyre_1k.gltf | meshy |
+
+## prop / propane_tank_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0090 |  | propane_tank_1k.gltf | meshy |
+
+## prop / r45a
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0150 |  | r45a.glb | trellis |
+
+## prop / r45a_withslab
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0149 |  | r45a_withslab.glb | trellis |
+
+## prop / rounds_clean
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0151 |  | rounds_clean.glb | trellis |
+
+## prop / rounds_dusty
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0168 |  | rounds_dusty.glb | trellis |
+
+## prop / rounds_old
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0167 |  | rounds_old.glb | trellis |
+
+## prop / russian_food_cans_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0099 |  | russian_food_cans_01_1k.gltf | meshy |
+
+## prop / sand_rocks_small_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0110 |  | sand_rocks_small_01_1k.gltf | meshy |
+
+## prop / sofa_02_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0105 |  | sofa_02_1k.gltf | meshy |
+
+## prop / trashbag_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0102 |  | trashbag_1k.gltf | meshy |
+
+## prop / trashcan_a
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0155 |  | trashcan_a.glb | trellis |
+
+## prop / trashcan_b
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0156 |  | trashcan_b.glb | trellis |
+
+## prop / trashcan_c
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0157 |  | trashcan_c.glb | trellis |
+
+## prop / trashcan_d
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0164 |  | trashcan_d.glb | trellis |
+
+## prop / wine_bottles_01_1k
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0095 |  | wine_bottles_01_1k.gltf | meshy |
+
+## props
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0274 |  | ammo45.md3 | Voxel CubeKit |
+| ASH-CUB-0307 |  | free_004.md3 | Voxel CubeKit |
+| ASH-CUB-0308 |  | free_006.md3 | Voxel CubeKit |
+| ASH-CUB-0309 |  | free_015.md3 | Voxel CubeKit |
+| ASH-CUB-0310 |  | free_031.md3 | Voxel CubeKit |
+| ASH-CUB-0311 |  | free_036.md3 | Voxel CubeKit |
+| ASH-CUB-0312 |  | free_042.md3 | Voxel CubeKit |
+| ASH-CUB-0313 |  | free_045.md3 | Voxel CubeKit |
+| ASH-CUB-0314 |  | free_050.md3 | Voxel CubeKit |
+| ASH-CUB-0315 |  | free_078.md3 | Voxel CubeKit |
+| ASH-CUB-0316 |  | free_082.md3 | Voxel CubeKit |
+| ASH-CUB-0317 |  | free_091.md3 | Voxel CubeKit |
+| ASH-CUB-0318 |  | free_106.md3 | Voxel CubeKit |
+| ASH-CUB-0319 |  | free_142.md3 | Voxel CubeKit |
+| ASH-CUB-0320 |  | free_144.md3 | Voxel CubeKit |
+| ASH-CUB-0321 |  | free_151.md3 | Voxel CubeKit |
+| ASH-CUB-0322 |  | free_030.md3 | Voxel CubeKit |
+| ASH-CUB-0323 |  | free_008.md3 | Voxel CubeKit |
+| ASH-CUB-0324 |  | free_013.md3 | Voxel CubeKit |
+| ASH-CUB-0325 |  | free_019.md3 | Voxel CubeKit |
+| ASH-CUB-0326 |  | free_022.md3 | Voxel CubeKit |
+| ASH-CUB-0327 |  | free_027.md3 | Voxel CubeKit |
+| ASH-CUB-0328 |  | free_028.md3 | Voxel CubeKit |
+| ASH-CUB-0329 |  | free_020.md3 | Voxel CubeKit |
+
+## tactical rifle 2026-12-13
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0001 |  | ashes_rifle_00001_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0002 |  | ashes_rifle_00002_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0003 |  | ashes_rifle_00003_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0004 |  | ashes_rifle_00004_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0005 |  | ashes_mag_00001_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0006 |  | ashes_mag_00002_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0007 |  | ashes_reddot_00001_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0008 |  | ashes_reddot_00002_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0009 |  | ashes_greendot_00001_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0010 |  | ashes_greendot_00002_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0011 |  | ashes_greendot_00003_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0012 |  | ashes_greendot_00004_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0013 |  | ashes_fullmag_00001_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0014 |  | ashes_fullmag_00002_.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0015 |  | ashes_fullmag_00003_.png | ComfyUI FLUX.1 schnell |
+
+## tactical rifle 2026-12-13 (ASH-029)
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-SND-0001 |  | mag_reload_00001.flac |  |
+| ASH-SND-0002 |  | rifle_shot_00001.flac |  |
+
+## trellis props 2026-12-13 / 45 loose rounds
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0024 |  | r45_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0025 |  | r45_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0026 |  | r45_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0027 |  | r45_4.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0028 |  | r45v_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0029 |  | r45v_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0030 |  | r45v_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0031 |  | r45v_4.png | ComfyUI FLUX.1 schnell |
+| ASH-CUB-0452 | ASH-MDL-0150 | r45a.md3 | Voxel CubeKit |
+| ASH-CUB-0453 | ASH-MDL-0151 | rounds_clean.md3 | Voxel CubeKit |
+| ASH-CUB-0470 | ASH-MDL-0167 | rounds_old.md3 | Voxel CubeKit |
+| ASH-CUB-0471 | ASH-MDL-0168 | rounds_dusty.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / chunks / card
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0488 | ASH-CUB-0457 | box_a_0.md3 | Voxel CubeKit |
+| ASH-CUB-0489 | ASH-CUB-0457 | box_a_1.md3 | Voxel CubeKit |
+| ASH-CUB-0490 | ASH-CUB-0457 | box_a_2.md3 | Voxel CubeKit |
+| ASH-CUB-0491 | ASH-CUB-0457 | box_a_3.md3 | Voxel CubeKit |
+| ASH-CUB-0492 | ASH-CUB-0457 | box_a_4.md3 | Voxel CubeKit |
+| ASH-CUB-0493 | ASH-CUB-0457 | box_a_5.md3 | Voxel CubeKit |
+| ASH-CUB-0494 | ASH-CUB-0457 | box_a_6.md3 | Voxel CubeKit |
+| ASH-CUB-0495 | ASH-CUB-0458 | box_b_0.md3 | Voxel CubeKit |
+| ASH-CUB-0496 | ASH-CUB-0458 | box_b_1.md3 | Voxel CubeKit |
+| ASH-CUB-0497 | ASH-CUB-0458 | box_b_2.md3 | Voxel CubeKit |
+| ASH-CUB-0498 | ASH-CUB-0458 | box_b_3.md3 | Voxel CubeKit |
+| ASH-CUB-0499 | ASH-CUB-0458 | box_b_4.md3 | Voxel CubeKit |
+| ASH-CUB-0500 | ASH-CUB-0458 | box_b_5.md3 | Voxel CubeKit |
+| ASH-CUB-0501 | ASH-CUB-0458 | box_b_6.md3 | Voxel CubeKit |
+| ASH-CUB-0502 | ASH-CUB-0472 | box_c2_0.md3 | Voxel CubeKit |
+| ASH-CUB-0503 | ASH-CUB-0472 | box_c2_1.md3 | Voxel CubeKit |
+| ASH-CUB-0504 | ASH-CUB-0472 | box_c2_2.md3 | Voxel CubeKit |
+| ASH-CUB-0505 | ASH-CUB-0472 | box_c2_3.md3 | Voxel CubeKit |
+| ASH-CUB-0506 | ASH-CUB-0472 | box_c2_4.md3 | Voxel CubeKit |
+| ASH-CUB-0507 | ASH-CUB-0472 | box_c2_5.md3 | Voxel CubeKit |
+| ASH-CUB-0508 | ASH-CUB-0472 | box_c2_6.md3 | Voxel CubeKit |
+| ASH-CUB-0509 |  | free_004_0.md3 | Voxel CubeKit |
+| ASH-CUB-0510 |  | free_004_1.md3 | Voxel CubeKit |
+| ASH-CUB-0511 |  | free_004_2.md3 | Voxel CubeKit |
+| ASH-CUB-0512 |  | free_004_3.md3 | Voxel CubeKit |
+| ASH-CUB-0513 |  | free_004_4.md3 | Voxel CubeKit |
+| ASH-CUB-0514 |  | free_004_5.md3 | Voxel CubeKit |
+| ASH-CUB-0515 |  | free_004_6.md3 | Voxel CubeKit |
+| ASH-CUB-0576 |  | card_open_0.md3 | Voxel CubeKit |
+| ASH-CUB-0577 |  | card_open_1.md3 | Voxel CubeKit |
+| ASH-CUB-0578 |  | card_open_2.md3 | Voxel CubeKit |
+| ASH-CUB-0579 |  | card_open_3.md3 | Voxel CubeKit |
+| ASH-CUB-0580 |  | card_open_4.md3 | Voxel CubeKit |
+| ASH-CUB-0581 |  | card_open_5.md3 | Voxel CubeKit |
+| ASH-CUB-0582 |  | card_open_6.md3 | Voxel CubeKit |
+| ASH-CUB-0583 |  | card_open_7.md3 | Voxel CubeKit |
+| ASH-CUB-0584 |  | card_open_8.md3 | Voxel CubeKit |
+| ASH-CUB-0585 |  | card_open_9.md3 | Voxel CubeKit |
+| ASH-CUB-0586 |  | card_taped_0.md3 | Voxel CubeKit |
+| ASH-CUB-0587 |  | card_taped_1.md3 | Voxel CubeKit |
+| ASH-CUB-0588 |  | card_taped_2.md3 | Voxel CubeKit |
+| ASH-CUB-0589 |  | card_taped_3.md3 | Voxel CubeKit |
+| ASH-CUB-0590 |  | card_taped_4.md3 | Voxel CubeKit |
+| ASH-CUB-0591 |  | card_taped_5.md3 | Voxel CubeKit |
+| ASH-CUB-0592 |  | card_taped_6.md3 | Voxel CubeKit |
+| ASH-CUB-0593 |  | card_taped_7.md3 | Voxel CubeKit |
+| ASH-CUB-0594 |  | card_taped_8.md3 | Voxel CubeKit |
+| ASH-CUB-0595 |  | card_taped_9.md3 | Voxel CubeKit |
+| ASH-CUB-0596 |  | card_crushed_0.md3 | Voxel CubeKit |
+| ASH-CUB-0597 |  | card_crushed_1.md3 | Voxel CubeKit |
+| ASH-CUB-0598 |  | card_crushed_2.md3 | Voxel CubeKit |
+| ASH-CUB-0599 |  | card_crushed_3.md3 | Voxel CubeKit |
+| ASH-CUB-0600 |  | card_crushed_4.md3 | Voxel CubeKit |
+| ASH-CUB-0601 |  | card_crushed_5.md3 | Voxel CubeKit |
+| ASH-CUB-0602 |  | card_crushed_6.md3 | Voxel CubeKit |
+| ASH-CUB-0603 |  | card_crushed_7.md3 | Voxel CubeKit |
+| ASH-CUB-0604 |  | card_crushed_8.md3 | Voxel CubeKit |
+| ASH-CUB-0605 |  | card_crushed_9.md3 | Voxel CubeKit |
+| ASH-CUB-0606 |  | card_game_0.md3 | Voxel CubeKit |
+| ASH-CUB-0607 |  | card_game_1.md3 | Voxel CubeKit |
+| ASH-CUB-0608 |  | card_game_2.md3 | Voxel CubeKit |
+| ASH-CUB-0609 |  | card_game_3.md3 | Voxel CubeKit |
+| ASH-CUB-0610 |  | card_game_4.md3 | Voxel CubeKit |
+| ASH-CUB-0611 |  | card_game_5.md3 | Voxel CubeKit |
+| ASH-CUB-0612 |  | card_game_6.md3 | Voxel CubeKit |
+| ASH-CUB-0613 |  | card_game_7.md3 | Voxel CubeKit |
+| ASH-CUB-0614 |  | card_game_8.md3 | Voxel CubeKit |
+| ASH-CUB-0615 |  | card_game_9.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / chunks / cylinder
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0516 |  | cyl_green_0.md3 | Voxel CubeKit |
+| ASH-CUB-0517 |  | cyl_green_1.md3 | Voxel CubeKit |
+| ASH-CUB-0518 |  | cyl_green_2.md3 | Voxel CubeKit |
+| ASH-CUB-0519 |  | cyl_green_3.md3 | Voxel CubeKit |
+| ASH-CUB-0520 |  | cyl_green_4.md3 | Voxel CubeKit |
+| ASH-CUB-0521 |  | cyl_green_5.md3 | Voxel CubeKit |
+| ASH-CUB-0522 |  | cyl_green_6.md3 | Voxel CubeKit |
+| ASH-CUB-0523 |  | cyl_green_7.md3 | Voxel CubeKit |
+| ASH-CUB-0524 |  | cyl_green_8.md3 | Voxel CubeKit |
+| ASH-CUB-0525 |  | cyl_green_9.md3 | Voxel CubeKit |
+| ASH-CUB-0526 |  | cyl_red_0.md3 | Voxel CubeKit |
+| ASH-CUB-0527 |  | cyl_red_1.md3 | Voxel CubeKit |
+| ASH-CUB-0528 |  | cyl_red_2.md3 | Voxel CubeKit |
+| ASH-CUB-0529 |  | cyl_red_3.md3 | Voxel CubeKit |
+| ASH-CUB-0530 |  | cyl_red_4.md3 | Voxel CubeKit |
+| ASH-CUB-0531 |  | cyl_red_5.md3 | Voxel CubeKit |
+| ASH-CUB-0532 |  | cyl_red_6.md3 | Voxel CubeKit |
+| ASH-CUB-0533 |  | cyl_red_7.md3 | Voxel CubeKit |
+| ASH-CUB-0534 |  | cyl_red_8.md3 | Voxel CubeKit |
+| ASH-CUB-0535 |  | cyl_red_9.md3 | Voxel CubeKit |
+| ASH-CUB-0536 |  | cyl_yellow_0.md3 | Voxel CubeKit |
+| ASH-CUB-0537 |  | cyl_yellow_1.md3 | Voxel CubeKit |
+| ASH-CUB-0538 |  | cyl_yellow_2.md3 | Voxel CubeKit |
+| ASH-CUB-0539 |  | cyl_yellow_3.md3 | Voxel CubeKit |
+| ASH-CUB-0540 |  | cyl_yellow_4.md3 | Voxel CubeKit |
+| ASH-CUB-0541 |  | cyl_yellow_5.md3 | Voxel CubeKit |
+| ASH-CUB-0542 |  | cyl_yellow_6.md3 | Voxel CubeKit |
+| ASH-CUB-0543 |  | cyl_yellow_7.md3 | Voxel CubeKit |
+| ASH-CUB-0544 |  | cyl_yellow_8.md3 | Voxel CubeKit |
+| ASH-CUB-0545 |  | cyl_yellow_9.md3 | Voxel CubeKit |
+| ASH-CUB-0546 |  | cyl_bluegrey_0.md3 | Voxel CubeKit |
+| ASH-CUB-0547 |  | cyl_bluegrey_1.md3 | Voxel CubeKit |
+| ASH-CUB-0548 |  | cyl_bluegrey_2.md3 | Voxel CubeKit |
+| ASH-CUB-0549 |  | cyl_bluegrey_3.md3 | Voxel CubeKit |
+| ASH-CUB-0550 |  | cyl_bluegrey_4.md3 | Voxel CubeKit |
+| ASH-CUB-0551 |  | cyl_bluegrey_5.md3 | Voxel CubeKit |
+| ASH-CUB-0552 |  | cyl_bluegrey_6.md3 | Voxel CubeKit |
+| ASH-CUB-0553 |  | cyl_bluegrey_7.md3 | Voxel CubeKit |
+| ASH-CUB-0554 |  | cyl_bluegrey_8.md3 | Voxel CubeKit |
+| ASH-CUB-0555 |  | cyl_bluegrey_9.md3 | Voxel CubeKit |
+| ASH-CUB-0556 |  | cyl_orange_0.md3 | Voxel CubeKit |
+| ASH-CUB-0557 |  | cyl_orange_1.md3 | Voxel CubeKit |
+| ASH-CUB-0558 |  | cyl_orange_2.md3 | Voxel CubeKit |
+| ASH-CUB-0559 |  | cyl_orange_3.md3 | Voxel CubeKit |
+| ASH-CUB-0560 |  | cyl_orange_4.md3 | Voxel CubeKit |
+| ASH-CUB-0561 |  | cyl_orange_5.md3 | Voxel CubeKit |
+| ASH-CUB-0562 |  | cyl_orange_6.md3 | Voxel CubeKit |
+| ASH-CUB-0563 |  | cyl_orange_7.md3 | Voxel CubeKit |
+| ASH-CUB-0564 |  | cyl_orange_8.md3 | Voxel CubeKit |
+| ASH-CUB-0565 |  | cyl_orange_9.md3 | Voxel CubeKit |
+| ASH-CUB-0566 |  | cyl_white_0.md3 | Voxel CubeKit |
+| ASH-CUB-0567 |  | cyl_white_1.md3 | Voxel CubeKit |
+| ASH-CUB-0568 |  | cyl_white_2.md3 | Voxel CubeKit |
+| ASH-CUB-0569 |  | cyl_white_3.md3 | Voxel CubeKit |
+| ASH-CUB-0570 |  | cyl_white_4.md3 | Voxel CubeKit |
+| ASH-CUB-0571 |  | cyl_white_5.md3 | Voxel CubeKit |
+| ASH-CUB-0572 |  | cyl_white_6.md3 | Voxel CubeKit |
+| ASH-CUB-0573 |  | cyl_white_7.md3 | Voxel CubeKit |
+| ASH-CUB-0574 |  | cyl_white_8.md3 | Voxel CubeKit |
+| ASH-CUB-0575 |  | cyl_white_9.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / chunks / test
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0478 |  | cyl_green_0.md3 | Voxel CubeKit |
+| ASH-CUB-0479 |  | cyl_green_1.md3 | Voxel CubeKit |
+| ASH-CUB-0480 |  | cyl_green_2.md3 | Voxel CubeKit |
+| ASH-CUB-0481 |  | cyl_green_3.md3 | Voxel CubeKit |
+| ASH-CUB-0482 |  | cyl_green_4.md3 | Voxel CubeKit |
+| ASH-CUB-0483 |  | cyl_green_5.md3 | Voxel CubeKit |
+| ASH-CUB-0484 |  | cyl_green_6.md3 | Voxel CubeKit |
+| ASH-CUB-0485 |  | cyl_green_7.md3 | Voxel CubeKit |
+| ASH-CUB-0486 |  | cyl_green_8.md3 | Voxel CubeKit |
+| ASH-CUB-0487 |  | cyl_green_9.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / gas cylinder
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0016 |  | gascyl_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0017 |  | gascyl_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0018 |  | gascyl_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0019 |  | gascyl_4.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0020 |  | gascyl3_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0021 |  | gascyl3_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0022 |  | gascyl3_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0023 |  | gascyl3_4.png | ComfyUI FLUX.1 schnell |
+| ASH-CUB-0473 | ASH-MDL-0141 | gascyl_green.md3 | Voxel CubeKit |
+| ASH-CUB-0474 | ASH-MDL-0145 | gascyl3_1.md3 | Voxel CubeKit |
+| ASH-CUB-0475 | ASH-MDL-0146 | gascyl3_2.md3 | Voxel CubeKit |
+| ASH-CUB-0476 | ASH-MDL-0147 | gascyl3_3.md3 | Voxel CubeKit |
+| ASH-CUB-0477 | ASH-MDL-0148 | gascyl3_4.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / gas cylinder / cubes_break
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-0450 |  | gascyl3_1_b5.md3 | Voxel CubeKit |
+| ASH-CUB-0451 |  | gascyl3_1_b9.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / junk / cable
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0056 |  | cable_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0057 |  | cable_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0058 |  | cable_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0059 |  | cable_4.png | ComfyUI FLUX.1 schnell |
+| ASH-MDL-0182 | ASH-IMG-0056 | cable_1.glb | TRELLIS.2 |
+| ASH-MDL-0183 | ASH-IMG-0058 | cable_3.glb | TRELLIS.2 |
+| ASH-MDL-0184 | ASH-IMG-0059 | cable_4.glb | TRELLIS.2 |
+| ASH-CUB-0644 | ASH-MDL-0183 | cable_3.md3 | Voxel CubeKit |
+| ASH-CUB-0653 | ASH-MDL-0182 | cable_1.md3 | Voxel CubeKit |
+| ASH-CUB-0654 | ASH-MDL-0184 | cable_4.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / junk / gear
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0048 |  | gear_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0049 |  | gear_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0050 |  | gear_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0051 |  | gear_4.png | ComfyUI FLUX.1 schnell |
+| ASH-MDL-0176 | ASH-IMG-0048 | gear_1.glb | TRELLIS.2 |
+| ASH-MDL-0177 | ASH-IMG-0049 | gear_2.glb | TRELLIS.2 |
+| ASH-MDL-0178 | ASH-IMG-0050 | gear_3.glb | TRELLIS.2 |
+| ASH-CUB-0616 | ASH-MDL-0176 | gear_1.md3 | Voxel CubeKit |
+| ASH-CUB-0641 | ASH-MDL-0177 | gear_2.md3 | Voxel CubeKit |
+| ASH-CUB-0642 | ASH-MDL-0178 | gear_3.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / junk / nuts
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0052 |  | nuts_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0053 |  | nuts_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0054 |  | nuts_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0055 |  | nuts_4.png | ComfyUI FLUX.1 schnell |
+| ASH-MDL-0179 | ASH-IMG-0052 | nuts_1.glb | TRELLIS.2 |
+| ASH-MDL-0180 | ASH-IMG-0053 | nuts_2.glb | TRELLIS.2 |
+| ASH-MDL-0181 | ASH-IMG-0054 | nuts_3.glb | TRELLIS.2 |
+| ASH-CUB-0643 | ASH-MDL-0180 | nuts_2.md3 | Voxel CubeKit |
+| ASH-CUB-0651 | ASH-MDL-0179 | nuts_1.md3 | Voxel CubeKit |
+| ASH-CUB-0652 | ASH-MDL-0181 | nuts_3.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / junk / pipe
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0060 |  | pipe_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0061 |  | pipe_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0062 |  | pipe_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0063 |  | pipe_4.png | ComfyUI FLUX.1 schnell |
+| ASH-MDL-0185 | ASH-IMG-0060 | pipe_1.glb | TRELLIS.2 |
+| ASH-MDL-0186 | ASH-IMG-0062 | pipe_3.glb | TRELLIS.2 |
+| ASH-MDL-0187 | ASH-IMG-0063 | pipe_4.glb | TRELLIS.2 |
+| ASH-CUB-0645 | ASH-MDL-0185 | pipe_1.md3 | Voxel CubeKit |
+| ASH-CUB-0646 | ASH-MDL-0186 | pipe_3.md3 | Voxel CubeKit |
+| ASH-CUB-0647 | ASH-MDL-0187 | pipe_4.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / junk / spares
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0064 |  | spares_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0065 |  | spares_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0066 |  | spares_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0067 |  | spares_4.png | ComfyUI FLUX.1 schnell |
+| ASH-MDL-0188 | ASH-IMG-0064 | spares_1.glb | TRELLIS.2 |
+| ASH-MDL-0189 | ASH-IMG-0065 | spares_2.glb | TRELLIS.2 |
+| ASH-MDL-0190 | ASH-IMG-0066 | spares_3.glb | TRELLIS.2 |
+| ASH-CUB-0648 | ASH-MDL-0190 | spares_3.md3 | Voxel CubeKit |
+| ASH-CUB-0655 | ASH-MDL-0188 | spares_1.md3 | Voxel CubeKit |
+| ASH-CUB-0656 | ASH-MDL-0189 | spares_2.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / junk / tools
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0068 |  | tools_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0069 |  | tools_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0070 |  | tools_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0071 |  | tools_4.png | ComfyUI FLUX.1 schnell |
+| ASH-MDL-0191 | ASH-IMG-0069 | tools_2.glb | TRELLIS.2 |
+| ASH-MDL-0192 | ASH-IMG-0070 | tools_3.glb | TRELLIS.2 |
+| ASH-MDL-0193 | ASH-IMG-0071 | tools_4.glb | TRELLIS.2 |
+| ASH-CUB-0649 | ASH-MDL-0191 | tools_2.md3 | Voxel CubeKit |
+| ASH-CUB-0650 | ASH-MDL-0192 | tools_3.md3 | Voxel CubeKit |
+| ASH-CUB-0657 | ASH-MDL-0193 | tools_4.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / variety batch / bag
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0044 |  | bag_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0045 |  | bag_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0046 |  | bag_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0047 |  | bag_4.png | ComfyUI FLUX.1 schnell |
+| ASH-CUB-0456 | ASH-MDL-0163 | bag_c.md3 | Voxel CubeKit |
+| ASH-CUB-0463 | ASH-MDL-0161 | bag_a.md3 | Voxel CubeKit |
+| ASH-CUB-0464 | ASH-MDL-0162 | bag_b.md3 | Voxel CubeKit |
+| ASH-CUB-0465 | ASH-MDL-0166 | bag_d.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / variety batch / bin
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0040 |  | bin_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0041 |  | bin_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0042 |  | bin_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0043 |  | bin_4.png | ComfyUI FLUX.1 schnell |
+| ASH-CUB-0455 | ASH-MDL-0160 | bin_c.md3 | Voxel CubeKit |
+| ASH-CUB-0466 | ASH-MDL-0158 | bin_a.md3 | Voxel CubeKit |
+| ASH-CUB-0467 | ASH-MDL-0158 | bin_a.md3 | Voxel CubeKit |
+| ASH-CUB-0468 | ASH-MDL-0159 | bin_b.md3 | Voxel CubeKit |
+| ASH-CUB-0469 | ASH-MDL-0165 | bin_d.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / variety batch / box
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0032 |  | box_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0033 |  | box_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0034 |  | box_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0035 |  | box_4.png | ComfyUI FLUX.1 schnell |
+| ASH-CUB-0457 | ASH-MDL-0152 | box_a.md3 | Voxel CubeKit |
+| ASH-CUB-0458 | ASH-MDL-0153 | box_b.md3 | Voxel CubeKit |
+| ASH-CUB-0459 | ASH-MDL-0154 | box_c.md3 | Voxel CubeKit |
+| ASH-CUB-0472 | ASH-MDL-0173 | box_c2.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-13 / variety batch / trashcan
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0036 |  | trashcan_1.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0037 |  | trashcan_2.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0038 |  | trashcan_3.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0039 |  | trashcan_4.png | ComfyUI FLUX.1 schnell |
+| ASH-CUB-0454 | ASH-MDL-0157 | trashcan_c.md3 | Voxel CubeKit |
+| ASH-CUB-0460 | ASH-MDL-0155 | trashcan_a.md3 | Voxel CubeKit |
+| ASH-CUB-0461 | ASH-MDL-0156 | trashcan_b.md3 | Voxel CubeKit |
+| ASH-CUB-0462 | ASH-MDL-0164 | trashcan_d.md3 | Voxel CubeKit |
+
+## trellis props 2026-12-14 / ammopack
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0096 |  | ammopack_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0097 |  | ammopack_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0098 |  | ammopack_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0099 |  | ammopack_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0211 | ASH-IMG-0096 | ammopack_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0212 | ASH-IMG-0098 | ammopack_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0213 | ASH-IMG-0099 | ammopack_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0675 | ASH-MDL-0211 | ammopack_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0676 | ASH-MDL-0212 | ammopack_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0677 | ASH-MDL-0213 | ammopack_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / armorscrap
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0100 |  | armorscrap_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0101 |  | armorscrap_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0102 |  | armorscrap_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0103 |  | armorscrap_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0214 | ASH-IMG-0100 | armorscrap_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0215 | ASH-IMG-0101 | armorscrap_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0216 | ASH-IMG-0102 | armorscrap_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0678 | ASH-MDL-0214 | armorscrap_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0679 | ASH-MDL-0215 | armorscrap_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0680 | ASH-MDL-0216 | armorscrap_3.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / fal308
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0092 |  | fal308_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0093 |  | fal308_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0094 |  | fal308_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0095 |  | fal308_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0208 | ASH-IMG-0092 | fal308_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0209 | ASH-IMG-0093 | fal308_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0210 | ASH-IMG-0094 | fal308_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0672 | ASH-MDL-0208 | fal308_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0673 | ASH-MDL-0209 | fal308_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0674 | ASH-MDL-0210 | fal308_3.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / fuelcan
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0084 |  | fuelcan_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0085 |  | fuelcan_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0086 |  | fuelcan_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0087 |  | fuelcan_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0202 | ASH-IMG-0084 | fuelcan_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0203 | ASH-IMG-0085 | fuelcan_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0204 | ASH-IMG-0087 | fuelcan_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0666 | ASH-MDL-0202 | fuelcan_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0667 | ASH-MDL-0203 | fuelcan_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0668 | ASH-MDL-0204 | fuelcan_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / leatherarmor
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0104 |  | leatherarmor_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0105 |  | leatherarmor_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0106 |  | leatherarmor_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0107 |  | leatherarmor_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0112 |  | leatherarmor2_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0113 |  | leatherarmor2_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0114 |  | leatherarmor2_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0115 |  | leatherarmor2_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0116 |  | leatherarmor3_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0117 |  | leatherarmor3_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0118 |  | leatherarmor3_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0119 |  | leatherarmor3_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0220 | ASH-IMG-0113 | leatherarmor2_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0221 | ASH-IMG-0115 | leatherarmor2_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0222 | ASH-IMG-0119 | leatherarmor3_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0684 | ASH-MDL-0220 | leatherarmor2_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0688 | ASH-MDL-0221 | leatherarmor2_4.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0689 | ASH-MDL-0222 | leatherarmor3_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / ninemm
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0080 |  | ninemm_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0081 |  | ninemm_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0082 |  | ninemm_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0083 |  | ninemm_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0200 | ASH-IMG-0080 | ninemm_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0201 | ASH-IMG-0081 | ninemm_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0223 | ASH-IMG-0082 | ninemm_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0664 | ASH-MDL-0200 | ninemm_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0665 | ASH-MDL-0201 | ninemm_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0687 | ASH-MDL-0223 | ninemm_3.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / painkillers
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0108 |  | painkillers_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0109 |  | painkillers_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0110 |  | painkillers_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0111 |  | painkillers_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0217 | ASH-IMG-0108 | painkillers_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0218 | ASH-IMG-0109 | painkillers_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0219 | ASH-IMG-0111 | painkillers_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0681 | ASH-MDL-0217 | painkillers_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0682 | ASH-MDL-0218 | painkillers_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0683 | ASH-MDL-0219 | painkillers_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / shellbox
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0076 |  | shellbox_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0077 |  | shellbox_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0078 |  | shellbox_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0079 |  | shellbox_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0197 | ASH-IMG-0076 | shellbox_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0198 | ASH-IMG-0077 | shellbox_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0199 | ASH-IMG-0079 | shellbox_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0661 | ASH-MDL-0197 | shellbox_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0662 | ASH-MDL-0198 | shellbox_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0663 | ASH-MDL-0199 | shellbox_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / shells
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0072 |  | shells_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0073 |  | shells_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0074 |  | shells_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0075 |  | shells_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0194 | ASH-IMG-0072 | shells_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0195 | ASH-IMG-0073 | shells_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0196 | ASH-IMG-0075 | shells_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0658 | ASH-MDL-0194 | shells_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0659 | ASH-MDL-0195 | shells_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0660 | ASH-MDL-0196 | shells_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / slugs
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0088 |  | slugs_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0089 |  | slugs_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0090 |  | slugs_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0091 |  | slugs_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0205 | ASH-IMG-0088 | slugs_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0206 | ASH-IMG-0090 | slugs_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0207 | ASH-IMG-0091 | slugs_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0669 | ASH-MDL-0205 | slugs_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0670 | ASH-MDL-0206 | slugs_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0671 | ASH-MDL-0207 | slugs_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## weapon / .45 Revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0058 |  | .45 Revolver.glb | meshy |
+
+## weapon / Battle Rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0042 |  | Battle Rifle.glb | meshy |
+
+## weapon / Classic Shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0131 |  | Classic Shotgun.glb | meshy |
+
+## weapon / Hunter Shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0048 |  | Hunter Shotgun.glb | meshy |
+
+## weapon / Lazer Gun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0050 |  | Lazer Gun.glb | meshy |
+
+## weapon / Lever Action Shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0051 |  | Lever Action Shotgun.glb | meshy |
+
+## weapon / Machine Pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0076 |  | Machine Pistol.glb | meshy |
+
+## weapon / Michonne Ultra
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0129 |  | Michonne Ultra.glb | meshy |
+
+## weapon / Military Rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0053 |  | Military Rifle.glb | meshy |
+
+## weapon / Modular Rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0052 |  | Modular Rifle.glb | meshy |
+
+## weapon / Police Pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0055 |  | Police Pistol.glb | meshy |
+
+## weapon / Pump-action Shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0049 |  | Pump-action Shotgun.glb | meshy |
+
+## weapon / Sawed-off Shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0057 |  | Sawed-off Shotgun.glb | meshy |
+
+## weapon / Silenced Machine Pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0130 |  | Silenced Machine Pistol_2.glb | meshy |
+| ASH-MDL-0132 |  | Silenced Machine Pistol.glb | meshy |
+
+## weapon / ashes_shotgun_meshy_2026-11-15
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0028 |  | ashes_shotgun_meshy_2026-11-15.glb | meshy |
+
+## weapon / m2_battle_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0064 |  | m2_battle_rifle.blend | meshy |
+
+## weapon / m2_classic_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0135 |  | m2_classic_shotgun.blend | meshy |
+
+## weapon / m2_handgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0070 |  | m2_handgun.blend | meshy |
+
+## weapon / m2_hunter_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0067 |  | m2_hunter_shotgun.blend | meshy |
+
+## weapon / m2_lazer_gun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0063 |  | m2_lazer_gun.blend | meshy |
+
+## weapon / m2_lever_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0078 |  | m2_lever_shotgun.blend | meshy |
+
+## weapon / m2_machine_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0080 |  | m2_machine_pistol.blend | meshy |
+
+## weapon / m2_michonne_ultra
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0134 |  | m2_michonne_ultra.blend | meshy |
+
+## weapon / m2_military_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0065 |  | m2_military_rifle.blend | meshy |
+
+## weapon / m2_modular_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0066 |  | m2_modular_rifle.blend | meshy |
+
+## weapon / m2_police_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0077 |  | m2_police_pistol.blend | meshy |
+
+## weapon / m2_pump_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0075 |  | m2_pump_shotgun.blend | meshy |
+
+## weapon / m2_revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0062 |  | m2_revolver.blend | meshy |
+
+## weapon / meshy_revolver_game
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0039 |  | meshy_revolver_game.blend | meshy |
+
+## weapon / rifle_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0136 |  | rifle_body.glb |  |
+
+## weapon / sharp_cube_pump
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0014 |  | sharp_cube_pump.blend |  |
+
+## weapon / sharp_handgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0016 |  | sharp_handgun.blend |  |
+
+## weapon / sharp_revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0020 |  | sharp_revolver.blend |  |
+
+## weapon / smudge_cube_pump_v10
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0025 |  | smudge_cube_pump_v10.blend |  |
+
+## weapon / smudge_cube_pump_v11
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0026 |  | smudge_cube_pump_v11.blend |  |
+
+## weapon / smudge_cube_pump_v12
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0027 |  | smudge_cube_pump_v12.blend |  |
+
+## weapon / smudge_cube_pump_v8
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0023 |  | smudge_cube_pump_v8.blend |  |
+
+## weapon / smudge_cube_pump_v9
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0024 |  | smudge_cube_pump_v9.blend |  |
+
+## weapon / sprite_pump
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0008 |  | sprite_pump_2.blend |  |
+| ASH-MDL-0009 |  | sprite_pump.blend |  |
+
+## weapon / tactical_rifle_ASH-029
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0140 |  | tactical_rifle_ASH-029.blend |  |
+
+## weapon / trellis2_body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0137 |  | trellis2_body.glb | trellis2 |
+
+## weapon / trellis2_fullmag
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0138 |  | trellis2_fullmag.glb | trellis2 |
+
+## weapon / trellis2_greendot_F
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0139 |  | trellis2_greendot_F.glb | trellis2 |
+
+## weapon / voxel_pistol_model
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0003 |  | voxel_pistol_model.blend |  |
+
+## weapon / voxel_pistol_reload
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0006 |  | voxel_pistol_reload.blend |  |
+
+## weapon / voxel_pistol_reload_empty
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0007 |  | voxel_pistol_reload_empty.blend |  |
+
+## weapon / voxel_pistol_shoot1
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0004 |  | voxel_pistol_shoot1.blend |  |
+
+## weapon / voxel_pistol_shoot1_last
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0005 |  | voxel_pistol_shoot1_last.blend |  |
+
+## weapon / xd45_voxel_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0001 |  | xd45_voxel_pistol.blend |  |

@@ -26,6 +26,12 @@ Order (Tefa "ok"): gas cylinder, then ammo and pickups, Episode 1 enemies, props
 
 ## The rules
 
+- **Every made item has an asset ID** (Tefa 2026-12-14): pictures `ASH-IMG-`, 3D models before cubes `ASH-MDL-`, cube
+  models `ASH-CUB-`, sounds `ASH-SND-`, moves `ASH-ANM-`, each linked to what it was made from, the picture with its
+  prompt and seed, so any cube prop can be traced back and remade at the picture. `tools/asset_ids.py`;
+  `assets/README.md`. pick_sheet.py and pics_to_cubes.py write a `.recipe.json` beside what they make and run the scan
+  themselves; anything made another way: run `python tools/asset_ids.py scan` before the save.
+
 - **Every state gets the model** (ASH-030). Only the Spawn pictures were ever pointed at the cube models, so anything
   with a wound, leak, death or break state falls back to the flat sprite. Example: the gas cylinder
   (`PROPExplosiveCylinder`): `Wound` = BAR1 C-E (cylinder + flame jet), `Death` = BEXP A-K (fireball with the old
@@ -66,6 +72,11 @@ Order (Tefa "ok"): gas cylinder, then ammo and pickups, Episode 1 enemies, props
 - Junk pickups (2026-12-13): gear, nuts, cable, pipe, spares, tools in three looks each, Claude's picks from the sheets
   (Tefa: no per-item check, judged from the pictures; not headset tests). Flat things shot from above (the gears) are
   cubed with `pics_to_cubes.py --nopaint`: the picture would only paint their rims, speckled white.
+- Ten Episode 1 pickups (2026-12-14), three looks each, Claude's picks (Tefa away: "another 10 props, so 30 models"):
+  shotgun shells, box of shells, 9mm ammo, fuel canister (napalm ammo), slugs, .308 (FAL) ammo, ammo pack, armour
+  scrap, leather armour, painkillers. Files `D:\Ashes 2063\3D blender\trellis props 2026-12-14\<thing>\`, each with
+  `IDs sheet.png`; wired in `pack_props_variety.py`; flat test `look.py pickups`. Leather armour pictures came with a
+  shop mannequin inside: asked again for "empty ... standing on its own" and "lying flat" (two of the three are flat).
 - Batch helper: `D:\ComfyUI models\pics_to_cubes.py <folder> <length> <name> ...` (picture -> TRELLIS.2 -> painted
   cubes, one sheet of all).
 
