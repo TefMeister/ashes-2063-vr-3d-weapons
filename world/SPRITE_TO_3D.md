@@ -77,6 +77,11 @@ Order (Tefa "ok"): gas cylinder, then ammo and pickups, Episode 1 enemies, props
   scrap, leather armour, painkillers. Files `D:\Ashes 2063\3D blender\trellis props 2026-12-14\<thing>\`, each with
   `IDs sheet.png`; wired in `pack_props_variety.py`; flat test `look.py pickups`. Leather armour pictures came with a
   shop mannequin inside: asked again for "empty ... standing on its own" and "lying flat" (two of the three are flat).
+- Second batch 2026-12-14: REGEN, BRUTE and PURGE stims, combat armour, the three pass cards and the three keys, three
+  looks each, colours kept. **Things carried in the inventory bar (the stims) keep their own class**: a look class
+  would sit in the bar as a separate item, so `pack_props_variety.py` (INVBAR) gives the class its first look in MODELDEF
+  and swaps the model on each one as it appears (`A_ChangeModel` in WorldThingSpawned). Flat test `look.py pickups2`.
+  Pass cards are as big as the game draws them (25 units, about 80 cm): Tefa to say if they shrink.
 - Batch helper: `D:\ComfyUI models\pics_to_cubes.py <folder> <length> <name> ...` (picture -> TRELLIS.2 -> painted
   cubes, one sheet of all).
 

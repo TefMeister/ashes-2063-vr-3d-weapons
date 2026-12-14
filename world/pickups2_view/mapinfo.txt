@@ -1,0 +1,4 @@
+GameInfo
+{
+	AddEventHandlers = "CubePickups2View"
+}

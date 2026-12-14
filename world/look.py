@@ -89,12 +89,12 @@ def main():
         files = [os.path.join(HERE, "build", "cubeprops_test.pk3"),
                  r"D:\Ashes 2063\3D blender\cube fire 2026-12-13\cubefire_test.pk3",
                  r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\props_variety_test.pk3", view]
-    if mode == "pickups":                  # ten Episode 1 pickups in three looks (2026-12-14): three of each in rows
-        view = os.path.join(HERE, "build", "pickups_view.pk3")
+    if mode in ("pickups", "pickups2"):    # Episode 1 pickups in three looks (2026-12-14): three of each in rows
+        view = os.path.join(HERE, "build", mode + "_view.pk3")
         import zipfile
         with zipfile.ZipFile(view, "w") as z:
             for f in ("zscript.txt", "mapinfo.txt"):
-                z.write(os.path.join(HERE, "pickups_view", f), f)
+                z.write(os.path.join(HERE, mode + "_view", f), f)
         files = [os.path.join(HERE, "build", "cubeprops_test.pk3"),
                  r"D:\Ashes 2063\3D blender\cube fire 2026-12-13\cubefire_test.pk3",
                  r"D:\Ashes 2063\3D blender\trellis props 2026-12-13\props_variety_test.pk3", view]
@@ -129,7 +129,7 @@ def main():
         return 1
     print("window:", title)
     seen = set()
-    VIEWS = {"enemies": 7, "cylfire": 10, "propvariety": 3, "chunks": 8, "pickups": 4}.get(mode, 5)
+    VIEWS = {"enemies": 7, "cylfire": 10, "propvariety": 3, "chunks": 8, "pickups": 4, "pickups2": 4}.get(mode, 5)
     t0 = time.time()
     verdict_done = False
     while time.time() - t0 < 90 and len(seen) < VIEWS:

@@ -74,6 +74,35 @@ PROPS = {
                                               ("plated", N + r"\leatherarmor\cubes", "leatherarmor3_4")]),
     "Painkillers": ("STIM", "A", 2.5, False, [("blue", N + r"\painkillers\cubes", "painkillers_1"), ("amber", N + r"\painkillers\cubes", "painkillers_2"),
                                              ("glass", N + r"\painkillers\cubes", "painkillers_4")]),
+    # Second batch 2026-12-14 (Tefa: "keep going with the next batch of 10 things, 3 versions each"): combat armour, the
+    # pass cards and the keys. Cards and keys only hand over the game's key and are gone, so a look class is safe; they
+    # keep their colour in every look.
+    "ArmorCombat": ("ARM2", "A", 1.0, False, [("spiked", N + r"\combatarmor\cubes", "combatarmor_1"),
+                                             ("ridged", N + r"\combatarmor\cubes", "combatarmor_3"),
+                                             ("studded", N + r"\combatarmor\cubes", "combatarmor_4")]),
+    "BluePassCard": ("BKEY", "A", 1 / 0.6, False, [("logo", N + r"\cardblue\cubes", "cardblue_1"), ("holder", N + r"\cardblue\cubes", "cardblue_2"),
+                                                  ("cracked", N + r"\cardblue\cubes", "cardblue_3")]),
+    "YellowPassCard": ("YKEY", "A", 1 / 0.6, False, [("logo", N + r"\cardyellow\cubes", "cardyellow_1"), ("holder", N + r"\cardyellow\cubes", "cardyellow_2"),
+                                                    ("stripe", N + r"\cardyellow\cubes", "cardyellow_3")]),
+    "RedPassCard": ("RKEY", "A", 1 / 0.6, False, [("logo", N + r"\cardred\cubes", "cardred_1"), ("holder", N + r"\cardred\cubes", "cardred_2"),
+                                                 ("cracked", N + r"\cardred\cubes", "cardred_3")]),
+    "AshesSilverKey": ("BSKU", "A", 1 / 0.6, False, [("padlock", N + r"\keysilver\cubes", "keysilver_1"), ("square", N + r"\keysilver\cubes", "keysilver_3"),
+                                                    ("tag", N + r"\keysilver\cubes", "keysilver_4")]),
+    "AshesBronzeKey": ("RSKU", "A", 1 / 0.6, False, [("redtag", N + r"\keybronze\cubes", "keybronze_1"), ("oval", N + r"\keybronze\cubes", "keybronze_2"),
+                                                    ("padlock", N + r"\keybronze\cubes", "keybronze_4")]),
+    "AshesGoldKey": ("YSKU", "A", 1 / 0.6, False, [("cord", N + r"\keygold\cubes", "keygold_1"), ("leather", N + r"\keygold\cubes", "keygold_2"),
+                                                  ("ornate", N + r"\keygold\cubes", "keygold_3")]),
+}
+# Things the player carries in the inventory bar (the stims): a look class would sit in the bar as a separate item, so
+# these keep their own class and only the model is swapped on each one as it appears (A_ChangeModel), first look = the
+# class's own model.
+INVBAR = {
+    "RegenStimpack": ("SOUL", "A", 1 / 0.75, [("gun", N + r"\regen\cubes", "regen_1"), ("vial", N + r"\regen\cubes", "regen_3"),
+                                             ("chunky", N + r"\regen\cubes", "regen_4")]),
+    "Powerrage": ("PSTR", "A", 1 / 0.75, [("syringe", N + r"\brute\cubes", "brute_1"), ("holder", N + r"\brute\cubes", "brute_3"),
+                                         ("taped", N + r"\brute\cubes", "brute_4")]),
+    "PurgeStimpack": ("SUIT", "A", 1.25, [("jar", N + r"\purge\cubes", "purge_1"), ("striped", N + r"\purge\cubes", "purge_3"),
+                                         ("tagged", N + r"\purge\cubes", "purge_4")]),
 }
 P = "models/propvariety"
 # Cardboard pieces (Tefa 2026-12-13: "the little cardboard parts that appear when breaking a cardboard box"): each box
@@ -122,6 +151,29 @@ for game, (sprite, frames, scale, keep, looks) in PROPS.items():
 			return;
 		}''' % (game, game, arr, n - 1, len(names), game))
 
+swaps = []
+for game, (sprite, frames, scale, looks) in INVBAR.items():
+    look0 = looks[0]
+    for L in frames:
+        modeldef += ["// %s (first look; the others swapped in at spawn)" % _IDS.get(os.path.normcase(os.path.join(look0[1], look0[2] + ".md3")), "no asset ID yet"),
+                     "Model %s" % game, "{", '   Path "%s"' % P, '   Model 0 "%s.md3"' % look0[2],
+                     '   Skin 0 "%s_skin.png"' % look0[2], "   Scale %.4f %.4f %.4f" % (scale, scale, scale),
+                     "   FrameIndex %s %s 0 0" % (sprite, L), "}", ""]
+    for look, folder, model in looks:
+        modeldef.append("// %s look %s = %s" % (game, look, _IDS.get(os.path.normcase(os.path.join(folder, model + ".md3")), "no asset ID yet")))
+        if model not in done:
+            done.add(model)
+            files += [(os.path.join(folder, model + ".md3"), "%s/%s.md3" % (P, model)),
+                      (os.path.join(folder, model + "_skin.png"), "%s/%s_skin.png" % (P, model))]
+    arr = ", ".join('"%s"' % m for _, _, m in looks)
+    swaps.append('''		if (n == '%s')
+		{
+			static const string models_%s[] = { %s };
+			int k = random(0, %d);
+			if (k > 0) e.Thing.A_ChangeModel("", 0, "%s", (name)(models_%s[k] .. ".md3"), 0, "%s", (name)(models_%s[k] .. "_skin.png"));
+			return;
+		}''' % (game, game, arr, len(looks) - 1, P, game, P, game))
+
 card_looks = []
 for look, folder, model in PROPS["CONTCardbox"][4]:
     if not os.path.exists(os.path.join(CARD, "card_%s_chunks.json" % look)):
@@ -144,6 +196,14 @@ class CubePropVarietyHandler : EventHandler
 %s
 	}
 
+	// the stims keep their class (inventory bar); each one gets one of its looks here
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!e.Thing) return;
+		name n = e.Thing.GetClassName();
+%s
+	}
+
 	override void WorldThingDied(WorldEvent e)
 	{
 		if (e.Thing && e.Thing is "CONTCardbox")
@@ -155,7 +215,7 @@ class CubePropVarietyHandler : EventHandler
 %s
 }
 %s
-''' % ("\n".join(branches), card_spawn, card_zs)
+''' % ("\n".join(branches), "\n".join(swaps), card_spawn, card_zs)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("decorate.propvariety", "\n".join(decorate) + "\n")
     z.writestr("modeldef.propvariety", "\n".join(modeldef))
@@ -165,4 +225,4 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("sprites/CCRD%s0.png" % L, cc.tiny_png())
     for src, dst in files:
         z.write(src, dst)
-print("pk3", out, len(files), "files;", sum(len(v[4]) for v in PROPS.values()), "looks over", len(PROPS), "classes")
+print("pk3", out, len(files), "files;", sum(len(v[4]) for v in PROPS.values()) + sum(len(v[3]) for v in INVBAR.values()), "looks over", len(PROPS) + len(INVBAR), "classes")

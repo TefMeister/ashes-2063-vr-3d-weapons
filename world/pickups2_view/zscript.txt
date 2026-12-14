@@ -1,0 +1,40 @@
+version "4.0"
+
+// pickups2_view: a TEST helper (2026-12-14, second batch), never shipped. Three of each of the ten new pickups in rows down the first
+// corridor (each picks its look at random, as the map's would), four views; prints "cubeview: N".
+class CubePickups2View : EventHandler
+{
+	double a0;
+	Vector3 p0;
+
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		int t = Level.maptime;
+		static const Name things[] = { "RegenStimpack", "Powerrage", "PurgeStimpack", "ArmorCombat", "BluePassCard",
+		                               "YellowPassCard", "RedPassCard", "AshesSilverKey", "AshesBronzeKey", "AshesGoldKey" };
+		if (t == 2)
+		{
+			p.player.cheats |= CF_NOTARGET | CF_GODMODE;
+			a0 = p.angle + 90;
+			p.angle = a0;
+			p0 = p.pos;
+			for (int i = 0; i < things.Size(); i++)
+				for (int k = 0; k < 3; k++)
+				{
+					Vector3 at = p0 + (Actor.AngleToVector(a0, 60 + i * 30), 0) + (Actor.AngleToVector(a0 + 90, (k - 1) * 30), 0);
+					let a = Actor.Spawn(things[i], at, ALLOW_REPLACE);
+					if (a) { a.angle = a0 + 180 + k * 40; a.bDORMANT = true; Console.Printf("prop %s -> %s", things[i], a.GetClassName()); }
+				}
+		}
+		if (t < 70 || (t - 70) % 105 != 0) return;
+		int n = (t - 70) / 105;
+		if (n > 3) return;
+		static const double fw[] = { 0, 70, 140, 210 };
+		p.SetOrigin(p0 + (Actor.AngleToVector(a0, fw[n]), 0), false);
+		p.angle = a0;
+		p.pitch = 30;
+		Console.Printf("cubeview: %d", n);
+	}
+}

@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-1043 items. Per kind: picture 119, 3D model (before cubes) 223, cube model 687, sound 2, animation 12.
+1143 items. Per kind: picture 159, 3D model (before cubes) 253, cube model 717, sound 2, animation 12.
 
 ## ashes blaster sprite / sharp / export
 
@@ -2125,6 +2125,81 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0679 | ASH-MDL-0215 | armorscrap_2.md3 | Voxel CubeKit (cube_prop.py) |
 | ASH-CUB-0680 | ASH-MDL-0216 | armorscrap_3.md3 | Voxel CubeKit (cube_prop.py) |
 
+## trellis props 2026-12-14 / brute
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0124 |  | brute_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0125 |  | brute_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0126 |  | brute_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0127 |  | brute_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0224 | ASH-IMG-0124 | brute_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0225 | ASH-IMG-0126 | brute_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0226 | ASH-IMG-0127 | brute_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0690 | ASH-MDL-0224 | brute_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0691 | ASH-MDL-0225 | brute_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0692 | ASH-MDL-0226 | brute_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / cardblue
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0136 |  | cardblue_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0137 |  | cardblue_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0138 |  | cardblue_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0139 |  | cardblue_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0233 | ASH-IMG-0136 | cardblue_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0234 | ASH-IMG-0137 | cardblue_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0235 | ASH-IMG-0138 | cardblue_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0699 | ASH-MDL-0233 | cardblue_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0700 | ASH-MDL-0234 | cardblue_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0701 | ASH-MDL-0235 | cardblue_3.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / cardred
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0144 |  | cardred_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0145 |  | cardred_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0146 |  | cardred_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0147 |  | cardred_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0239 | ASH-IMG-0144 | cardred_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0240 | ASH-IMG-0145 | cardred_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0241 | ASH-IMG-0146 | cardred_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0707 | ASH-MDL-0241 | cardred_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0720 | ASH-MDL-0239 | cardred_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0721 | ASH-MDL-0240 | cardred_2.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / cardyellow
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0140 |  | cardyellow_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0141 |  | cardyellow_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0142 |  | cardyellow_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0143 |  | cardyellow_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0236 | ASH-IMG-0140 | cardyellow_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0237 | ASH-IMG-0141 | cardyellow_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0238 | ASH-IMG-0142 | cardyellow_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0702 | ASH-MDL-0236 | cardyellow_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0703 | ASH-MDL-0237 | cardyellow_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0704 | ASH-MDL-0238 | cardyellow_3.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / combatarmor
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0132 |  | combatarmor_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0133 |  | combatarmor_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0134 |  | combatarmor_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0135 |  | combatarmor_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0230 | ASH-IMG-0132 | combatarmor_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0231 | ASH-IMG-0134 | combatarmor_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0232 | ASH-IMG-0135 | combatarmor_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0696 | ASH-MDL-0230 | combatarmor_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0697 | ASH-MDL-0231 | combatarmor_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0698 | ASH-MDL-0232 | combatarmor_4.md3 | Voxel CubeKit (cube_prop.py) |
+
 ## trellis props 2026-12-14 / fal308
 
 | ID | from | file | made by |
@@ -2154,6 +2229,51 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0666 | ASH-MDL-0202 | fuelcan_1.md3 | Voxel CubeKit (cube_prop.py) |
 | ASH-CUB-0667 | ASH-MDL-0203 | fuelcan_2.md3 | Voxel CubeKit (cube_prop.py) |
 | ASH-CUB-0668 | ASH-MDL-0204 | fuelcan_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / keybronze
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0152 |  | keybronze_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0153 |  | keybronze_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0154 |  | keybronze_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0155 |  | keybronze_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0245 | ASH-IMG-0152 | keybronze_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0246 | ASH-IMG-0153 | keybronze_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0247 | ASH-IMG-0155 | keybronze_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0711 | ASH-MDL-0245 | keybronze_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0712 | ASH-MDL-0246 | keybronze_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0713 | ASH-MDL-0247 | keybronze_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / keygold
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0156 |  | keygold_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0157 |  | keygold_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0158 |  | keygold_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0159 |  | keygold_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0248 | ASH-IMG-0156 | keygold_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0249 | ASH-IMG-0157 | keygold_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0250 | ASH-IMG-0158 | keygold_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0714 | ASH-MDL-0248 | keygold_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0715 | ASH-MDL-0249 | keygold_2.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0716 | ASH-MDL-0250 | keygold_3.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / keysilver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0148 |  | keysilver_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0149 |  | keysilver_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0150 |  | keysilver_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0151 |  | keysilver_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0242 | ASH-IMG-0148 | keysilver_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0243 | ASH-IMG-0150 | keysilver_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0244 | ASH-IMG-0151 | keysilver_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0708 | ASH-MDL-0242 | keysilver_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0709 | ASH-MDL-0243 | keysilver_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0710 | ASH-MDL-0244 | keysilver_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## trellis props 2026-12-14 / leatherarmor
 
@@ -2207,6 +2327,36 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0681 | ASH-MDL-0217 | painkillers_1.md3 | Voxel CubeKit (cube_prop.py) |
 | ASH-CUB-0682 | ASH-MDL-0218 | painkillers_2.md3 | Voxel CubeKit (cube_prop.py) |
 | ASH-CUB-0683 | ASH-MDL-0219 | painkillers_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / purge
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0128 |  | purge_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0129 |  | purge_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0130 |  | purge_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0131 |  | purge_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0227 | ASH-IMG-0128 | purge_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0228 | ASH-IMG-0130 | purge_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0229 | ASH-IMG-0131 | purge_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0693 | ASH-MDL-0227 | purge_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0694 | ASH-MDL-0228 | purge_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0695 | ASH-MDL-0229 | purge_4.md3 | Voxel CubeKit (cube_prop.py) |
+
+## trellis props 2026-12-14 / regen
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0120 |  | regen_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0121 |  | regen_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0122 |  | regen_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0123 |  | regen_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0251 | ASH-IMG-0120 | regen_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0252 | ASH-IMG-0122 | regen_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0253 | ASH-IMG-0123 | regen_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-0717 | ASH-MDL-0251 | regen_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0718 | ASH-MDL-0252 | regen_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-0719 | ASH-MDL-0253 | regen_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## trellis props 2026-12-14 / shellbox
 
