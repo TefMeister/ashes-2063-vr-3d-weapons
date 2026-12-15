@@ -480,6 +480,11 @@ except TypeError:
     pass
 sc.display.shading.light = 'FLAT'
 sc.display.shading.color_type = 'TEXTURE'
+# a mid-grey background: dark enemies (the Trash Hag's black rags) vanished on black (2026-12-15)
+if sc.world is None:
+    sc.world = bpy.data.worlds.new("grey")
+sc.world.color = (0.18, 0.18, 0.18)
+sc.render.film_transparent = False
 sc.render.resolution_x, sc.render.resolution_y = 800, 800
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
 cam.data.type = 'ORTHO'

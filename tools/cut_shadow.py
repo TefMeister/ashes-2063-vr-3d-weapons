@@ -9,9 +9,9 @@ from collections import deque
 import numpy as np
 from PIL import Image
 
-GREY = 24          # most a channel may differ from the others for a pixel to count as grey
+GREY = 40          # most a channel may differ from the others for a pixel to count as grey (24 kept the warm shadow under a yellow can)
 LIGHT = 110        # darkest a shadow pixel may be (0-255)
-STEP = 9           # most the brightness may change from one shadow pixel to the next
+STEP = 16          # most the brightness may change from one shadow pixel to the next (9 stopped at a crisp shadow edge)
 DARK, NEAR = 90, 3  # pixels darker than DARK are the object; the cut stays NEAR pixels away from them
 FLOOR_FROM = 0.4   # the cut works only below this share of the object's height, counted from its top
 
@@ -34,6 +34,13 @@ bg = (a.min(axis=2) >= 254)
 rows_obj = np.nonzero((~bg).any(axis=1))[0]
 first_row = rows_obj[0] + FLOOR_FROM * (rows_obj[-1] - rows_obj[0]) if len(rows_obj) else 0
 grey[:int(first_row), :] = False
+# and in each column only below the lowest pixel that is clearly the object (dark or coloured): light grey metal (the
+# silver padlock of the keys) looks like shadow, but a shadow lies on the floor under the thing, not inside it
+sure = (lum < 140) | ((a.max(axis=2) - a.min(axis=2)) > 60)
+for x in range(w):
+    ys = np.nonzero(sure[:, x])[0]
+    if len(ys):
+        grey[:ys[-1] + 1, x] = False
 cut = bg.copy()
 q = deque(zip(*np.nonzero(bg)))
 n = 0
