@@ -21,7 +21,9 @@ for l in lines:
     rest = rest[:-1]
     opts, pos, i = [], [], 0
     while i < len(rest):
-        if rest[i] in OPTS:
+        if rest[i] == "--flip":                 # a flag without a value
+            opts.append("--flip"); i += 1
+        elif rest[i] in OPTS:
             if rest[i] not in ("--tol", "--pipe"):
                 opts += [rest[i], rest[i + 1]]
             i += 2

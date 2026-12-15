@@ -1,7 +1,7 @@
 # Cube prop: one Meshy (or other free) .glb -> a mixed-size cube model the game draws in place of a sprite thing.
 # 2026-12-01, Build PC. First use: the .45 ammo box (Tefa's Meshy model).
 #   blender -b --factory-startup --python cube_prop.py -- <model.glb> <out folder> <name> <length in map units>
-#       [--up z|y] [--turn <degrees about up>] [--break <degrees>] [--cells <n>] [--hollow] [--trimfloor <layers>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
+#       [--up z|y] [--turn <degrees about up>] [--flip] [--break <degrees>] [--cells <n>] [--hollow] [--trimfloor <layers>] [--paint <picture> [--paint-front -y|+y|-x|+x]]
 #       [--picture <reference picture for the clean-up, default the --paint one>] [--noclean]
 # Out: <out>/<name>.md3 + <name>_skin.png (one texel per colour), and a line of facts for MODELDEF.
 #
@@ -476,6 +476,11 @@ def png(path, w, h, rgba):
                            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
+# --flip: the finished model turned half round about its up axis, colours and all (2026-12-15, Tefa "yes please":
+# every gun points the same way; a gun whose picture pointed left is built as pictured, then flipped here)
+if "--flip" in args:
+    verts = [((-p_[0], -p_[1], p_[2]), (-n_[0], -n_[1], n_[2])) for p_, n_ in verts]
+    print("cube_prop: flipped half round (muzzle to the other side)")
 png(os.path.join(OUT, NAME + "_skin.png"), side, side, pix)
 write_md3(os.path.join(OUT, NAME + ".md3"), NAME, [verts], (tris, uvs), NAME + "_skin.png")
 sizes = {}

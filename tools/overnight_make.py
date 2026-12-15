@@ -16,6 +16,9 @@ opts = {}
 REMBG = "--rembg" in argv        # TRELLIS.2's background model: needs onnxruntime/BiRefNet weights, not on this PC yet
 if REMBG:
     argv.remove("--rembg")
+FLIP = "--flip" in argv           # guns: turned half round when finished, so every gun points the same way (2026-12-15)
+if FLIP:
+    argv.remove("--flip")
 for key in ("--tol", "--cells", "--turn", "--fixturn", "--trimfloor", "--break", "--pipe", "--dim"):
     if key in argv:
         i = argv.index(key); opts[key] = argv[i + 1]; del argv[i:i + 2]
@@ -188,7 +191,8 @@ for n in names:
     else:
         cmd = [BLENDER, "-b", "--factory-startup", "--python", os.path.join(REPO, "world", "cube_prop.py"), "--",
                glb, out, n, length, "--preview", "--paint", cut] + \
-              sum([[k, opts[k]] for k in ("--cells", "--turn", "--trimfloor", "--break") if k in opts], [])
+              sum([[k, opts[k]] for k in ("--cells", "--turn", "--trimfloor", "--break") if k in opts], []) \
+              + (["--flip"] if FLIP else [])
         maker = "Voxel CubeKit (cube_prop.py)"
     r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     os.makedirs(out, exist_ok=True)
@@ -200,7 +204,7 @@ for n in names:
     with open(os.path.join(out, n + ".recipe.json"), "w", encoding="utf-8") as f:
         json.dump({"made_by": maker, "from_file": glb, "mode": mode,
                    "height_m" if mode == "enemy" else "length": height if mode == "enemy" else length,
-                   "paint": cut, "picture": cut, "options": {k: opts[k] for k in opts if k not in ("--tol", "--pipe", "--dim")}, "dimmed": opts.get("--dim"),
+                   "paint": cut, "picture": cut, "options": {k: opts[k] for k in opts if k not in ("--tol", "--pipe", "--dim")}, "dimmed": opts.get("--dim"), "flipped": FLIP,
                    "date": time.strftime("%Y-%m-%d")}, f, indent=1)
     done.append(n)
     print(n, "OK", f"{time.time() - t0:.0f}s", flush=True)
