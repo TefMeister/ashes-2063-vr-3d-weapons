@@ -136,8 +136,9 @@ studio product photo, plain white background, soft even lighting, whole object i
   Claude's doing: a TRELLIS.2 server, a second TRELLIS.2 process and the FLUX picture maker were all loaded at once.
   The rule after such a stop is that the jobs are started again only on Tefa's word, so nothing ran after that.
 - Done: every enemy of all three episodes and every missing weapon upgrade has its picture chosen (checked against
-  the game's own sprites), except ten Hard Reset guns whose picture sheets were never made (the Marksman Commando
-  Rifle, the four MG builds, the CQB Commando Rifle, Mega-Blaster, Hyper-Blaster, Twin Boltcaster, Power Boltcaster).
+  the game's own sprites). The last ten Hard Reset gun sheets were made in the morning (Marksman Commando Rifle 2, the
+  four MGs slot 1 (the only ones with the belt box attached), CQB Commando Rifle 4, Mega-Blaster 2, Hyper-Blaster 2
+  (a small flame at the tip: flagged), Twin Boltcaster 1, Power Boltcaster 1).
 - 3D and cubes made: the Episode 1 enemies (38 cube models). Waiting in the queue: 76 jobs (all of Afterglow and
   Hard Reset, the rebuilds below, nine remakes).
 - Overview: `D:\Ashes 2063\3D blender\overnight 2026-12-15\episode 1\Episode 1 - overnight 2026-12-15 - IDs 1.png` and `2.png`.
