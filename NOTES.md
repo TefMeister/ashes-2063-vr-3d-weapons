@@ -686,3 +686,7 @@ Tefa's Meshy app models of the night (its project folder; copied with game names
 - Huge enemies, GPU ms a frame (both eyes, 2016x2112): none 2.7, one Major Meltdown + one Warlord 4.2, three of each
   7.4 `[measured 2026-12-15, n=1]` (`tools/perf_big_pack.py`, setting `perfbig`). Second round spoiled: SteamVR started
   meanwhile (GPU 480 ms a frame). Trucks over 32 MD3 surfaces (F-459): `tools/md3_merge.py`.
+- Major Meltdown (the "trucks") is a SPRITE enemy (TBOS frames) defined in `Actors/PLAYER/Arcade.txt` of Afterglow and
+  Blackwater, with arcade sounds and -COUNTKILL: most likely the boss of the in-game arcade mini-game `[inferred-static 2026-12-15]`.
+  The big trucks parked in the levels are map geometry (TRUCK1-5 textures), not sprites and not ours. No episode ships a
+  3D model of either (the only MODELDEFs are a debug radius model and Hard Reset's guns).
