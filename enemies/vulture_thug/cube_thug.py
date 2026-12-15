@@ -7,6 +7,10 @@
 # Colour: from Meshy's own texture when the .glb has one (the "texture" export; 2026-11-29 Build PC, read like the
 # guns'); the untextured "generate" export falls back to PLACEHOLDER colours by body region, from the sprite.
 # Out: thug_test.pk3 = one MD3 per pose + one skin + MODELDEF on the game's own VUL1 frames.
+# --dim <colour[,colour]>: the signal colours made darker (tools/signal_dim.py, Tefa's recipe of 2026-12-15) in the
+#   Meshy texture and the picture. --picture <front picture>: the body's front painted from it (tools/front_picture.py,
+#   Tefa 2026-12-15: every model WITH its picture); --pic-min <0-1> the outline fit below which it is not used (0.40);
+#   --picture-check stops after <variant>_picture_front.png (what the front would paint) and the fit.
 import bpy, bmesh, sys, os, math, zipfile
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -19,6 +23,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "sprite3d"))
 import forge_bl                                     # cubekit: _material (unlit picture material, as every cube model)
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import face_pass                                    # the face pass: eyes, nose and mouth that read (2026-12-11)
+import front_picture                                # colours from the front picture (2026-12-15)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
+import signal_dim                                   # the darker signal colours (2026-12-15)
 import sharp_kit                                    # the guns' mixed cubes: start, chunky
 exec(open(os.path.join(KIT, "gz_md3.py")).read())   # write_md3
 # GZDoom reads at most 32 surfaces per MD3 (MD3_MAX_SURFACES, src/common/models/model.h); the mixed-cube thugs at the
@@ -167,6 +174,11 @@ VARIANT = (_args + ['thug'] * 3)[2]
 # frame is then one moment of a Meshy move (MESHY_POSES), turned into cubes on its own: stop-motion, the game steps
 # from one to the next with no blending (Tefa 2026-11-29: "enemy movement needs to be framey and not smooth").
 ANIM = _args[_args.index('--anim') + 1] if '--anim' in _args else None
+DIM = _args[_args.index('--dim') + 1].split(',') if '--dim' in _args else []
+for _c in DIM:
+    assert _c in signal_dim.COLOURS, "--dim: one of " + ", ".join(signal_dim.COLOURS)
+PICTURE = _args[_args.index('--picture') + 1] if '--picture' in _args else None
+PIC_MIN = float(_args[_args.index('--pic-min') + 1]) if '--pic-min' in _args else 0.40
 V = VARIANTS[VARIANT]
 EXTRAS = bool(V.get('hair') or V.get('goggles'))
 os.makedirs(out, exist_ok=True)
@@ -244,6 +256,9 @@ if _img is not None:
     small = _img.copy(); small.scale(TEX_SIDE, TEX_SIDE)
     _px = small.pixels[:]
     TEX = [(_px[i], _px[i + 1], _px[i + 2]) for i in range(0, len(_px), 4)]
+    if DIM:
+        TEX, _n = signal_dim.dim_list(TEX, DIM)
+        print("dim", DIM, "texture", _n, "of", len(TEX), "pixels")
     _uv = rest.loops.layers.uv.active
     face_uv = [tuple(lp[_uv].uv.copy().to_3d() for lp in f.loops) for f in rest.faces]
 print("colour:", "Meshy texture" if TEX else "placeholder regions (untextured file)")
@@ -293,6 +308,17 @@ if V.get('slim') and not ANIM:    # after the parts are decided, so the cuts sta
         s = slim_at(z)
         JOINT[name] = (x * s, SLIM_Y_MID + (y - SLIM_Y_MID) * s, z)
 face_rest = [f.calc_center_median() for f in rest.faces]     # where each face sits on the standing body
+PIC = None
+if PICTURE:
+    PIC = front_picture.FrontPicture(PICTURE, rest, HEIGHT_M, DIM)
+    REST_TRI = [tuple(lp.vert.co.copy() for lp in f.loops) for f in rest.faces]
+    print("picture", os.path.basename(PICTURE), "dimmed", PIC.dimmed, "pixels, outline fit", round(PIC.match, 2),
+          "used" if PIC.match >= PIC_MIN else "NOT used (does not fit)")
+    PIC.debug_image(os.path.join(out, VARIANT + "_picture_front.png"))
+    if PIC.match < PIC_MIN:
+        PIC = None
+    if '--picture-check' in _args:                     # only the fit and the front picture, no cubes
+        sys.exit(0)
 # the skull as a round shape for the hair cap, measured from close-up pictures of the smooth body (2026-11-29): forehead
 # at y -0.05, back of the head at 0.16, the sides at x +-0.10, the shaved crown at z 1.75. A fit to the head's points
 # took in the nose and came out a hat brim.
@@ -315,6 +341,13 @@ def tex_at(tree, bm, p):
     gun = fi >= NBODY
     if gun and not GUN_TEX:
         return (0.12, 0.11, 0.10)                     # an untextured gun: dark metal
+    if PIC and not gun:
+        ra, rb, rc = REST_TRI[fi]
+        pc = PIC.colour_at(barycentric_transform(loc, a, b, c, ra, rb, rc))
+        if pc:
+            PIC.stats["picture"] += 1
+            return pc
+        PIC.stats["texture"] += 1
     ua, ub, uc = GUN_FACE_UV[fi - NBODY] if gun else face_uv[fi]
     u = barycentric_transform(loc, a, b, c, ua, ub, uc)
     s = min(TEX_SIDE - 1, max(0, int((u.x % 1.0) * TEX_SIDE)))
@@ -335,6 +368,9 @@ if _img is not None:
     _f = _img.copy(); _f.scale(FACE_TEX_SIDE, FACE_TEX_SIDE)
     _fp = _f.pixels[:]
     FTEX = [(_fp[i], _fp[i + 1], _fp[i + 2]) for i in range(0, len(_fp), 4)]
+    if DIM:
+        FTEX, _n = signal_dim.dim_list(FTEX, DIM)
+        print("dim", DIM, "face texture", _n, "of", len(FTEX), "pixels")
     _pts = [v.co for v in rest.verts if v.co.z > HEIGHT_M * (1 - FACE_TOP_SHARE)]
     _c = sum(_pts, Vector()) / len(_pts)
     FACE_REST = (Vector((_c.x, (_c.y + min(p.y for p in _pts)) / 2, min(_c.z, FACE_EYE_SHARE * HEIGHT_M))),
@@ -824,3 +860,5 @@ with zipfile.ZipFile(os.path.join(out, V['pk3']), "w", zipfile.ZIP_DEFLATED) as 
         z.write(os.path.join(out, n + ".md3"), "%s/%s.md3" % (PATH, n))
     z.write(os.path.join(out, SKIN), PATH + "/" + SKIN)
 print("pk3", os.path.join(out, V['pk3']))
+if PIC:
+    print("picture paint: picture", PIC.stats["picture"], "texture", PIC.stats["texture"])

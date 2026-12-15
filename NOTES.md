@@ -664,3 +664,25 @@ Tefa's Meshy app models of the night (its project folder; copied with game names
 - Flat [measured 2026-12-12, n=1]: all three load and show in hand. Where each sits in the hand is the same rule
   as every m2 gun (PACK_GRIP); the Ultra has its grip at the rear like the pump, the Machine Pistol family further
   forward: judge in the headset.
+
+## 2026-12-15 evening — darker thugs, Nomad and Blackwater on the pretend headset, the huge enemies' frame cost (Build PC, Opus)
+- Darker signal colours shared: `tools/signal_dim.py` (moved out of overnight_make.py, pixel-identical on a random
+  test picture for all seven colours `[measured 2026-12-15]`).
+- `cube_thug.py --dim <colour> --picture <front> [--pic-min] [--picture-check]`: the darker colours on the Meshy texture;
+  the front picture laid on the rest (A-pose) body at one scale centred on the head (`enemies/tools/front_picture.py`;
+  cube_enemy.py's row stretch would squeeze the torso between outstretched arms). Fits: 9mm 0.73, revolver 0.81,
+  Outlaw 0.90. The thugs' red and green were already as dark as the settled colours (mohawk mean 45,82,41): texture
+  only ≈ unchanged; with the sprite as picture the crossed arms and gun land on the chest. Built both ways, nothing in
+  the game yet (board ASH-046). `enemies/tools/build_thugs_darker.sh`, `enemies/tools/stand_view.py` (front + 3/4).
+- `tools/episode_sim.py`: any episode on the pretend headset (OpenComposite engine copy + OpenXR Simulator + VR Bench),
+  pictures, frame times (the simulator's frame_timing), `--flat`, `--hold`, `--map none`. The simulator gives no
+  picture for an OpenGL game (F-118), so the pictures are the game's own mirror window, put on top WITHOUT activation
+  for 0.6 s and grabbed from the screen (PrintWindow gives black for GL).
+- Nomad: MAP01 in VR, both eyes `[verified-live 2026-12-15, n=2, pretend headset]`. Blackwater: MAP12 black under
+  OpenGL in every engine (F-458), MAP11 and the title map fine.
+- The pretend headset was set to Quest 3 native (3840x3552 an eye, by another session): its own copy then cost 105 ms a
+  frame. Runs here at 2016x2112 (settings.json backed up and put back after). Even then it adds ~18 ms a frame for an
+  OpenGL game: judge cost by the game's GPU time, not by fps.
+- Huge enemies, GPU ms a frame (both eyes, 2016x2112): none 2.7, one Major Meltdown + one Warlord 4.2, three of each
+  7.4 `[measured 2026-12-15, n=1]` (`tools/perf_big_pack.py`, setting `perfbig`). Second round spoiled: SteamVR started
+  meanwhile (GPU 480 ms a frame). Trucks over 32 MD3 surfaces (F-459): `tools/md3_merge.py`.

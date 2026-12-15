@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-2290 items. Per kind: picture 569, 3D model (before cubes) 493, cube model 1214, sound 2, animation 12.
+2373 items. Per kind: picture 569, 3D model (before cubes) 493, cube model 1297, sound 2, animation 12.
 
 ## ashes blaster sprite / sharp / export
 
@@ -839,6 +839,111 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0968 |  | walk2.md3 | Voxel CubeKit |
 | ASH-CUB-0969 |  | walk3.md3 | Voxel CubeKit |
 | ASH-CUB-0970 |  | walk4.md3 | Voxel CubeKit |
+
+## enemies 2026-12-15 darker / texture only / Vulture Outlaw
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1504 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-1505 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-1506 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-1508 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-1510 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-1514 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-1518 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-1522 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-1526 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-1531 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-1536 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-1540 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-1545 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-1550 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-1554 |  | fire.md3 | Voxel CubeKit |
+| ASH-CUB-1559 |  | aimhalf.md3 | Voxel CubeKit |
+
+## enemies 2026-12-15 darker / texture only / Vulture Thug
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1511 | ASH-MDL-0084 | stand.md3 | Voxel CubeKit |
+| ASH-CUB-1516 | ASH-MDL-0084 | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-1520 | ASH-MDL-0084 | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-1524 | ASH-MDL-0084 | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-1530 | ASH-MDL-0084 | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-1535 | ASH-MDL-0084 | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-1541 | ASH-MDL-0084 | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-1546 | ASH-MDL-0084 | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-1551 | ASH-MDL-0084 | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-1557 | ASH-MDL-0084 | lying.md3 | Voxel CubeKit |
+| ASH-CUB-1563 | ASH-MDL-0084 | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-1567 | ASH-MDL-0084 | slide.md3 | Voxel CubeKit |
+| ASH-CUB-1571 | ASH-MDL-0084 | sit.md3 | Voxel CubeKit |
+| ASH-CUB-1574 | ASH-MDL-0084 | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-1577 | ASH-MDL-0084 | aim.md3 | Voxel CubeKit |
+| ASH-CUB-1579 | ASH-MDL-0084 | fire.md3 | Voxel CubeKit |
+
+## enemies 2026-12-15 darker / with picture / Vulture Outlaw
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1507 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-1509 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-1513 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-1517 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-1521 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-1525 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-1529 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-1534 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-1539 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-1544 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-1548 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-1553 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-1558 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-1562 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-1566 |  | fire.md3 | Voxel CubeKit |
+| ASH-CUB-1570 |  | aimhalf.md3 | Voxel CubeKit |
+
+## enemies 2026-12-15 darker / with picture / Vulture Thug
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1528 | ASH-MDL-0084 | stand.md3 | Voxel CubeKit |
+| ASH-CUB-1533 | ASH-MDL-0084 | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-1538 | ASH-MDL-0084 | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-1543 | ASH-MDL-0084 | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-1549 | ASH-MDL-0084 | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-1555 | ASH-MDL-0084 | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-1560 | ASH-MDL-0084 | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-1564 | ASH-MDL-0084 | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-1569 | ASH-MDL-0084 | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-1573 | ASH-MDL-0084 | lying.md3 | Voxel CubeKit |
+| ASH-CUB-1576 | ASH-MDL-0084 | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-1578 | ASH-MDL-0084 | slide.md3 | Voxel CubeKit |
+| ASH-CUB-1580 | ASH-MDL-0084 | sit.md3 | Voxel CubeKit |
+| ASH-CUB-1581 | ASH-MDL-0084 | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-1582 | ASH-MDL-0084 | aim.md3 | Voxel CubeKit |
+| ASH-CUB-1583 | ASH-MDL-0084 | fire.md3 | Voxel CubeKit |
+
+## enemies 2026-12-15 darker / with picture / Vulture Thug - revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1512 |  | stand.md3 | Voxel CubeKit |
+| ASH-CUB-1515 |  | walk1.md3 | Voxel CubeKit |
+| ASH-CUB-1519 |  | walk2.md3 | Voxel CubeKit |
+| ASH-CUB-1523 |  | walk3.md3 | Voxel CubeKit |
+| ASH-CUB-1527 |  | walk4.md3 | Voxel CubeKit |
+| ASH-CUB-1532 |  | pain1.md3 | Voxel CubeKit |
+| ASH-CUB-1537 |  | pain2.md3 | Voxel CubeKit |
+| ASH-CUB-1542 |  | fall1.md3 | Voxel CubeKit |
+| ASH-CUB-1547 |  | fall2.md3 | Voxel CubeKit |
+| ASH-CUB-1552 |  | lying.md3 | Voxel CubeKit |
+| ASH-CUB-1556 |  | thrown.md3 | Voxel CubeKit |
+| ASH-CUB-1561 |  | slide.md3 | Voxel CubeKit |
+| ASH-CUB-1565 |  | sit.md3 | Voxel CubeKit |
+| ASH-CUB-1568 |  | aimhalf.md3 | Voxel CubeKit |
+| ASH-CUB-1572 |  | aim.md3 | Voxel CubeKit |
+| ASH-CUB-1575 |  | fire.md3 | Voxel CubeKit |
 
 ## enemy / 001 enemy - shotgun thug
 
@@ -2903,6 +3008,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-1346 | ASH-MDL-0366 | withered_1.md3 | Voxel CubeKit (cube_enemy.py) |
 | ASH-CUB-1347 | ASH-MDL-0367 | withered_2.md3 | Voxel CubeKit (cube_enemy.py) |
 | ASH-CUB-1348 | ASH-MDL-0368 | withered_4.md3 | Voxel CubeKit (cube_enemy.py) |
+
+## perf big enemies 2026-12-15 / trucks merged
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1584 |  | major_meltdown_1.md3 | Voxel CubeKit |
+| ASH-CUB-1585 |  | major_meltdown_2.md3 | Voxel CubeKit |
+| ASH-CUB-1586 |  | major_meltdown_4.md3 | Voxel CubeKit |
 
 ## pickup / Ukulele_01_1k
 
