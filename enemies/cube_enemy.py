@@ -281,8 +281,15 @@ if "--picture" in args and "--texture-only" not in args:
             x = int(_px0 + (gx + 0.5) / G_ * (_px1 - _px0))
             if any(l <= x <= r for l, r in _rows.get(y, [])):
                 pic_g.add((gx, gy))
-    PIC_MATCH = len(model_g & pic_g) / max(1, len(model_g | pic_g))
-    PIC_MATCH_MIN = 0.62
+    PIC_MATCH_RAW = len(model_g & pic_g) / max(1, len(model_g | pic_g))
+    # one cell of give (2026-12-15): a thin limb, tail or antenna one cell off counted as a full miss, so thin bodies
+    # (the Empty at 0.25-0.5) never had their picture colours used and their pale heads came out dark
+    def _grow(g):
+        return {(x + dx, y + dy) for x, y in g for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+    _mg, _pg = _grow(model_g), _grow(pic_g)
+    PIC_MATCH = (len(model_g & _pg) + len(pic_g & _mg)) / max(1, len(model_g) + len(pic_g))
+    print("outline match raw", round(PIC_MATCH_RAW, 2), "with one cell of give", round(PIC_MATCH, 2))
+    PIC_MATCH_MIN = 0.80         # with one cell of give (0.62 was raw)
     # the texture brightened to the picture's level, per channel: the picture's object against the whole texture,
     # medians (cube_prop.py's way; spot by spot pairs went wild when the picture did not fit)
     GAIN = [1.0, 1.0, 1.0]
