@@ -307,9 +307,9 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 3. For wiring later: each gun's muzzle points the way its picture did (left on about a third: the Master Blasters,
    CQB Support Rifle, Marksman Support MG, CQB Support MG ...). Flip those to match the rest first?
 
-### IDs of every model (final, after the day run)
+### IDs of every model (current: after the darker colours and the picture-for-all rebuilds, 2026-12-15 ~16:30)
 
-**Episode 1** (the ten red/green remakes of the afternoon carry new 3D and cube IDs)
+**Episode 1**
 - cannibal_master_1 (slot 1): picture ASH-IMG-0213, 3D ASH-MDL-0284, cubes ASH-CUB-1284
 - cannibal_master_2 (slot 2): picture ASH-IMG-0214, 3D ASH-MDL-0286, cubes ASH-CUB-1285
 - cannibal_master_3 (slot 3): picture ASH-IMG-0215, 3D ASH-MDL-0383, cubes ASH-CUB-1207
@@ -319,7 +319,7 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 - gasbag2_1 (slot 1): picture ASH-IMG-0200, 3D ASH-MDL-0270, cubes ASH-CUB-1275
 - gasbag2_2 (slot 2): picture ASH-IMG-0201, 3D ASH-MDL-0271, cubes ASH-CUB-1276
 - gasbag_1 (slot 1): picture ASH-IMG-0176, 3D ASH-MDL-0269, cubes ASH-CUB-1274
-- gasbag_nursery_1 (slot 1): picture ASH-IMG-0204, 3D ASH-MDL-0272, cubes ASH-CUB-1277
+- gasbag_nursery_1 (slot 1): picture ASH-IMG-0204, 3D ASH-MDL-0272, cubes ASH-CUB-1466
 - gasbag_nursery_3 (slot 3): picture ASH-IMG-0207, 3D ASH-MDL-0273, cubes ASH-CUB-1278
 - gasbag_nursery_4 (slot 4): picture ASH-IMG-0208, 3D ASH-MDL-0274, cubes ASH-CUB-1279
 - haunt_1 (slot 1): picture ASH-IMG-0209, 3D ASH-MDL-0281, cubes ASH-CUB-1283
@@ -327,48 +327,48 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 - haunt_3 (slot 3): picture ASH-IMG-0211, 3D ASH-MDL-0345, cubes ASH-CUB-1203
 - pitfiend_1 (slot 1): picture ASH-IMG-0237, 3D ASH-MDL-0297, cubes ASH-CUB-1291
 - rad_roach_1 (slot 1): picture ASH-IMG-0188, 3D ASH-MDL-0280, cubes ASH-CUB-1271
-- rad_roach_2 (slot 2): picture ASH-IMG-0189, 3D ASH-MDL-0346, cubes ASH-CUB-1206
+- rad_roach_2 (slot 2): picture ASH-IMG-0189, 3D ASH-MDL-0346, cubes ASH-CUB-1462
 - rad_roach_3 (slot 3): picture ASH-IMG-0190, 3D ASH-MDL-0278, cubes ASH-CUB-1272
-- ripper_corporal_1 (slot 1): picture ASH-IMG-0164, 3D ASH-MDL-0425, cubes ASH-CUB-1251
-- ripper_corporal_2 (slot 2): picture ASH-IMG-0165, 3D ASH-MDL-0426, cubes ASH-CUB-1252
-- ripper_corporal_4 (slot 4): picture ASH-IMG-0167, 3D ASH-MDL-0427, cubes ASH-CUB-1253
-- ripper_private_1 (slot 1): picture ASH-IMG-0160, 3D ASH-MDL-0441, cubes ASH-CUB-1352
-- ripper_private_2 (slot 2): picture ASH-IMG-0161, 3D ASH-MDL-0442, cubes ASH-CUB-1353
-- ripper_private_4 (slot 4): picture ASH-IMG-0163, 3D ASH-MDL-0443, cubes ASH-CUB-1354
-- ripper_sergeant_2 (slot 2): picture ASH-IMG-0169, 3D ASH-MDL-0449, cubes ASH-CUB-1367
-- ripper_sergeant_3 (slot 3): picture ASH-IMG-0170, 3D ASH-MDL-0450, cubes ASH-CUB-1368
-- ripper_sergeant_4 (slot 4): picture ASH-IMG-0171, 3D ASH-MDL-0451, cubes ASH-CUB-1369
+- ripper_corporal_1 (slot 1): picture ASH-IMG-0164, 3D ASH-MDL-0486, cubes ASH-CUB-1476
+- ripper_corporal_2 (slot 2): picture ASH-IMG-0165, 3D ASH-MDL-0487, cubes ASH-CUB-1477
+- ripper_corporal_4 (slot 4): picture ASH-IMG-0167, 3D ASH-MDL-0488, cubes ASH-CUB-1478
+- ripper_private_1 (slot 1): picture ASH-IMG-0160, 3D ASH-MDL-0454, cubes ASH-CUB-1396
+- ripper_private_2 (slot 2): picture ASH-IMG-0161, 3D ASH-MDL-0485, cubes ASH-CUB-1461
+- ripper_private_4 (slot 4): picture ASH-IMG-0163, 3D ASH-MDL-0456, cubes ASH-CUB-1398
+- ripper_sergeant_2 (slot 2): picture ASH-IMG-0169, 3D ASH-MDL-0462, cubes ASH-CUB-1406
+- ripper_sergeant_3 (slot 3): picture ASH-IMG-0170, 3D ASH-MDL-0463, cubes ASH-CUB-1407
+- ripper_sergeant_4 (slot 4): picture ASH-IMG-0171, 3D ASH-MDL-0464, cubes ASH-CUB-1408
 - savage_cannibal_3 (slot 3): picture ASH-IMG-0235, 3D ASH-MDL-0296, cubes ASH-CUB-1290
-- trash_hag_1 (slot 1): picture ASH-IMG-0196, 3D ASH-MDL-0266, cubes ASH-CUB-1273
-- trash_hag_2 (slot 2): picture ASH-IMG-0197, 3D ASH-MDL-0299, cubes ASH-CUB-1208
+- trash_hag_1 (slot 1): picture ASH-IMG-0196, 3D ASH-MDL-0266, cubes ASH-CUB-1464
+- trash_hag_2 (slot 2): picture ASH-IMG-0197, 3D ASH-MDL-0299, cubes ASH-CUB-1465
 - trash_hag_3 (slot 3): picture ASH-IMG-0198, 3D ASH-MDL-0298, cubes ASH-CUB-1209
-- vulture_outlaw_2 (slot 2): picture ASH-IMG-0230, 3D ASH-MDL-0452, cubes ASH-CUB-1376
-- vulture_outlaw_3 (slot 3): picture ASH-IMG-0231, 3D ASH-MDL-0453, cubes ASH-CUB-1377
-- vulture_thug_9mm_1 (slot 1): picture ASH-IMG-0221, 3D ASH-MDL-0428, cubes ASH-CUB-1254
-- vulture_thug_9mm_2 (slot 2): picture ASH-IMG-0222, 3D ASH-MDL-0429, cubes ASH-CUB-1255
-- vulture_thug_revolver_1 (slot 1): picture ASH-IMG-0225, 3D ASH-MDL-0447, cubes ASH-CUB-1361
-- vulture_thug_revolver_4 (slot 4): picture ASH-IMG-0228, 3D ASH-MDL-0448, cubes ASH-CUB-1362
+- vulture_outlaw_2 (slot 2): picture ASH-IMG-0230, 3D ASH-MDL-0465, cubes ASH-CUB-1419
+- vulture_outlaw_3 (slot 3): picture ASH-IMG-0231, 3D ASH-MDL-0466, cubes ASH-CUB-1420
+- vulture_thug_9mm_1 (slot 1): picture ASH-IMG-0221, 3D ASH-MDL-0489, cubes ASH-CUB-1482
+- vulture_thug_9mm_2 (slot 2): picture ASH-IMG-0222, 3D ASH-MDL-0490, cubes ASH-CUB-1483
+- vulture_thug_revolver_1 (slot 1): picture ASH-IMG-0225, 3D ASH-MDL-0460, cubes ASH-CUB-1402
+- vulture_thug_revolver_4 (slot 4): picture ASH-IMG-0228, 3D ASH-MDL-0461, cubes ASH-CUB-1403
 
 **Afterglow**
 - aegis_turret_1 (slot 1): picture ASH-IMG-0289, 3D ASH-MDL-0336, cubes ASH-CUB-1328
 - aegis_turret_2 (slot 2): picture ASH-IMG-0290, 3D ASH-MDL-0337, cubes ASH-CUB-1329
 - aegis_turret_3 (slot 3): picture ASH-IMG-0291, 3D ASH-MDL-0338, cubes ASH-CUB-1330
-- barbecue_pig_4 (slot 4): picture ASH-IMG-0453, 3D ASH-MDL-0409, cubes ASH-CUB-1235
+- barbecue_pig_4 (slot 4): picture ASH-IMG-0453, 3D ASH-MDL-0409, cubes ASH-CUB-1380
 - bladed_pump_2 (slot 2): picture ASH-IMG-0333, 3D ASH-MDL-0349, cubes ASH-CUB-1170
 - cannibal_overseer_1 (slot 1): picture ASH-IMG-0253, 3D ASH-MDL-0309, cubes ASH-CUB-1301
 - cannibal_overseer_2 (slot 2): picture ASH-IMG-0254, 3D ASH-MDL-0310, cubes ASH-CUB-1302
 - cannibal_overseer_3 (slot 3): picture ASH-IMG-0255, 3D ASH-MDL-0311, cubes ASH-CUB-1303
 - custom_revolver_2 (slot 2): picture ASH-IMG-0312, 3D ASH-MDL-0343, cubes ASH-CUB-1334
 - desert_pump_2 (slot 2): picture ASH-IMG-0345, 3D ASH-MDL-0350, cubes ASH-CUB-1171
-- destroyer_1 (slot 1): picture ASH-IMG-0257, 3D ASH-MDL-0312, cubes ASH-CUB-1304
-- destroyer_2 (slot 2): picture ASH-IMG-0258, 3D ASH-MDL-0313, cubes ASH-CUB-1305
-- destroyer_3 (slot 3): picture ASH-IMG-0259, 3D ASH-MDL-0314, cubes ASH-CUB-1306
+- destroyer_1 (slot 1): picture ASH-IMG-0257, 3D ASH-MDL-0482, cubes ASH-CUB-1455
+- destroyer_2 (slot 2): picture ASH-IMG-0258, 3D ASH-MDL-0483, cubes ASH-CUB-1456
+- destroyer_3 (slot 3): picture ASH-IMG-0259, 3D ASH-MDL-0484, cubes ASH-CUB-1457
 - extended_revolver_2 (slot 2): picture ASH-IMG-0304, 3D ASH-MDL-0342, cubes ASH-CUB-1146
 - gasbag_colony_1 (slot 1): picture ASH-IMG-0269, 3D ASH-MDL-0321, cubes ASH-CUB-1313
 - gasbag_colony_2 (slot 2): picture ASH-IMG-0270, 3D ASH-MDL-0322, cubes ASH-CUB-1314
 - gasbag_colony_3 (slot 3): picture ASH-IMG-0271, 3D ASH-MDL-0323, cubes ASH-CUB-1315
 - gold_crowbar_3 (slot 3): picture ASH-IMG-0388, 3D ASH-MDL-0351, cubes ASH-CUB-1172
-- got_your_backhammer_3 (slot 3): picture ASH-IMG-0475, 3D ASH-MDL-0412, cubes ASH-CUB-1238
+- got_your_backhammer_3 (slot 3): picture ASH-IMG-0475, 3D ASH-MDL-0412, cubes ASH-CUB-1386
 - green_lazer_1 (slot 1): picture ASH-IMG-0477, 3D ASH-MDL-0413, cubes ASH-CUB-1239
 - heavy_rifle_2 (slot 2): picture ASH-IMG-0380, 3D ASH-MDL-0354, cubes ASH-CUB-1338
 - junker_driver_3 (slot 3): picture ASH-IMG-0435, 3D ASH-MDL-0407, cubes ASH-CUB-1233
@@ -383,77 +383,77 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 - major_meltdown_1 (slot 1): picture ASH-IMG-0285, 3D ASH-MDL-0333, cubes ASH-CUB-1325
 - major_meltdown_2 (slot 2): picture ASH-IMG-0286, 3D ASH-MDL-0334, cubes ASH-CUB-1326
 - major_meltdown_4 (slot 4): picture ASH-IMG-0288, 3D ASH-MDL-0335, cubes ASH-CUB-1327
-- master_blaster_mk2_3 (slot 3): picture ASH-IMG-0408, 3D ASH-MDL-0356, cubes ASH-CUB-1340
-- master_blaster_mk3_3 (slot 3): picture ASH-IMG-0419, 3D ASH-MDL-0405, cubes ASH-CUB-1231
-- matango_1 (slot 1): picture ASH-IMG-0245, 3D ASH-MDL-0303, cubes ASH-CUB-1295
+- master_blaster_mk2_3 (slot 3): picture ASH-IMG-0408, 3D ASH-MDL-0356, cubes ASH-CUB-1389
+- master_blaster_mk3_3 (slot 3): picture ASH-IMG-0419, 3D ASH-MDL-0405, cubes ASH-CUB-1390
+- matango_1 (slot 1): picture ASH-IMG-0245, 3D ASH-MDL-0303, cubes ASH-CUB-1467
 - matango_2 (slot 2): picture ASH-IMG-0246, 3D ASH-MDL-0304, cubes ASH-CUB-1296
 - matango_3 (slot 3): picture ASH-IMG-0247, 3D ASH-MDL-0305, cubes ASH-CUB-1297
 - motopunk_1 (slot 1): picture ASH-IMG-0281, 3D ASH-MDL-0330, cubes ASH-CUB-1322
-- motopunk_2 (slot 2): picture ASH-IMG-0282, 3D ASH-MDL-0331, cubes ASH-CUB-1323
+- motopunk_2 (slot 2): picture ASH-IMG-0282, 3D ASH-MDL-0331, cubes ASH-CUB-1469
 - motopunk_3 (slot 3): picture ASH-IMG-0283, 3D ASH-MDL-0332, cubes ASH-CUB-1324
-- new_guard_trooper_2 (slot 2): picture ASH-IMG-0262, 3D ASH-MDL-0315, cubes ASH-CUB-1307
-- new_guard_trooper_3 (slot 3): picture ASH-IMG-0263, 3D ASH-MDL-0316, cubes ASH-CUB-1308
-- new_guard_trooper_4 (slot 4): picture ASH-IMG-0264, 3D ASH-MDL-0317, cubes ASH-CUB-1309
+- new_guard_trooper_2 (slot 2): picture ASH-IMG-0262, 3D ASH-MDL-0470, cubes ASH-CUB-1431
+- new_guard_trooper_3 (slot 3): picture ASH-IMG-0263, 3D ASH-MDL-0471, cubes ASH-CUB-1432
+- new_guard_trooper_4 (slot 4): picture ASH-IMG-0264, 3D ASH-MDL-0472, cubes ASH-CUB-1433
 - phantom_1 (slot 1): picture ASH-IMG-0273, 3D ASH-MDL-0324, cubes ASH-CUB-1316
-- phantom_2 (slot 2): picture ASH-IMG-0274, 3D ASH-MDL-0325, cubes ASH-CUB-1317
+- phantom_2 (slot 2): picture ASH-IMG-0274, 3D ASH-MDL-0325, cubes ASH-CUB-1468
 - phantom_3 (slot 3): picture ASH-IMG-0275, 3D ASH-MDL-0326, cubes ASH-CUB-1318
 - smackhammer_2 (slot 2): picture ASH-IMG-0465, 3D ASH-MDL-0411, cubes ASH-CUB-1237
 - spore_mortar_1 (slot 1): picture ASH-IMG-0265, 3D ASH-MDL-0318, cubes ASH-CUB-1310
 - spore_mortar_3 (slot 3): picture ASH-IMG-0267, 3D ASH-MDL-0319, cubes ASH-CUB-1311
 - spore_mortar_4 (slot 4): picture ASH-IMG-0268, 3D ASH-MDL-0320, cubes ASH-CUB-1312
 - super_lazer_1 (slot 1): picture ASH-IMG-0488, 3D ASH-MDL-0414, cubes ASH-CUB-1240
-- super_sawedoff_4 (slot 4): picture ASH-IMG-0403, 3D ASH-MDL-0352, cubes ASH-CUB-1336
+- super_sawedoff_4 (slot 4): picture ASH-IMG-0403, 3D ASH-MDL-0352, cubes ASH-CUB-1391
 - superduper_sawedoff_4 (slot 4): picture ASH-IMG-0415, 3D ASH-MDL-0353, cubes ASH-CUB-1337
-- tacticool_autoloader_1 (slot 1): picture ASH-IMG-0355, 3D ASH-MDL-0347, cubes ASH-CUB-1168
-- tacticool_burstfire_1 (slot 1): picture ASH-IMG-0368, 3D ASH-MDL-0348, cubes ASH-CUB-1335
-- turbo_pig_3 (slot 3): picture ASH-IMG-0459, 3D ASH-MDL-0410, cubes ASH-CUB-1351
+- tacticool_autoloader_1 (slot 1): picture ASH-IMG-0355, 3D ASH-MDL-0347, cubes ASH-CUB-1393
+- tacticool_burstfire_1 (slot 1): picture ASH-IMG-0368, 3D ASH-MDL-0348, cubes ASH-CUB-1394
+- turbo_pig_3 (slot 3): picture ASH-IMG-0459, 3D ASH-MDL-0410, cubes ASH-CUB-1395
 - vinaya_1 (slot 1): picture ASH-IMG-0277, 3D ASH-MDL-0327, cubes ASH-CUB-1319
 - vinaya_2 (slot 2): picture ASH-IMG-0278, 3D ASH-MDL-0328, cubes ASH-CUB-1320
 - vinaya_3 (slot 3): picture ASH-IMG-0279, 3D ASH-MDL-0329, cubes ASH-CUB-1321
-- vulture_raider_1 (slot 1): picture ASH-IMG-0241, 3D ASH-MDL-0300, cubes ASH-CUB-1292
-- vulture_raider_2 (slot 2): picture ASH-IMG-0242, 3D ASH-MDL-0301, cubes ASH-CUB-1293
-- vulture_raider_4 (slot 4): picture ASH-IMG-0244, 3D ASH-MDL-0302, cubes ASH-CUB-1294
+- vulture_raider_1 (slot 1): picture ASH-IMG-0241, 3D ASH-MDL-0497, cubes ASH-CUB-1498
+- vulture_raider_2 (slot 2): picture ASH-IMG-0242, 3D ASH-MDL-0498, cubes ASH-CUB-1499
+- vulture_raider_4 (slot 4): picture ASH-IMG-0244, 3D ASH-MDL-0499, cubes ASH-CUB-1500
 - wasteland_commando_2 (slot 2): picture ASH-IMG-0393, 3D ASH-MDL-0355, cubes ASH-CUB-1339
 
 **Hard Reset**
 - angry_chef_1 (slot 1): picture ASH-IMG-0468, 3D ASH-MDL-0402, cubes ASH-CUB-1228
 - angry_chef_2 (slot 2): picture ASH-IMG-0470, 3D ASH-MDL-0403, cubes ASH-CUB-1229
 - angry_chef_3 (slot 3): picture ASH-IMG-0472, 3D ASH-MDL-0404, cubes ASH-CUB-1230
-- blackwater_assassin_1 (slot 1): picture ASH-IMG-0398, 3D ASH-MDL-0375, cubes ASH-CUB-1196
-- blackwater_assassin_2 (slot 2): picture ASH-IMG-0401, 3D ASH-MDL-0376, cubes ASH-CUB-1197
-- blackwater_assassin_3 (slot 3): picture ASH-IMG-0404, 3D ASH-MDL-0377, cubes ASH-CUB-1198
-- blackwater_boss_2 (slot 2): picture ASH-IMG-0413, 3D ASH-MDL-0378, cubes ASH-CUB-1199
-- blackwater_boss_3 (slot 3): picture ASH-IMG-0416, 3D ASH-MDL-0379, cubes ASH-CUB-1200
-- blackwater_boss_4 (slot 4): picture ASH-IMG-0418, 3D ASH-MDL-0380, cubes ASH-CUB-1201
-- blackwater_bully_1 (slot 1): picture ASH-IMG-0386, 3D ASH-MDL-0372, cubes ASH-CUB-1349
-- blackwater_bully_2 (slot 2): picture ASH-IMG-0389, 3D ASH-MDL-0373, cubes ASH-CUB-1194
-- blackwater_bully_3 (slot 3): picture ASH-IMG-0392, 3D ASH-MDL-0374, cubes ASH-CUB-1195
-- blackwater_collector_1 (slot 1): picture ASH-IMG-0373, 3D ASH-MDL-0369, cubes ASH-CUB-1190
-- blackwater_collector_2 (slot 2): picture ASH-IMG-0376, 3D ASH-MDL-0370, cubes ASH-CUB-1191
-- blackwater_collector_3 (slot 3): picture ASH-IMG-0379, 3D ASH-MDL-0371, cubes ASH-CUB-1192
+- blackwater_assassin_1 (slot 1): picture ASH-IMG-0398, 3D ASH-MDL-0476, cubes ASH-CUB-1443
+- blackwater_assassin_2 (slot 2): picture ASH-IMG-0401, 3D ASH-MDL-0477, cubes ASH-CUB-1444
+- blackwater_assassin_3 (slot 3): picture ASH-IMG-0404, 3D ASH-MDL-0478, cubes ASH-CUB-1445
+- blackwater_boss_2 (slot 2): picture ASH-IMG-0413, 3D ASH-MDL-0473, cubes ASH-CUB-1437
+- blackwater_boss_3 (slot 3): picture ASH-IMG-0416, 3D ASH-MDL-0474, cubes ASH-CUB-1438
+- blackwater_boss_4 (slot 4): picture ASH-IMG-0418, 3D ASH-MDL-0475, cubes ASH-CUB-1439
+- blackwater_bully_1 (slot 1): picture ASH-IMG-0386, 3D ASH-MDL-0469, cubes ASH-CUB-1429
+- blackwater_bully_2 (slot 2): picture ASH-IMG-0389, 3D ASH-MDL-0467, cubes ASH-CUB-1425
+- blackwater_bully_3 (slot 3): picture ASH-IMG-0392, 3D ASH-MDL-0468, cubes ASH-CUB-1426
+- blackwater_collector_1 (slot 1): picture ASH-IMG-0373, 3D ASH-MDL-0494, cubes ASH-CUB-1492
+- blackwater_collector_2 (slot 2): picture ASH-IMG-0376, 3D ASH-MDL-0495, cubes ASH-CUB-1493
+- blackwater_collector_3 (slot 3): picture ASH-IMG-0379, 3D ASH-MDL-0496, cubes ASH-CUB-1494
 - cannibal_gladiator_1 (slot 1): picture ASH-IMG-0420, 3D ASH-MDL-0384, cubes ASH-CUB-1210
 - cannibal_gladiator_2 (slot 2): picture ASH-IMG-0422, 3D ASH-MDL-0385, cubes ASH-CUB-1211
 - cannibal_gladiator_4 (slot 4): picture ASH-IMG-0426, 3D ASH-MDL-0386, cubes ASH-CUB-1212
-- choka_tom_1 (slot 1): picture ASH-IMG-0444, 3D ASH-MDL-0390, cubes ASH-CUB-1216
-- choka_tom_2 (slot 2): picture ASH-IMG-0446, 3D ASH-MDL-0391, cubes ASH-CUB-1217
-- choka_tom_3 (slot 3): picture ASH-IMG-0448, 3D ASH-MDL-0392, cubes ASH-CUB-1218
+- choka_tom_1 (slot 1): picture ASH-IMG-0444, 3D ASH-MDL-0479, cubes ASH-CUB-1449
+- choka_tom_2 (slot 2): picture ASH-IMG-0446, 3D ASH-MDL-0480, cubes ASH-CUB-1450
+- choka_tom_3 (slot 3): picture ASH-IMG-0448, 3D ASH-MDL-0481, cubes ASH-CUB-1451
 - cqb_commando_mg_1 (slot 1): picture ASH-IMG-0561, 3D ASH-MDL-0433, cubes ASH-CUB-1259
-- cqb_commando_rifle_4 (slot 4): picture ASH-IMG-0572, 3D ASH-MDL-0435, cubes ASH-CUB-1261
-- cqb_support_mg_1 (slot 1): picture ASH-IMG-0557, 3D ASH-MDL-0432, cubes ASH-CUB-1258
-- cqb_support_rifle_4 (slot 4): picture ASH-IMG-0544, 3D ASH-MDL-0423, cubes ASH-CUB-1249
+- cqb_commando_rifle_4 (slot 4): picture ASH-IMG-0572, 3D ASH-MDL-0435, cubes ASH-CUB-1382
+- cqb_support_mg_1 (slot 1): picture ASH-IMG-0557, 3D ASH-MDL-0432, cubes ASH-CUB-1384
+- cqb_support_rifle_4 (slot 4): picture ASH-IMG-0544, 3D ASH-MDL-0423, cubes ASH-CUB-1385
 - empty_1 (slot 1): picture ASH-IMG-0338, 3D ASH-MDL-0360, cubes ASH-CUB-1344
-- empty_2 (slot 2): picture ASH-IMG-0341, 3D ASH-MDL-0361, cubes ASH-CUB-1182
+- empty_2 (slot 2): picture ASH-IMG-0341, 3D ASH-MDL-0361, cubes ASH-CUB-1470
 - empty_3 (slot 3): picture ASH-IMG-0344, 3D ASH-MDL-0362, cubes ASH-CUB-1345
-- empty_crawling_2 (slot 2): picture ASH-IMG-0352, 3D ASH-MDL-0363, cubes ASH-CUB-1184
-- empty_crawling_3 (slot 3): picture ASH-IMG-0354, 3D ASH-MDL-0364, cubes ASH-CUB-1185
-- empty_crawling_4 (slot 4): picture ASH-IMG-0357, 3D ASH-MDL-0365, cubes ASH-CUB-1186
+- empty_crawling_2 (slot 2): picture ASH-IMG-0352, 3D ASH-MDL-0363, cubes ASH-CUB-1471
+- empty_crawling_3 (slot 3): picture ASH-IMG-0354, 3D ASH-MDL-0364, cubes ASH-CUB-1472
+- empty_crawling_4 (slot 4): picture ASH-IMG-0357, 3D ASH-MDL-0365, cubes ASH-CUB-1473
 - hammer_bar_1 (slot 1): picture ASH-IMG-0504, 3D ASH-MDL-0418, cubes ASH-CUB-1244
 - hicap_pistol_3 (slot 3): picture ASH-IMG-0513, 3D ASH-MDL-0416, cubes ASH-CUB-1242
-- hush_puppy_3 (slot 3): picture ASH-IMG-0524, 3D ASH-MDL-0417, cubes ASH-CUB-1243
+- hush_puppy_3 (slot 3): picture ASH-IMG-0524, 3D ASH-MDL-0417, cubes ASH-CUB-1387
 - hyper_blaster_2 (slot 2): picture ASH-IMG-0578, 3D ASH-MDL-0437, cubes ASH-CUB-1263
 - marksman_commando_mg_1 (slot 1): picture ASH-IMG-0565, 3D ASH-MDL-0434, cubes ASH-CUB-1260
 - marksman_commando_rifle_2 (slot 2): picture ASH-IMG-0550, 3D ASH-MDL-0430, cubes ASH-CUB-1256
-- marksman_support_mg_1 (slot 1): picture ASH-IMG-0553, 3D ASH-MDL-0431, cubes ASH-CUB-1257
+- marksman_support_mg_1 (slot 1): picture ASH-IMG-0553, 3D ASH-MDL-0431, cubes ASH-CUB-1388
 - marksman_support_rifle_2 (slot 2): picture ASH-IMG-0546, 3D ASH-MDL-0424, cubes ASH-CUB-1250
 - mega_blaster_2 (slot 2): picture ASH-IMG-0574, 3D ASH-MDL-0436, cubes ASH-CUB-1262
 - mordekai_1 (slot 1): picture ASH-IMG-0460, 3D ASH-MDL-0399, cubes ASH-CUB-1225
@@ -462,17 +462,17 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 - murphy_1 (slot 1): picture ASH-IMG-0452, 3D ASH-MDL-0396, cubes ASH-CUB-1222
 - murphy_2 (slot 2): picture ASH-IMG-0454, 3D ASH-MDL-0397, cubes ASH-CUB-1350
 - murphy_3 (slot 3): picture ASH-IMG-0456, 3D ASH-MDL-0398, cubes ASH-CUB-1224
-- possessor_worm_1 (slot 1): picture ASH-IMG-0478, 3D ASH-MDL-0394, cubes ASH-CUB-1220
-- possessor_worm_2 (slot 2): picture ASH-IMG-0480, 3D ASH-MDL-0395, cubes ASH-CUB-1221
+- possessor_worm_1 (slot 1): picture ASH-IMG-0478, 3D ASH-MDL-0394, cubes ASH-CUB-1474
+- possessor_worm_2 (slot 2): picture ASH-IMG-0480, 3D ASH-MDL-0395, cubes ASH-CUB-1475
 - possessor_worm_4 (slot 4): picture ASH-IMG-0487, 3D ASH-MDL-0393, cubes ASH-CUB-1219
 - power_boltcaster_1 (slot 1): picture ASH-IMG-0585, 3D ASH-MDL-0439, cubes ASH-CUB-1265
 - rapid_action_shotgun_1 (slot 1): picture ASH-IMG-0529, 3D ASH-MDL-0420, cubes ASH-CUB-1246
-- searchlight_vulture_1 (slot 1): picture ASH-IMG-0326, 3D ASH-MDL-0357, cubes ASH-CUB-1341
-- searchlight_vulture_2 (slot 2): picture ASH-IMG-0329, 3D ASH-MDL-0358, cubes ASH-CUB-1342
-- searchlight_vulture_3 (slot 3): picture ASH-IMG-0332, 3D ASH-MDL-0359, cubes ASH-CUB-1343
+- searchlight_vulture_1 (slot 1): picture ASH-IMG-0326, 3D ASH-MDL-0491, cubes ASH-CUB-1486
+- searchlight_vulture_2 (slot 2): picture ASH-IMG-0329, 3D ASH-MDL-0492, cubes ASH-CUB-1487
+- searchlight_vulture_3 (slot 3): picture ASH-IMG-0332, 3D ASH-MDL-0493, cubes ASH-CUB-1488
 - stacked_hunter_shotgun_4 (slot 4): picture ASH-IMG-0525, 3D ASH-MDL-0419, cubes ASH-CUB-1245
 - stacked_tactical_shotgun_4 (slot 4): picture ASH-IMG-0540, 3D ASH-MDL-0422, cubes ASH-CUB-1248
-- suppressed_pistol_3 (slot 3): picture ASH-IMG-0494, 3D ASH-MDL-0415, cubes ASH-CUB-1241
+- suppressed_pistol_3 (slot 3): picture ASH-IMG-0494, 3D ASH-MDL-0415, cubes ASH-CUB-1392
 - tactical_shotgun_4 (slot 4): picture ASH-IMG-0532, 3D ASH-MDL-0421, cubes ASH-CUB-1247
 - the_hammer_1 (slot 1): picture ASH-IMG-0436, 3D ASH-MDL-0387, cubes ASH-CUB-1213
 - the_hammer_2 (slot 2): picture ASH-IMG-0438, 3D ASH-MDL-0388, cubes ASH-CUB-1214
@@ -481,7 +481,6 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 - withered_1 (slot 1): picture ASH-IMG-0361, 3D ASH-MDL-0366, cubes ASH-CUB-1346
 - withered_2 (slot 2): picture ASH-IMG-0364, 3D ASH-MDL-0367, cubes ASH-CUB-1347
 - withered_4 (slot 4): picture ASH-IMG-0370, 3D ASH-MDL-0368, cubes ASH-CUB-1348
-
 
 ## The afternoon (2026-12-15): Tefa's answers, red and green dimmed, guns flipped, the picture test
 
@@ -514,3 +513,27 @@ the review is *"a long process we need to do together"*.
   the ones i downloaded". Not yet: enemies and the missing gun upgrades are made (and some 70 pickups and props
   earlier), but not every sprite (most props and decorations, gore, fire and effects, projectiles, Afterglow's story
   fighters), and none of the overnight models is in the game yet.
+
+## Later in the afternoon: the darker colours settled, the picture used for every model
+
+- **Colours chosen on swatches (Tefa):** red, white, blue, purple and green *darker* (colour strength 0.9, brightness
+  0.55; white 0.62); yellow and orange *"needs to look like dark yellow, same with orange"*: Tefa picked **D**
+  (full strength, brightness 0.78, hue turned 4 degrees towards red: dark yellow 187,144,15; dark orange 191,81,15).
+  Swatches: `overnight 2026-12-15\signal colours - bright, now, darker.png` and `... - yellow and orange tries.png`.
+  Green now starts at 60 degrees (Ripper Private 2's lime top was missed). Every signal-coloured look remade from a
+  re-dimmed picture, 42 in all: Ripper Privates, Corporals and Sergeants, the 9mm, revolver and outlaw Vultures,
+  Vulture Raiders, New Guard, Destroyers, Searchlight Vultures and the four Black Water kinds, Choka Toms. Earlier
+  versions kept in `old sheets\<thing> before red-green dimming` / `before darker dimming`.
+- **The picture test again, with the darker colours:** `episode 1\AB test darker colours - without and with the
+  picture 1.png` (green) and `2.png` (red). Tefa on the first test: *"all models need to be done this way ... the
+  attention to detail is much better in WITH images"*.
+- **WITH for everything:** every model was already built with its picture, except 13 where the 3D shape did not
+  line up with it and the tool kept the 3D model's own colours. Forced on, the picture was equal or better each time
+  (Matango 1's magenta drool, Phantom 2's red eye, Possessor Worm 2's open mouth, Crawling Empty 4's grey-blue head),
+  so the bar is now 0.40 (`cube_enemy.py --pic-min`) and the 13 were rebuilt with it.
+- Still a tweak: the revolver thug 1's scarf sits between yellow and green and reads yellowish-lime.
+- **Next, in a new window (game running):** the red and green thugs already in the game remade darker with their
+  reference pictures (Tefa: yes), Ashes Nomad and Ashes Blackwater installed and checked in VR with the pretend
+  headset (Tefa: *"yes please, just to make sure they actually work in vr"*), the frame rate of the huge enemies
+  measured on the pretend headset (Tefa: *"ok, if you can please do it on the pretend headset"*), then the review
+  together.
