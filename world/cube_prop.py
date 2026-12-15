@@ -156,13 +156,13 @@ def model_colour_gain():
                  if min(px[(y * w + x) * 4:(y * w + x) * 4 + 3]) < 0.995)
     tp, side = TEX
     tex = [tp[i:i + 3] for i in range(0, len(tp), 4 * 37) if tp[i + 3] > 0.5]
-    g = []
-    for c in range(3):
-        a = sorted(p_[c] for p_ in tex)
-        b = sorted(px[(y * w + x) * 4 + c] for y in range(0, h, 7) for x in range(0, w, 7)
-                   if min(px[(y * w + x) * 4:(y * w + x) * 4 + 3]) < 0.995)
-        g.append(min(3.0, max(0.5, b[len(b) // 2] / max(0.02, a[len(a) // 2]))))
-    return g
+    # one gain for all three channels, from brightness (2026-12-15: per-channel medians of a dark or one-colour
+    # picture are noise and tinted the tops; cube_enemy.py had the same fault). Brightening keeps the hue.
+    lum = lambda c_: 0.299 * c_[0] + 0.587 * c_[1] + 0.114 * c_[2]
+    a = sorted(lum(p_) for p_ in tex)
+    b = sorted(lum(px[(y * w + x) * 4:(y * w + x) * 4 + 3]) for y in range(0, h, 7) for x in range(0, w, 7)
+               if min(px[(y * w + x) * 4:(y * w + x) * 4 + 3]) < 0.995)
+    return [min(3.0, max(0.5, b[len(b) // 2] / max(0.02, a[len(a) // 2])))] * 3
 
 
 def paint_at(loc, nrm):

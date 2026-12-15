@@ -289,9 +289,12 @@ if "--picture" in args and "--texture-only" not in args:
     if TEX:
         _pp = [_fpx[i:i + 3] for i in range(0, len(_fpx), 4 * 53) if min(_fpx[i:i + 3]) < 250 / 255]
         _tt = [c for c in TEX[0][::17] if max(c) > 0.02]
-        for n_ in range(3):
-            a_ = sorted(c[n_] for c in _pp)[len(_pp) // 2]; b_ = sorted(c[n_] for c in _tt)[len(_tt) // 2]
-            GAIN[n_] = min(1.6, max(0.7, a_ / max(0.02, b_)))
+        # one gain for all three channels, from brightness (2026-12-15: per-channel medians of a mostly black or
+        # one-colour picture are noise; [1.07, 0.88, 0.7] turned the Destroyer's grey hood tan, [1.08, 1.36, 1.4]
+        # bleached the red Pitfiend). Brightening keeps the hue.
+        _lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+        a_ = sorted(_lum(c) for c in _pp)[len(_pp) // 2]; b_ = sorted(_lum(c) for c in _tt)[len(_tt) // 2]
+        GAIN = [min(1.6, max(0.7, a_ / max(0.02, b_)))] * 3
     # how strong a colour may be: TRELLIS.2 sometimes bakes a colour far stronger than anything in the picture (the
     # Trash Hag's slate cloak came out strong teal, 2026-12-15). Texture colours are capped at the picture's own 95th
     # saturation (dark pixels left out: their hue is noise), so a signal colour the picture shows keeps its strength.
