@@ -294,6 +294,20 @@ if "--picture" in args and "--texture-only" not in args:
         # bleached the red Pitfiend). Brightening keeps the hue.
         _lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
         a_ = sorted(_lum(c) for c in _pp)[len(_pp) // 2]; b_ = sorted(_lum(c) for c in _tt)[len(_tt) // 2]
+        # the texture's brightness where the picture looks: rays from the picture's side onto the model (the whole
+        # texture sheet also holds its unused padding and the hidden underside, 2026-12-15)
+        _sv = []
+        _ac = [v.co.dot(ACROSS) for v in rest.verts]; _a0, _a1 = min(_ac), max(_ac)
+        for gz in range(40):
+            for ga in range(40):
+                o_ = ACROSS * (_a0 + (ga + 0.5) / 40 * (_a1 - _a0)) - INTO * 20 + Vector((0, 0, (gz + 0.5) / 40 * HEIGHT))
+                h_ = tree.ray_cast(o_, INTO)
+                if h_[0] is not None:
+                    _sv.append(_lum(paint(h_[0], h_[2], TEX)))
+        if len(_sv) >= 100:
+            b2_ = sorted(_sv)[len(_sv) // 2]
+            print("texture brightness: whole sheet", round(b_, 3), "seen surface", round(b2_, 3), "picture", round(a_, 3))
+            b_ = b2_
         GAIN = [min(1.6, max(0.7, a_ / max(0.02, b_)))] * 3
     # how strong a colour may be: TRELLIS.2 sometimes bakes a colour far stronger than anything in the picture (the
     # Trash Hag's slate cloak came out strong teal, 2026-12-15). Texture colours are capped at the picture's own 95th
