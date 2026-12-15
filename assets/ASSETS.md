@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-1902 items. Per kind: picture 569, 3D model (before cubes) 297, cube model 1022, sound 2, animation 12.
+1910 items. Per kind: picture 569, 3D model (before cubes) 302, cube model 1025, sound 2, animation 12.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1917,6 +1917,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0242 |  | vulture_raider_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0243 |  | vulture_raider_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0244 |  | vulture_raider_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0300 | ASH-IMG-0241 | vulture_raider_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0301 | ASH-IMG-0242 | vulture_raider_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0302 | ASH-IMG-0244 | vulture_raider_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1104 | ASH-MDL-0300 | vulture_raider_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1105 | ASH-MDL-0301 | vulture_raider_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1106 | ASH-MDL-0302 | vulture_raider_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / wasteland_commando
 
@@ -2122,9 +2128,11 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0266 | ASH-IMG-0196 | trash_hag_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0267 | ASH-IMG-0197 | trash_hag_2.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0268 | ASH-IMG-0198 | trash_hag_3.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0740 | ASH-MDL-0266 | trash_hag_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0741 | ASH-MDL-0267 | trash_hag_2.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0742 | ASH-MDL-0268 | trash_hag_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-MDL-0298 | ASH-IMG-0198 | trash_hag_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0299 | ASH-IMG-0197 | trash_hag_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1101 | ASH-MDL-0298 | trash_hag_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1102 | ASH-MDL-0299 | trash_hag_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1103 | ASH-MDL-0266 | trash_hag_1.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / vulture_outlaw
 
