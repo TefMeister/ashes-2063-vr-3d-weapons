@@ -16,7 +16,7 @@ opts = {}
 REMBG = "--rembg" in argv        # TRELLIS.2's background model: needs onnxruntime/BiRefNet weights, not on this PC yet
 if REMBG:
     argv.remove("--rembg")
-for key in ("--tol", "--cells", "--turn", "--trimfloor", "--break", "--pipe"):
+for key in ("--tol", "--cells", "--turn", "--trimfloor", "--break", "--pipe", "--dim"):
     if key in argv:
         i = argv.index(key); opts[key] = argv[i + 1]; del argv[i:i + 2]
 folder, mode = argv[0], argv[1]
@@ -38,6 +38,48 @@ def free_comfy():
                                headers={"Content-Type": "application/json"}), timeout=10)
     except Exception:
         pass
+
+
+# --dim <colour>: the enemy's signal colour made dimmer (Tefa 2026-12-15: "these colours have to be dimmer, not bright").
+# Only strong, saturated pixels of that hue (or, for white, bright colourless ones) are toned down, on the squared picture
+# the 3D step and the cube paint both read; skin and dull parts stay. A marker file keeps it from being done twice.
+DIM_HUES = {"yellow": (30, 72), "orange": (12, 34), "blue": (175, 250), "purple": (255, 315), "red": (345, 14), "green": (75, 160)}
+DIM_SAT, DIM_VAL = 0.55, 0.80          # saturation and brightness kept (white: brightness only)
+
+
+def dim(sq, colour):
+    import colorsys
+    marker = sq[:-4] + ".dimmed"
+    if os.path.exists(marker):
+        return 0
+    im = Image.open(sq).convert("RGB")
+    px = im.load()
+    w, h = im.size
+    n = 0
+    for y in range(h):
+        for x in range(w):
+            r, g, b = px[x, y]
+            if min(r, g, b) >= 254:
+                continue
+            hh, ss, vv = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            deg = hh * 360
+            if colour == "white":
+                hit = ss < 0.12 and vv > 0.82
+                if hit:
+                    vv *= 0.80
+            else:
+                lo, hi = DIM_HUES[colour]
+                inside = (lo <= deg <= hi) if lo < hi else (deg >= lo or deg <= hi)
+                hit = inside and ss > 0.55 and vv > 0.45
+                if hit:
+                    ss *= DIM_SAT; vv *= DIM_VAL
+            if hit:
+                rr, gg, bb = colorsys.hsv_to_rgb(hh, ss, vv)
+                px[x, y] = (int(rr * 255), int(gg * 255), int(bb * 255)); n += 1
+    im.save(sq)
+    open(marker, "w").write(colour)
+    print("dim", os.path.basename(sq), colour, n, "pixels", flush=True)
+    return n
 
 
 def unbar(pic):
@@ -76,9 +118,14 @@ for n in names:
         src = unbar(os.path.join(folder, n + ".png"))
         subprocess.run([sys.executable, os.path.join(COMFY, "prep_square.py"), src,
                         os.path.join(folder, n + "_sq.png")] + ([opts["--tol"]] if "--tol" in opts else []), check=True)
+        mk = os.path.join(folder, n + "_sq.dimmed")
+        if os.path.exists(mk):
+            os.remove(mk)                                        # a fresh squared picture: not dimmed yet
     # the soft floor shadow out (tools/cut_shadow.py; the white flood leaves a shadow that legs close in)
     subprocess.run([sys.executable, os.path.join(REPO, "tools", "cut_shadow.py"), os.path.join(folder, n + "_sq.png"),
                     os.path.join(folder, n + "_sq.png")], check=True)
+    if "--dim" in opts:
+        dim(os.path.join(folder, n + "_sq.png"), opts["--dim"])
 PIPE = opts.get("--pipe", "1024_cascade")
 SPOOL = os.path.join(os.path.dirname(os.path.abspath(folder)), "..", "_trellis_spool")
 SPOOL = os.path.abspath(os.path.join(r"D:\Ashes 2063\3D blender\overnight 2026-12-15", "_trellis_spool"))
@@ -149,7 +196,7 @@ for n in names:
     with open(os.path.join(out, n + ".recipe.json"), "w", encoding="utf-8") as f:
         json.dump({"made_by": maker, "from_file": glb, "mode": mode,
                    "height_m" if mode == "enemy" else "length": height if mode == "enemy" else length,
-                   "paint": cut, "picture": cut, "options": {k: opts[k] for k in opts if k not in ("--tol", "--pipe")},
+                   "paint": cut, "picture": cut, "options": {k: opts[k] for k in opts if k not in ("--tol", "--pipe", "--dim")}, "dimmed": opts.get("--dim"),
                    "date": time.strftime("%Y-%m-%d")}, f, indent=1)
     done.append(n)
     print(n, "OK", f"{time.time() - t0:.0f}s", flush=True)

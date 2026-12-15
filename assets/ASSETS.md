@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-1866 items. Per kind: picture 533, 3D model (before cubes) 297, cube model 1022, sound 2, animation 12.
+1894 items. Per kind: picture 561, 3D model (before cubes) 297, cube model 1022, sound 2, animation 12.
 
 ## ashes blaster sprite / sharp / export
 
@@ -2059,9 +2059,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0256 | ASH-IMG-0164 | ripper_corporal_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0257 | ASH-IMG-0165 | ripper_corporal_2.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0258 | ASH-IMG-0167 | ripper_corporal_4.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-MDL-0275 | ASH-IMG-0167 | ripper_corporal_4.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
-| ASH-MDL-0276 | ASH-IMG-0165 | ripper_corporal_2.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
-| ASH-MDL-0277 | ASH-IMG-0164 | ripper_corporal_1.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
+| ASH-MDL-0275 | ASH-IMG-0167 | ripper_corporal_4_2.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
+| ASH-MDL-0276 | ASH-IMG-0165 | ripper_corporal_2_2.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
+| ASH-MDL-0277 | ASH-IMG-0164 | ripper_corporal_1_2.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
 | ASH-CUB-0813 | ASH-MDL-0275 | ripper_corporal_4.md3 | Voxel CubeKit (cube_enemy.py) |
 | ASH-CUB-0814 | ASH-MDL-0276 | ripper_corporal_2.md3 | Voxel CubeKit (cube_enemy.py) |
 | ASH-CUB-0815 | ASH-MDL-0277 | ripper_corporal_1.md3 | Voxel CubeKit (cube_enemy.py) |
@@ -2228,6 +2228,33 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0448 |  | choka_tom_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0450 |  | choka_tom_4.png | ComfyUI FLUX.1 schnell fp8 |
 
+## overnight 2026-12-15 / hard reset / cqb_commando_mg
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0561 |  | cqb_commando_mg_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0562 |  | cqb_commando_mg_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0563 |  | cqb_commando_mg_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0564 |  | cqb_commando_mg_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / hard reset / cqb_commando_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0569 |  | cqb_commando_rifle_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0570 |  | cqb_commando_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0571 |  | cqb_commando_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0572 |  | cqb_commando_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / hard reset / cqb_support_mg
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0557 |  | cqb_support_mg_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0558 |  | cqb_support_mg_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0559 |  | cqb_support_mg_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0560 |  | cqb_support_mg_4.png | ComfyUI FLUX.1 schnell fp8 |
+
 ## overnight 2026-12-15 / hard reset / cqb_support_rifle
 
 | ID | from | file | made by |
@@ -2287,6 +2314,24 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0524 |  | hush_puppy_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0526 |  | hush_puppy_4.png | ComfyUI FLUX.1 schnell fp8 |
 
+## overnight 2026-12-15 / hard reset / hyper_blaster
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0577 |  | hyper_blaster_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0578 |  | hyper_blaster_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0579 |  | hyper_blaster_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0580 |  | hyper_blaster_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / hard reset / marksman_commando_mg
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0565 |  | marksman_commando_mg_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0566 |  | marksman_commando_mg_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0567 |  | marksman_commando_mg_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0568 |  | marksman_commando_mg_4.png | ComfyUI FLUX.1 schnell fp8 |
+
 ## overnight 2026-12-15 / hard reset / marksman_commando_rifle
 
 | ID | from | file | made by |
@@ -2296,6 +2341,15 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0551 |  | marksman_commando_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0552 |  | marksman_commando_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
 
+## overnight 2026-12-15 / hard reset / marksman_support_mg
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0553 |  | marksman_support_mg_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0554 |  | marksman_support_mg_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0555 |  | marksman_support_mg_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0556 |  | marksman_support_mg_4.png | ComfyUI FLUX.1 schnell fp8 |
+
 ## overnight 2026-12-15 / hard reset / marksman_support_rifle
 
 | ID | from | file | made by |
@@ -2304,6 +2358,15 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0546 |  | marksman_support_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0547 |  | marksman_support_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0548 |  | marksman_support_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / hard reset / mega_blaster
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0573 |  | mega_blaster_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0574 |  | mega_blaster_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0575 |  | mega_blaster_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0576 |  | mega_blaster_4.png | ComfyUI FLUX.1 schnell fp8 |
 
 ## overnight 2026-12-15 / hard reset / mordekai
 

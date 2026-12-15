@@ -196,7 +196,15 @@ picture; the remake is in the queue. Its cube model in `cubes\` is still the one
 The ripper, gasbag, nursery, roach, hag and haunt cube models were built before two clean-up fixes; their rebuild
 (cubes only, 3D kept) is in the queue too.
 
-### Colours for new weapon types (Tefa's yes needed)
+### Colours for new weapon types: Tefa's answer 2026-12-15 morning
+*"no green should stay green, but these colours have to be dimmer, not bright"*: the 9mm thug keeps his green
+mohawk; the five new colours stay but dimmer. Done with `tools/overnight_make.py --dim <colour>` (strong, saturated
+pixels of that hue kept at 55 % saturation and 80 % brightness; white to 80 % brightness), on the picture before the 3D
+step. Jobs for the Raider, Destroyer, New Guard, Searchlight Vulture and the Black Water four and Choka Tom carry it;
+the Ripper Corporals and the new 9mm thugs (made bright) are set aside and remade dimmed. Red and green were not
+named: still bright until Tefa says.
+
+(The question as asked:)
 9mm pistol YELLOW, machine pistol ORANGE, rifle BLUE, crossbow PURPLE, flamethrower WHITE (shotgun RED and revolver
 GREEN are Tefa's). The existing 9mm Vulture Thug wears a GREEN mohawk (the revolver colour): recolour?
 
