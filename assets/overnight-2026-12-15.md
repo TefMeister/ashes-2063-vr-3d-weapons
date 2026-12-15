@@ -97,6 +97,29 @@ Rifle/MG), Twin Boltcaster, Power Boltcaster. Mega-Blaster and Hyper-Blaster: th
 Last, if time is left: Afterglow's story fighters (Walker, Larry, Jack Miller, Badlands Sheriff, Porcelain, General
 Gray). Friendly townsfolk are not enemies and are not in tonight's job.
 
+## Checked against the game's own sprites (tools/enemy_refs.py; the variant guns from TEXTURES.txt)
+
+Tefa mid-night: *"prioritize accuracy and attention to detail over speed"*. Every enemy and gun prompt was checked
+against the game's own pictures first (pictures kept on this PC in `overnight 2026-12-15\game refs\`). Where the
+Desktop list was wrong:
+- **Motopunk (RivalRiderOne)** rides a big tan dog-beast, not a motorcycle.
+- **Vinaya** is pink-skinned with brown dreadlocks, a ragged brown dress and a magenta energy glow (not a see-through
+  glowing woman).
+- **Lucy** and the **rogue bug dogs (Minilucy)** were missing from the list: a huge muscular tan mastiff-beast with a
+  machine strapped on its back; the bug dogs are the same sprite at 0.8 size, so they share Lucy's three looks.
+- **Gasbag Colony** is Afterglow's GasBagNursery class (CLNY): a tan sac mass with a body sunk in its front.
+- **AEGIS turret** is khaki, not grey. **Crawling Empty** has a dragging yellow worm tail for legs.
+- **Black Water men** already wear colours in the game (Collector rust shoulder, Bully red trousers and mask, Assassin
+  green scarf); tonight's looks follow Tefa's weapon-colour rule instead (pistol YELLOW, shotgun RED, crossbow PURPLE).
+- **Afterglow gun upgrades**, from their in-hand sprites: the Bladed and Desert Pump have the blade at the muzzle (the
+  Desert Pump in tan-white camo); the Super and SuperDuper Sawed-off are triple barrels, the SuperDuper with brass
+  rods; the Heavy Rifle and Wasteland Commando are carry-handle assault rifles (the Commando with a flag patch), not a
+  bipod drum rifle and a grenade-launcher carbine; the Master Blaster Mk2/Mk3 have a blue tank, a red valve wheel and a
+  pressure gauge (Mk3 a coil spring round the nozzle), not two and three tanks; the P.I.G.s are grey meat-processing
+  machines with a rusty drum (Barbecue: a grill cage and twin nozzles; Turbo: an orange hose and a pink canister), not
+  pink pigs; the Lazers are sleek blue-black ray guns with a green line (Super: magenta chevrons); the SmackHammer has
+  a spiral drill bit, the Got-Your-BackHammer adds an orange tank on its side; the Gold Crow-bar is orange-gold.
+
 ## Picture prompts
 
 Enemies: the Desktop list's description, each look changed (hair, clothes, build) with the signal colour worn clearly,

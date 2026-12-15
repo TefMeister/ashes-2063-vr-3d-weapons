@@ -18,6 +18,7 @@ clean() returns the new cell set and the cells added; the builder colours added 
 
 LOOSE_SHARE = 0.03       # a group of cells smaller than this share of the biggest group is a loose bit
 SMALL_HOLE = 6           # an opening of at most this many cells (in its view) is filled without the picture's word
+BLIND_DEPTH = 4          # ... and only if the model round it is at most this many cells deep there
 MATCH_MIN = 0.72         # the picture is trusted when its outline and the model's front outline overlap this much
 PIC_OBJECT_SHARE = 0.5   # an opening is filled when at least this share of its picture pixels are the object
 
@@ -148,6 +149,9 @@ def fill_openings(cells, depth_axis, mask=None):
         edge = {(x + dx, y + dy) for x, y in reg for dx, dy in N4 if (x + dx, y + dy) not in rs and (x + dx, y + dy) in cols}
         los = sorted(cols[e][0] for e in edge); his = sorted(cols[e][1] for e in edge)
         lo, hi = los[len(los) // 2], his[len(his) // 2]
+        if mask is None and hi - lo + 1 > BLIND_DEPTH:
+            continue             # without the picture's word only a hole through a thin wall is filled (2026-12-15: a
+                                 # gap seen from above on the thin Haunt filled head to foot, a line through the body)
         for x, y in reg:
             for d in range(lo, hi + 1):
                 c = [0, 0, 0]; c[a], c[b], c[depth_axis] = x, y, d
