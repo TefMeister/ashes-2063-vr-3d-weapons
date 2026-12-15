@@ -407,9 +407,38 @@ _above = {(c[0], c[1]) for c in cells if _k0 + FLOOR_LAYERS <= c[2] < _k0 + FLOO
 _cut = [c for c, rgb in cells.items() if c[2] < _k0 + FLOOR_LAYERS and (
         ((c[0], c[1]) not in _above and sum(rgb) / 3 > PALE and max(rgb) - min(rgb) < 60)
         or (sum(rgb) / 3 > NEAR_WHITE and max(rgb) - min(rgb) < 40))]       # near-white: a shadow plate even under the body
+# any colour (2026-12-15: Major Meltdown's trucks stood on dark shadow slabs): a flat patch in the bottom layers with
+# nothing of the body above it, at least PLATE_MIN columns and PLATE_SHARE of the footprint, is a floor plate; a boot
+# toe or a claw tip sticking out is a few columns and stays
+PLATE_MIN, PLATE_SHARE = 12, 0.03
+# a slab big enough to be nothing but floor (a quarter of the footprint) is cut through four layers: its edge curls up
+# (Meltdown 4's rim); smaller plates only through the bottom two, so boot soles and paws stay (four layers took them)
+BIG_SLAB_SHARE, BIG_SLAB_LAYERS = 0.25, 4
+_cutset = set(_cut)
+_foot = len({(c[0], c[1]) for c in cells})
+_plates = 0
+for _layers, _share in ((FLOOR_LAYERS, PLATE_SHARE), (BIG_SLAB_LAYERS, BIG_SLAB_SHARE)):
+    _abv = {(c[0], c[1]) for c in cells if _k0 + _layers <= c[2] < _k0 + _layers + FLOOR_LOOK_UP}
+    _flat = {(c[0], c[1]) for c in cells if c[2] < _k0 + _layers and c not in _cutset and (c[0], c[1]) not in _abv}
+    _seen = set()
+    for st in _flat:
+        if st in _seen:
+            continue
+        comp, todo = [], [st]
+        _seen.add(st)
+        while todo:
+            q = todo.pop(); comp.append(q)
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nq = (q[0] + d[0], q[1] + d[1])
+                if nq in _flat and nq not in _seen:
+                    _seen.add(nq); todo.append(nq)
+        if len(comp) >= max(PLATE_MIN, _share * _foot):
+            cs = set(comp); _plates += 1
+            add = [c for c in cells if c[2] < _k0 + _layers and (c[0], c[1]) in cs and c not in _cutset]
+            _cut += add; _cutset.update(add)
 for c in _cut:
     del cells[c]
-print("floor plate cells cut", len(_cut))
+print("floor plate cells cut", len(_cut), "(flat plates of any colour:", _plates, ")")
 # clean-up (Tefa 2026-12-15): loose bits away, openings the reference picture shows as solid and shut-in cavities filled
 # (kit/cube_clean.py); --picture <prep_square picture> is the reference; --noclean skips it
 ADDED = set()
