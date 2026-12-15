@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-1792 items. Per kind: picture 489, 3D model (before cubes) 295, cube model 994, sound 2, animation 12.
+1862 items. Per kind: picture 529, 3D model (before cubes) 297, cube model 1022, sound 2, animation 12.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1147,6 +1147,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-1070 |  | m2_michonne_ultra_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1071 |  | m2_michonne_ultra_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1072 |  | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1073 |  | m2_michonne_ultra_ep1_mech.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_military_rifle
 
@@ -1155,6 +1156,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0124 |  | m2_military_rifle_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0125 |  | m2_military_rifle_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0126 |  | m2_military_rifle_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-1074 |  | m2_military_rifle_afterglow_body.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_modular_rifle
 
@@ -1163,6 +1165,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0127 |  | m2_modular_rifle_hardreset_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0128 |  | m2_modular_rifle_hardreset_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0129 |  | m2_modular_rifle_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-1075 |  | m2_modular_rifle_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-1076 |  | m2_modular_rifle_hardreset_mech.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_pipe_bomb
 
@@ -1171,6 +1175,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0188 |  | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0189 |  | m2_pipe_bomb_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-0190 |  | m2_pipe_bomb_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-1077 |  | m2_pipe_bomb_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-1078 |  | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1079 |  | m2_pipe_bomb_hardreset_body.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_police_pistol
 
@@ -1179,6 +1186,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0182 |  | m2_police_pistol_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-0183 |  | m2_police_pistol_hardreset_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0184 |  | m2_police_pistol_hardreset_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1080 |  | m2_police_pistol_hardreset_body.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_pump_shotgun
 
@@ -1190,6 +1198,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0167 |  | m2_pump_shotgun_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0168 |  | m2_pump_shotgun_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-0169 |  | m2_pump_shotgun_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1081 |  | m2_pump_shotgun_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-1082 |  | m2_pump_shotgun_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1083 |  | m2_pump_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1084 |  | m2_pump_shotgun_ep1_mech.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_revolver
 
@@ -1201,6 +1213,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0116 |  | m2_revolver_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0117 |  | m2_revolver_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0118 |  | m2_revolver_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-1085 |  | m2_revolver_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-1086 |  | m2_revolver_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1087 |  | m2_revolver_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1088 |  | m2_revolver_ep1_mech.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_sawn_off
 
@@ -1212,6 +1228,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0136 |  | m2_sawn_off_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-0137 |  | m2_sawn_off_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0138 |  | m2_sawn_off_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1089 |  | m2_sawn_off_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-1090 |  | m2_sawn_off_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1091 |  | m2_sawn_off_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1092 |  | m2_sawn_off_ep1_mech.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_silenced_mp
 
@@ -1223,6 +1243,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0393 |  | m2_silenced_mp_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0394 |  | m2_silenced_mp_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0395 |  | m2_silenced_mp_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-1093 |  | m2_silenced_mp_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-1094 |  | m2_silenced_mp_afterglow_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1095 |  | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1096 |  | m2_silenced_mp_ep1_mech.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / pk3 / lantern
 
@@ -1234,6 +1258,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0110 |  | m2_lantern_core.md3 | Voxel CubeKit |
 | ASH-CUB-0111 |  | m2_lantern_bolts.md3 | Voxel CubeKit |
 | ASH-CUB-0112 |  | cube_left_hand.md3 | Voxel CubeKit |
+| ASH-CUB-1097 |  | cube_left_hand.md3 | Voxel CubeKit |
+| ASH-CUB-1098 |  | m2_lantern_body.md3 | Voxel CubeKit |
 
 ## misc / 9mm Autoloader
 
@@ -2001,6 +2027,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0238 |  | pitfiend_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0239 |  | pitfiend_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0240 |  | pitfiend_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0297 | ASH-IMG-0237 | pitfiend_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1100 | ASH-MDL-0297 | pitfiend_1.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / rad_roach
 
@@ -2076,6 +2104,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0234 |  | savage_cannibal_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0235 |  | savage_cannibal_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0236 |  | savage_cannibal_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0296 | ASH-IMG-0235 | savage_cannibal_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1099 | ASH-MDL-0296 | savage_cannibal_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / trash_hag
 
@@ -2198,6 +2228,15 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0448 |  | choka_tom_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0450 |  | choka_tom_4.png | ComfyUI FLUX.1 schnell fp8 |
 
+## overnight 2026-12-15 / hard reset / cqb_support_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0541 |  | cqb_support_rifle_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0542 |  | cqb_support_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0543 |  | cqb_support_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0544 |  | cqb_support_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
+
 ## overnight 2026-12-15 / hard reset / empty
 
 | ID | from | file | made by |
@@ -2216,14 +2255,24 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0354 |  | empty_crawling_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0357 |  | empty_crawling_4.png | ComfyUI FLUX.1 schnell fp8 |
 
+## overnight 2026-12-15 / hard reset / hammer_bar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0504 |  | hammer_bar_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0505 |  | hammer_bar_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0506 |  | hammer_bar_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0507 |  | hammer_bar_4.png | ComfyUI FLUX.1 schnell fp8 |
+
 ## overnight 2026-12-15 / hard reset / hicap_pistol
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-IMG-0496 |  | hicap_pistol_1.png | ComfyUI FLUX.1 schnell fp8 |
-| ASH-IMG-0497 |  | hicap_pistol_2.png | ComfyUI FLUX.1 schnell fp8 |
-| ASH-IMG-0498 |  | hicap_pistol_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0499 |  | hicap_pistol_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0509 |  | hicap_pistol_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0511 |  | hicap_pistol_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0513 |  | hicap_pistol_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0518 |  | hicap_pistol_4.png | ComfyUI FLUX.1 schnell fp8 |
 
 ## overnight 2026-12-15 / hard reset / hush_puppy
 
@@ -2233,6 +2282,19 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0501 |  | hush_puppy_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0502 |  | hush_puppy_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0503 |  | hush_puppy_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0520 |  | hush_puppy_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0522 |  | hush_puppy_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0524 |  | hush_puppy_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0526 |  | hush_puppy_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / hard reset / marksman_support_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0545 |  | marksman_support_rifle_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0546 |  | marksman_support_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0547 |  | marksman_support_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0548 |  | marksman_support_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
 
 ## overnight 2026-12-15 / hard reset / mordekai
 
@@ -2259,6 +2321,11 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0484 |  | possessor_worm_1.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0485 |  | possessor_worm_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0486 |  | possessor_worm_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0515 |  | hicap_pistol_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0516 |  | hicap_pistol_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0517 |  | hicap_pistol_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0533 |  | rapid_action_shotgun_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0534 |  | rapid_action_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
 
 ## overnight 2026-12-15 / hard reset / possessor_worm
 
@@ -2270,6 +2337,17 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0482 |  | possessor_worm_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0487 |  | possessor_worm_4.png | ComfyUI FLUX.1 schnell fp8 |
 
+## overnight 2026-12-15 / hard reset / rapid_action_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0512 |  | rapid_action_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0514 |  | rapid_action_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0529 |  | rapid_action_shotgun_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0531 |  | rapid_action_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0535 |  | rapid_action_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0537 |  | rapid_action_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
+
 ## overnight 2026-12-15 / hard reset / searchlight_vulture
 
 | ID | from | file | made by |
@@ -2279,6 +2357,24 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0332 |  | searchlight_vulture_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0335 |  | searchlight_vulture_4.png | ComfyUI FLUX.1 schnell fp8 |
 
+## overnight 2026-12-15 / hard reset / stacked_hunter_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0519 |  | stacked_hunter_shotgun_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0521 |  | stacked_hunter_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0523 |  | stacked_hunter_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0525 |  | stacked_hunter_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / hard reset / stacked_tactical_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0536 |  | stacked_tactical_shotgun_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0538 |  | stacked_tactical_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0539 |  | stacked_tactical_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0540 |  | stacked_tactical_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
+
 ## overnight 2026-12-15 / hard reset / suppressed_pistol
 
 | ID | from | file | made by |
@@ -2287,6 +2383,15 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0493 |  | suppressed_pistol_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0494 |  | suppressed_pistol_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0495 |  | suppressed_pistol_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / hard reset / tactical_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0527 |  | tactical_shotgun_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0528 |  | tactical_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0530 |  | tactical_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0532 |  | tactical_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
 
 ## overnight 2026-12-15 / hard reset / the_hammer
 
