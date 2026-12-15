@@ -47,7 +47,12 @@ def free_comfy():
 # Only strong, saturated pixels of that hue (or, for white, bright colourless ones) are toned down, on the squared picture
 # the 3D step and the cube paint both read; skin and dull parts stay. A marker file keeps it from being done twice.
 DIM_HUES = {"yellow": (30, 72), "orange": (12, 34), "blue": (175, 250), "purple": (255, 315), "red": (345, 14), "green": (75, 160)}
-DIM_SAT, DIM_VAL = 0.55, 0.80          # saturation and brightness kept (white: brightness only)
+# how much colour strength and brightness each signal colour keeps (2026-12-15 afternoon, Tefa on the swatches: red,
+# white, blue, purple and green "darker" (the first 0.55 / 0.80 made pastels: red came out pink); yellow and orange
+# darker "looks almost brown, needs to look like dark yellow, same with orange": full strength, more brightness)
+DIM_RECIPE = {"red": (0.9, 0.55), "green": (0.9, 0.55), "blue": (0.9, 0.55), "purple": (0.9, 0.55),
+              "yellow": (1.0, 0.80), "orange": (1.0, 0.80)}
+DIM_WHITE = 0.62                       # white: brightness only
 
 
 def dim(sq, colour):
@@ -69,13 +74,13 @@ def dim(sq, colour):
             if colour == "white":
                 hit = ss < 0.12 and vv > 0.82
                 if hit:
-                    vv *= 0.80
+                    vv *= DIM_WHITE
             else:
                 lo, hi = DIM_HUES[colour]
                 inside = (lo <= deg <= hi) if lo < hi else (deg >= lo or deg <= hi)
                 hit = inside and ss > 0.55 and vv > 0.45
                 if hit:
-                    ss *= DIM_SAT; vv *= DIM_VAL
+                    ss = min(1.0, ss * DIM_RECIPE[colour][0]); vv *= DIM_RECIPE[colour][1]
             if hit:
                 rr, gg, bb = colorsys.hsv_to_rgb(hh, ss, vv)
                 px[x, y] = (int(rr * 255), int(gg * 255), int(bb * 255)); n += 1
