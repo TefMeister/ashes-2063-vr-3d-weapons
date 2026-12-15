@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-1894 items. Per kind: picture 561, 3D model (before cubes) 297, cube model 1022, sound 2, animation 12.
+1902 items. Per kind: picture 569, 3D model (before cubes) 297, cube model 1022, sound 2, animation 12.
 
 ## ashes blaster sprite / sharp / export
 
@@ -2409,6 +2409,15 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0482 |  | possessor_worm_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0487 |  | possessor_worm_4.png | ComfyUI FLUX.1 schnell fp8 |
 
+## overnight 2026-12-15 / hard reset / power_boltcaster
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0585 |  | power_boltcaster_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0586 |  | power_boltcaster_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0587 |  | power_boltcaster_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0588 |  | power_boltcaster_4.png | ComfyUI FLUX.1 schnell fp8 |
+
 ## overnight 2026-12-15 / hard reset / rapid_action_shotgun
 
 | ID | from | file | made by |
@@ -2473,6 +2482,15 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0438 |  | the_hammer_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0440 |  | the_hammer_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0442 |  | the_hammer_4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## overnight 2026-12-15 / hard reset / twin_boltcaster
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0581 |  | twin_boltcaster_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0582 |  | twin_boltcaster_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0583 |  | twin_boltcaster_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0584 |  | twin_boltcaster_4.png | ComfyUI FLUX.1 schnell fp8 |
 
 ## overnight 2026-12-15 / hard reset / withered
 
