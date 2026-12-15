@@ -99,6 +99,19 @@ def _side_profile(xz, bins=32):
 if "--paint" in args and "--turn" not in args and "--paint-front" not in args:
     _xs = [v.co.x for v in bm.verts]; _ys = [v.co.y for v in bm.verts]
     _along_y = max(_ys) - min(_ys) > 1.5 * (max(_xs) - min(_xs))
+    # the long axis at any angle (2026-12-15: the Turbo P.I.G., pictured three-quarter on, came back lying diagonally,
+    # 27.8 long and 40 deep): a model lying 20-70 degrees off is turned to lie across, and its three-quarter picture
+    # is not painted on (it would smear across a side-on model); it keeps its own colours
+    _mx, _my = sum(_xs) / len(_xs), sum(_ys) / len(_ys)
+    _sxx = sum((x - _mx) ** 2 for x in _xs); _syy = sum((y - _my) ** 2 for y in _ys)
+    _sxy = sum((x - _mx) * (y - _my) for x, y in zip(_xs, _ys))
+    _axis = math.degrees(0.5 * math.atan2(2 * _sxy, _sxx - _syy))          # long axis from +x, -90..90
+    _tr, _det = _sxx + _syy, _sxx * _syy - _sxy * _sxy
+    _l1 = _tr / 2 + math.sqrt(max(0.0, _tr * _tr / 4 - _det)); _l2 = max(1e-9, _tr - _l1)
+    _diag = 20 < abs(_axis) < 70 and _l1 / _l2 > 1.5
+    _off = abs(_axis) >= 20 and _l1 / _l2 > 1.3              # lying off the picture's across: turned by its own axis
+    if _off:
+        _along_y = False
     _im = bpy.data.images.load(args[args.index("--paint") + 1])
     _w, _h = _im.size; _px = _im.pixels[:]
     bpy.data.images.remove(_im)
@@ -106,17 +119,17 @@ if "--paint" in args and "--turn" not in args and "--paint-front" not in args:
     _pp = _side_profile(_pic)
     _vs = list(bm.verts)[::3]
     _errs = {}
-    for _deg in ((90, -90) if _along_y else (0, 180)):
+    for _deg in ((90, -90) if _along_y else ((-_axis, 180 - _axis) if _off else (0, 180))):
         _R = __import__("mathutils").Matrix.Rotation(math.radians(_deg), 3, 'Z')
         _mp = _side_profile([((_R @ v.co).x, v.co.z) for v in _vs])
         _errs[_deg] = sum((a_ - b_) ** 2 for a_, b_ in zip(_pp, _mp))
-    if _along_y:
+    if _along_y or _off:
         _turn = min(_errs, key=_errs.get)
     else:
         _turn = 180 if _errs[180] < 0.7 * _errs[0] else 0
     if _turn:
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.radians(_turn), 3, 'Z'))
-    print("cube_prop: turned", _turn, "degrees to match the picture (outline errors", {k_: round(v_, 2) for k_, v_ in _errs.items()}, ")")
+    print("cube_prop: turned", round(_turn, 1), "degrees to match the picture (long axis", round(_axis, 1), "deg; outline errors", {round(k_, 1): round(v_, 2) for k_, v_ in _errs.items()}, ")")
 lo = Vector((min(v.co.x for v in bm.verts), min(v.co.y for v in bm.verts), min(v.co.z for v in bm.verts)))
 hi = Vector((max(v.co.x for v in bm.verts), max(v.co.y for v in bm.verts), max(v.co.z for v in bm.verts)))
 size = hi - lo
@@ -158,7 +171,9 @@ def outer_hit(p):
 # laid on the model's front from the front and, mirrored, on its back, so a label reads from both sides; where the
 # picture shows background (silhouette edges) the model's own texture is used.
 PAINT = None
-if "--paint" in args:
+if "--paint" in args and globals().get("_diag"):
+    print("cube_prop: the picture is three-quarter on (model lay", round(_axis), "degrees off): not painted, own colours")
+if "--paint" in args and not globals().get("_diag"):
     _pim = bpy.data.images.load(os.path.abspath(args[args.index("--paint") + 1]))
     _pw, _ph = _pim.size
     _ppx = list(_pim.pixels[:])
