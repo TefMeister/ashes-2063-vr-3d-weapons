@@ -91,27 +91,32 @@ def _side_profile(xz, bins=32):
     return [v / m for v in h]
 
 
-# a side picture (--paint, no --turn, painted from -y): the model's length must run across the picture. TRELLIS.2 now
-# and then hands back a gun lying along y (2026-12-15: the Custom Revolver's picture was painted onto its muzzle end).
-# It is turned a quarter round, the way whose outline seen from -y matches the picture's (grip left, muzzle right).
+# a side picture (--paint, no --turn, painted from -y): the model's length must run across the picture, the same way
+# round. TRELLIS.2 now and then hands back a gun lying along y (2026-12-15: the Custom Revolver's picture was painted
+# onto its muzzle end) or turned half round (the Master Blaster Mk II: nozzle right where the picture has it left, so
+# the picture went onto its far side). Of the two turns that lay it across (0/180 or +90/-90) the one whose outline
+# seen from -y matches the picture's height profile is kept; 0 unless 180 is clearly better.
 if "--paint" in args and "--turn" not in args and "--paint-front" not in args:
     _xs = [v.co.x for v in bm.verts]; _ys = [v.co.y for v in bm.verts]
-    if max(_ys) - min(_ys) > 1.5 * (max(_xs) - min(_xs)):
-        _im = bpy.data.images.load(args[args.index("--paint") + 1])
-        _w, _h = _im.size; _px = _im.pixels[:]
-        bpy.data.images.remove(_im)
-        _pic = [(x, y) for y in range(0, _h, 3) for x in range(0, _w, 3) if min(_px[(y * _w + x) * 4:(y * _w + x) * 4 + 3]) < 245 / 255]
-        _pp = _side_profile(_pic)
-        _best = None
-        for _deg in (90, -90):
-            _R = __import__("mathutils").Matrix.Rotation(math.radians(_deg), 3, 'Z')
-            _mp = _side_profile([((_R @ v.co).x, v.co.z) for v in list(bm.verts)[::3]])
-            _err = sum((a_ - b_) ** 2 for a_, b_ in zip(_pp, _mp))
-            if _best is None or _err < _best[1]:
-                _best = (_deg, _err)
-        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.radians(_best[0]), 3, 'Z'))
-        print("cube_prop: the model lay along y, turned", _best[0], "degrees to lie across the picture (outline error",
-              round(_best[1], 2), ")")
+    _along_y = max(_ys) - min(_ys) > 1.5 * (max(_xs) - min(_xs))
+    _im = bpy.data.images.load(args[args.index("--paint") + 1])
+    _w, _h = _im.size; _px = _im.pixels[:]
+    bpy.data.images.remove(_im)
+    _pic = [(x, y) for y in range(0, _h, 3) for x in range(0, _w, 3) if min(_px[(y * _w + x) * 4:(y * _w + x) * 4 + 3]) < 245 / 255]
+    _pp = _side_profile(_pic)
+    _vs = list(bm.verts)[::3]
+    _errs = {}
+    for _deg in ((90, -90) if _along_y else (0, 180)):
+        _R = __import__("mathutils").Matrix.Rotation(math.radians(_deg), 3, 'Z')
+        _mp = _side_profile([((_R @ v.co).x, v.co.z) for v in _vs])
+        _errs[_deg] = sum((a_ - b_) ** 2 for a_, b_ in zip(_pp, _mp))
+    if _along_y:
+        _turn = min(_errs, key=_errs.get)
+    else:
+        _turn = 180 if _errs[180] < 0.7 * _errs[0] else 0
+    if _turn:
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.radians(_turn), 3, 'Z'))
+    print("cube_prop: turned", _turn, "degrees to match the picture (outline errors", {k_: round(v_, 2) for k_, v_ in _errs.items()}, ")")
 lo = Vector((min(v.co.x for v in bm.verts), min(v.co.y for v in bm.verts), min(v.co.z for v in bm.verts)))
 hi = Vector((max(v.co.x for v in bm.verts), max(v.co.y for v in bm.verts), max(v.co.z for v in bm.verts)))
 size = hi - lo
