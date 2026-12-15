@@ -80,6 +80,35 @@ for n in names:
     subprocess.run([sys.executable, os.path.join(REPO, "tools", "cut_shadow.py"), os.path.join(folder, n + "_sq.png"),
                     os.path.join(folder, n + "_sq.png")], check=True)
 PIPE = opts.get("--pipe", "1024_cascade")
+SPOOL = os.path.join(os.path.dirname(os.path.abspath(folder)), "..", "_trellis_spool")
+SPOOL = os.path.abspath(os.path.join(r"D:\Ashes 2063\3D blender\overnight 2026-12-15", "_trellis_spool"))
+
+
+def server_alive():
+    try:
+        return time.time() - float(open(os.path.join(SPOOL, "alive")).read()) < 30
+    except Exception:
+        return False
+
+
+if server_alive() and not REMBG:
+    # hand the models to the running TRELLIS.2 server (tools/trellis2_batch.py --serve), loaded once for the night
+    for n in names:
+        glb = os.path.join(folder, n + ".glb")
+        if os.path.exists(glb):
+            continue
+        tag = f"{time.time():.3f}_{n}"
+        tmp = os.path.join(SPOOL, tag + ".tmp")
+        open(tmp, "w", encoding="utf-8").write(f"{os.path.join(folder, n + '_sq.png')}\n{glb}\n{PIPE}\n")
+        os.replace(tmp, os.path.join(SPOOL, tag + ".req"))
+        done = os.path.join(SPOOL, tag + ".done")
+        t0 = time.time()
+        while not os.path.exists(done):
+            if not server_alive() or time.time() - t0 > 1200:
+                print(n, "server gone or stuck: falling back to its own process", flush=True); break
+            time.sleep(3)
+        if os.path.exists(done):
+            print("server:", open(done).read(), flush=True); os.remove(done)
 for attempt in range(CRASH_RETRIES + 1):
     missing = [n for n in names if not os.path.exists(os.path.join(folder, n + ".glb"))]
     if not missing:

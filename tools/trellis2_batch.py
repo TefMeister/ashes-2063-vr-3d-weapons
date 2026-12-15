@@ -17,6 +17,9 @@ argv = sys.argv[1:]
 REMBG = "--rembg" in argv        # cut the object out with TRELLIS.2's own background model (BiRefNet), not by white:
 if REMBG:                        # a soft floor shadow closed in by legs survived the white flood and became a slab
     argv.remove("--rembg")       # (the rad roach, 2026-12-15); also writes <out>_cut.png, the cut-out on white
+SERVE = None                     # --serve <spool folder>: stay loaded and take requests (2026-12-15: every new process
+if "--serve" in argv:            # spent 70-130 s loading and warming up, an hour over the night's jobs)
+    i = argv.index("--serve"); SERVE = argv[i + 1]; del argv[i:i + 2]
 ptype = argv[0]
 pairs = list(zip(argv[1::2], argv[2::2]))
 SEED, FACES = 1, 200000
@@ -41,10 +44,40 @@ p = Trellis2ImageTo3DPipeline.from_pretrained(r"D:\TRELLIS2\ComfyUI\models\visua
 p.low_vram = True
 p.cuda()
 print(f"model ready {time.time()-t0:.0f}s", flush=True)
-for src, dst in pairs:
+def requests():
+    """Pairs from the command line, or, serving, from <spool>/*.req files (src, dst, pipeline per line), one at a time;
+    each answered with <name>.done (SAVED/FAILED line). A heartbeat file says the server is alive."""
+    if not SERVE:
+        yield from ((a, b, ptype, None) for a, b in pairs); return
+    os.makedirs(SERVE, exist_ok=True)
+    import threading
+
+    def beat():                  # alive all the time, also while one model takes minutes
+        while True:
+            open(os.path.join(SERVE, "alive"), "w").write(str(time.time()))
+            time.sleep(5)
+    threading.Thread(target=beat, daemon=True).start()
+    while True:
+        reqs = sorted(f for f in os.listdir(SERVE) if f.endswith(".req"))
+        if not reqs:
+            time.sleep(2); continue
+        r = os.path.join(SERVE, reqs[0])
+        try:
+            a, b, pt = open(r, encoding="utf-8").read().splitlines()[:3]
+        except Exception:
+            time.sleep(1); continue
+        os.remove(r)
+        yield a, b, pt, r[:-4] + ".done"
+
+
+for src, dst, pt, answer in requests():
     if os.path.exists(dst):
-        print("SKIP", dst, flush=True); continue
+        print("SKIP", dst, flush=True)
+        if answer:
+            open(answer, "w").write("SKIP " + dst)
+        continue
     t1 = time.time()
+    result = None
     try:
         img = Image.open(src)
         if REMBG:
@@ -68,16 +101,20 @@ for src, dst in pairs:
             alpha = ndimage.binary_erosion(alpha > 0, iterations=1).astype(np.uint8) * 255
             img = Image.fromarray(np.dstack([rgb.astype(np.uint8), alpha]), "RGBA")
             img.save(os.path.splitext(dst)[0] + "_input.png")
-        mesh = p.run(img, seed=SEED, preprocess_image=True, pipeline_type=ptype, pbar=Bar(), sampler="euler", use_tiled=False)[0]
+        mesh = p.run(img, seed=SEED, preprocess_image=True, pipeline_type=pt, pbar=Bar(), sampler="euler", use_tiled=False)[0]
         glb = o_voxel.postprocess.to_glb(vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs,
                                          coords=mesh.coords, attr_layout=mesh.layout, voxel_size=mesh.voxel_size,
                                          aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]], decimation_target=FACES,
                                          texture_size=2048, remesh=True, remesh_band=1, remesh_project=0, verbose=False)
         glb.export(dst, extension_webp=False)
-        print(f"SAVED {dst} in {time.time()-t1:.0f}s", flush=True)
+        result = f"SAVED {dst} in {time.time()-t1:.0f}s"
+        print(result, flush=True)
     except Exception as e:
-        print(f"FAILED {dst}: {e}", flush=True)
+        result = f"FAILED {dst}: {e}"
+        print(result, flush=True)
         traceback.print_exc()
+    if answer:
+        open(answer, "w").write(result)
     del_ = None
     torch.cuda.empty_cache()
 faulthandler.cancel_dump_traceback_later()
