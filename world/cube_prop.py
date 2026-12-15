@@ -76,6 +76,42 @@ if UP == "y":
     bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.pi / 2, 3, 'X'))
 if TURN:
     bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.radians(TURN), 3, 'Z'))
+
+
+def _side_profile(xz, bins=32):
+    """height of the object in each of <bins> columns across its length, scaled to its tallest column"""
+    x0, x1 = min(p_[0] for p_ in xz), max(p_[0] for p_ in xz)
+    lo_, hi_ = [None] * bins, [None] * bins
+    for x, z in xz:
+        b = min(bins - 1, int((x - x0) / max(1e-9, x1 - x0) * bins))
+        lo_[b] = z if lo_[b] is None else min(lo_[b], z)
+        hi_[b] = z if hi_[b] is None else max(hi_[b], z)
+    h = [(hi_[b] - lo_[b]) if lo_[b] is not None else 0.0 for b in range(bins)]
+    m = max(h) or 1.0
+    return [v / m for v in h]
+
+
+# a side picture (--paint, no --turn, painted from -y): the model's length must run across the picture. TRELLIS.2 now
+# and then hands back a gun lying along y (2026-12-15: the Custom Revolver's picture was painted onto its muzzle end).
+# It is turned a quarter round, the way whose outline seen from -y matches the picture's (grip left, muzzle right).
+if "--paint" in args and "--turn" not in args and "--paint-front" not in args:
+    _xs = [v.co.x for v in bm.verts]; _ys = [v.co.y for v in bm.verts]
+    if max(_ys) - min(_ys) > 1.5 * (max(_xs) - min(_xs)):
+        _im = bpy.data.images.load(args[args.index("--paint") + 1])
+        _w, _h = _im.size; _px = _im.pixels[:]
+        bpy.data.images.remove(_im)
+        _pic = [(x, y) for y in range(0, _h, 3) for x in range(0, _w, 3) if min(_px[(y * _w + x) * 4:(y * _w + x) * 4 + 3]) < 245 / 255]
+        _pp = _side_profile(_pic)
+        _best = None
+        for _deg in (90, -90):
+            _R = __import__("mathutils").Matrix.Rotation(math.radians(_deg), 3, 'Z')
+            _mp = _side_profile([((_R @ v.co).x, v.co.z) for v in list(bm.verts)[::3]])
+            _err = sum((a_ - b_) ** 2 for a_, b_ in zip(_pp, _mp))
+            if _best is None or _err < _best[1]:
+                _best = (_deg, _err)
+        bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=__import__("mathutils").Matrix.Rotation(math.radians(_best[0]), 3, 'Z'))
+        print("cube_prop: the model lay along y, turned", _best[0], "degrees to lie across the picture (outline error",
+              round(_best[1], 2), ")")
 lo = Vector((min(v.co.x for v in bm.verts), min(v.co.y for v in bm.verts), min(v.co.z for v in bm.verts)))
 hi = Vector((max(v.co.x for v in bm.verts), max(v.co.y for v in bm.verts), max(v.co.z for v in bm.verts)))
 size = hi - lo
