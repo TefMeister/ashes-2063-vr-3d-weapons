@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-1910 items. Per kind: picture 569, 3D model (before cubes) 302, cube model 1025, sound 2, animation 12.
+2175 items. Per kind: picture 569, 3D model (before cubes) 440, cube model 1152, sound 2, animation 12.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1572,6 +1572,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0290 |  | aegis_turret_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0291 |  | aegis_turret_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0292 |  | aegis_turret_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0336 | ASH-IMG-0289 | aegis_turret_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0337 | ASH-IMG-0290 | aegis_turret_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0338 | ASH-IMG-0291 | aegis_turret_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1328 | ASH-MDL-0336 | aegis_turret_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1329 | ASH-MDL-0337 | aegis_turret_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1330 | ASH-MDL-0338 | aegis_turret_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / barbecue_pig
 
@@ -1581,6 +1587,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0449 |  | barbecue_pig_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0451 |  | barbecue_pig_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0453 |  | barbecue_pig_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0409 | ASH-IMG-0453 | barbecue_pig_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1235 | ASH-MDL-0409 | barbecue_pig_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / bladed_pump
 
@@ -1590,6 +1598,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0333 |  | bladed_pump_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0336 |  | bladed_pump_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0339 |  | bladed_pump_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0349 | ASH-IMG-0333 | bladed_pump_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1170 | ASH-MDL-0349 | bladed_pump_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / cannibal_overseer
 
@@ -1599,6 +1609,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0254 |  | cannibal_overseer_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0255 |  | cannibal_overseer_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0256 |  | cannibal_overseer_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0309 | ASH-IMG-0253 | cannibal_overseer_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0310 | ASH-IMG-0254 | cannibal_overseer_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0311 | ASH-IMG-0255 | cannibal_overseer_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1301 | ASH-MDL-0309 | cannibal_overseer_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1302 | ASH-MDL-0310 | cannibal_overseer_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1303 | ASH-MDL-0311 | cannibal_overseer_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / custom_revolver
 
@@ -1608,6 +1624,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0312 |  | custom_revolver_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0313 |  | custom_revolver_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0314 |  | custom_revolver_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0343 | ASH-IMG-0312 | custom_revolver_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1334 | ASH-MDL-0343 | custom_revolver_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / desert_pump
 
@@ -1617,6 +1635,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0345 |  | desert_pump_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0348 |  | desert_pump_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0351 |  | desert_pump_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0350 | ASH-IMG-0345 | desert_pump_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1171 | ASH-MDL-0350 | desert_pump_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / destroyer
 
@@ -1626,6 +1646,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0258 |  | destroyer_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0259 |  | destroyer_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0260 |  | destroyer_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0312 | ASH-IMG-0257 | destroyer_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0313 | ASH-IMG-0258 | destroyer_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0314 | ASH-IMG-0259 | destroyer_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1304 | ASH-MDL-0312 | destroyer_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1305 | ASH-MDL-0313 | destroyer_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1306 | ASH-MDL-0314 | destroyer_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / extended_revolver
 
@@ -1635,6 +1661,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0304 |  | extended_revolver_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0305 |  | extended_revolver_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0306 |  | extended_revolver_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0342 | ASH-IMG-0304 | extended_revolver_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1146 | ASH-MDL-0342 | extended_revolver_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / gasbag_colony
 
@@ -1644,6 +1672,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0270 |  | gasbag_colony_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0271 |  | gasbag_colony_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0272 |  | gasbag_colony_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0321 | ASH-IMG-0269 | gasbag_colony_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0322 | ASH-IMG-0270 | gasbag_colony_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0323 | ASH-IMG-0271 | gasbag_colony_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1313 | ASH-MDL-0321 | gasbag_colony_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1314 | ASH-MDL-0322 | gasbag_colony_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1315 | ASH-MDL-0323 | gasbag_colony_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / gold_crowbar
 
@@ -1656,6 +1690,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0385 |  | gold_crowbar_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0388 |  | gold_crowbar_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0391 |  | gold_crowbar_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0351 | ASH-IMG-0388 | gold_crowbar_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1172 | ASH-MDL-0351 | gold_crowbar_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / got_your_backhammer
 
@@ -1665,6 +1701,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0473 |  | got_your_backhammer_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0475 |  | got_your_backhammer_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0476 |  | got_your_backhammer_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0412 | ASH-IMG-0475 | got_your_backhammer_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1238 | ASH-MDL-0412 | got_your_backhammer_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / green_lazer
 
@@ -1674,6 +1712,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0479 |  | green_lazer_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0481 |  | green_lazer_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0483 |  | green_lazer_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0413 | ASH-IMG-0477 | green_lazer_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1239 | ASH-MDL-0413 | green_lazer_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / heavy_rifle
 
@@ -1683,6 +1723,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0380 |  | heavy_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0384 |  | heavy_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0387 |  | heavy_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0354 | ASH-IMG-0380 | heavy_rifle_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1338 | ASH-MDL-0354 | heavy_rifle_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / junker_driver
 
@@ -1692,6 +1734,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0433 |  | junker_driver_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0435 |  | junker_driver_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0437 |  | junker_driver_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0407 | ASH-IMG-0435 | junker_driver_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1233 | ASH-MDL-0407 | junker_driver_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / junker_repeater
 
@@ -1701,6 +1745,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0425 |  | junker_repeater_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0427 |  | junker_repeater_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0429 |  | junker_repeater_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0406 | ASH-IMG-0427 | junker_repeater_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1232 | ASH-MDL-0406 | junker_repeater_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / killer_pig
 
@@ -1710,6 +1756,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0441 |  | killer_pig_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0443 |  | killer_pig_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0445 |  | killer_pig_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0408 | ASH-IMG-0443 | killer_pig_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1234 | ASH-MDL-0408 | killer_pig_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / laughing_tom
 
@@ -1719,6 +1767,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0250 |  | laughing_tom_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0251 |  | laughing_tom_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0252 |  | laughing_tom_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0306 | ASH-IMG-0249 | laughing_tom_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0307 | ASH-IMG-0250 | laughing_tom_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0308 | ASH-IMG-0251 | laughing_tom_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1298 | ASH-MDL-0306 | laughing_tom_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1299 | ASH-MDL-0307 | laughing_tom_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1300 | ASH-MDL-0308 | laughing_tom_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / lucy
 
@@ -1728,6 +1782,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0294 |  | lucy_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0295 |  | lucy_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0296 |  | lucy_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0339 | ASH-IMG-0293 | lucy_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0340 | ASH-IMG-0294 | lucy_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0341 | ASH-IMG-0296 | lucy_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1331 | ASH-MDL-0339 | lucy_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1332 | ASH-MDL-0340 | lucy_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1333 | ASH-MDL-0341 | lucy_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / major_meltdown
 
@@ -1737,6 +1797,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0286 |  | major_meltdown_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0287 |  | major_meltdown_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0288 |  | major_meltdown_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0333 | ASH-IMG-0285 | major_meltdown_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0334 | ASH-IMG-0286 | major_meltdown_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0335 | ASH-IMG-0288 | major_meltdown_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1325 | ASH-MDL-0333 | major_meltdown_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1326 | ASH-MDL-0334 | major_meltdown_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1327 | ASH-MDL-0335 | major_meltdown_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / master_blaster_mk2
 
@@ -1746,6 +1812,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0405 |  | master_blaster_mk2_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0408 |  | master_blaster_mk2_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0411 |  | master_blaster_mk2_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0356 | ASH-IMG-0408 | master_blaster_mk2_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1340 | ASH-MDL-0356 | master_blaster_mk2_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / master_blaster_mk3
 
@@ -1755,6 +1823,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0417 |  | master_blaster_mk3_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0419 |  | master_blaster_mk3_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0421 |  | master_blaster_mk3_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0405 | ASH-IMG-0419 | master_blaster_mk3_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1231 | ASH-MDL-0405 | master_blaster_mk3_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / matango
 
@@ -1764,6 +1834,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0246 |  | matango_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0247 |  | matango_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0248 |  | matango_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0303 | ASH-IMG-0245 | matango_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0304 | ASH-IMG-0246 | matango_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0305 | ASH-IMG-0247 | matango_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1295 | ASH-MDL-0303 | matango_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1296 | ASH-MDL-0304 | matango_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1297 | ASH-MDL-0305 | matango_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / motopunk
 
@@ -1773,6 +1849,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0282 |  | motopunk_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0283 |  | motopunk_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0284 |  | motopunk_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0330 | ASH-IMG-0281 | motopunk_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0331 | ASH-IMG-0282 | motopunk_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0332 | ASH-IMG-0283 | motopunk_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1322 | ASH-MDL-0330 | motopunk_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1323 | ASH-MDL-0331 | motopunk_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1324 | ASH-MDL-0332 | motopunk_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / new_guard_trooper
 
@@ -1782,6 +1864,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0262 |  | new_guard_trooper_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0263 |  | new_guard_trooper_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0264 |  | new_guard_trooper_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0315 | ASH-IMG-0262 | new_guard_trooper_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0316 | ASH-IMG-0263 | new_guard_trooper_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0317 | ASH-IMG-0264 | new_guard_trooper_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1307 | ASH-MDL-0315 | new_guard_trooper_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1308 | ASH-MDL-0316 | new_guard_trooper_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1309 | ASH-MDL-0317 | new_guard_trooper_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / old sheets
 
@@ -1804,6 +1892,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0274 |  | phantom_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0275 |  | phantom_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0276 |  | phantom_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0324 | ASH-IMG-0273 | phantom_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0325 | ASH-IMG-0274 | phantom_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0326 | ASH-IMG-0275 | phantom_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1316 | ASH-MDL-0324 | phantom_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1317 | ASH-MDL-0325 | phantom_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1318 | ASH-MDL-0326 | phantom_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / smackhammer
 
@@ -1813,6 +1907,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0465 |  | smackhammer_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0467 |  | smackhammer_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0469 |  | smackhammer_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0411 | ASH-IMG-0465 | smackhammer_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1237 | ASH-MDL-0411 | smackhammer_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / spore_mortar
 
@@ -1822,6 +1918,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0266 |  | spore_mortar_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0267 |  | spore_mortar_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0268 |  | spore_mortar_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0318 | ASH-IMG-0265 | spore_mortar_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0319 | ASH-IMG-0267 | spore_mortar_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0320 | ASH-IMG-0268 | spore_mortar_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1310 | ASH-MDL-0318 | spore_mortar_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1311 | ASH-MDL-0319 | spore_mortar_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1312 | ASH-MDL-0320 | spore_mortar_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / super_lazer
 
@@ -1831,6 +1933,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0489 |  | super_lazer_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0490 |  | super_lazer_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0491 |  | super_lazer_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0414 | ASH-IMG-0488 | super_lazer_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1240 | ASH-MDL-0414 | super_lazer_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / super_sawedoff
 
@@ -1844,6 +1948,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0397 |  | super_sawedoff_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0400 |  | super_sawedoff_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0403 |  | super_sawedoff_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0352 | ASH-IMG-0403 | super_sawedoff_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1336 | ASH-MDL-0352 | super_sawedoff_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / superduper_sawedoff
 
@@ -1857,6 +1963,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0409 |  | superduper_sawedoff_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0412 |  | superduper_sawedoff_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0415 |  | superduper_sawedoff_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0353 | ASH-IMG-0415 | superduper_sawedoff_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1337 | ASH-MDL-0353 | superduper_sawedoff_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / tacticool_autoloader
 
@@ -1873,6 +1981,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0359 |  | tacticool_autoloader_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0362 |  | tacticool_autoloader_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0365 |  | tacticool_autoloader_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0347 | ASH-IMG-0355 | tacticool_autoloader_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1168 | ASH-MDL-0347 | tacticool_autoloader_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / tacticool_burstfire
 
@@ -1890,6 +2000,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0371 |  | tacticool_burstfire_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0374 |  | tacticool_burstfire_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0377 |  | tacticool_burstfire_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0348 | ASH-IMG-0368 | tacticool_burstfire_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1335 | ASH-MDL-0348 | tacticool_burstfire_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / turbo_pig
 
@@ -1899,6 +2011,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0457 |  | turbo_pig_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0459 |  | turbo_pig_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0461 |  | turbo_pig_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0410 | ASH-IMG-0459 | turbo_pig_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1351 | ASH-MDL-0410 | turbo_pig_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / afterglow / vinaya
 
@@ -1908,6 +2022,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0278 |  | vinaya_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0279 |  | vinaya_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0280 |  | vinaya_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0327 | ASH-IMG-0277 | vinaya_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0328 | ASH-IMG-0278 | vinaya_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0329 | ASH-IMG-0279 | vinaya_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1319 | ASH-MDL-0327 | vinaya_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1320 | ASH-MDL-0328 | vinaya_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1321 | ASH-MDL-0329 | vinaya_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / vulture_raider
 
@@ -1920,9 +2040,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0300 | ASH-IMG-0241 | vulture_raider_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0301 | ASH-IMG-0242 | vulture_raider_2.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0302 | ASH-IMG-0244 | vulture_raider_4.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-1104 | ASH-MDL-0300 | vulture_raider_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-1105 | ASH-MDL-0301 | vulture_raider_2.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-1106 | ASH-MDL-0302 | vulture_raider_4.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1292 | ASH-MDL-0300 | vulture_raider_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1293 | ASH-MDL-0301 | vulture_raider_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1294 | ASH-MDL-0302 | vulture_raider_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / afterglow / wasteland_commando
 
@@ -1932,6 +2052,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0393 |  | wasteland_commando_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0396 |  | wasteland_commando_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0399 |  | wasteland_commando_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0355 | ASH-IMG-0393 | wasteland_commando_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1339 | ASH-MDL-0355 | wasteland_commando_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / episode 1 / cannibal_master
 
@@ -1944,9 +2066,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0284 | ASH-IMG-0213 | cannibal_master_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0285 | ASH-IMG-0215 | cannibal_master_3.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0286 | ASH-IMG-0214 | cannibal_master_2.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0872 | ASH-MDL-0284 | cannibal_master_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0878 | ASH-MDL-0285 | cannibal_master_3.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0883 | ASH-MDL-0286 | cannibal_master_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-MDL-0383 | ASH-IMG-0215 | cannibal_master_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1207 | ASH-MDL-0383 | cannibal_master_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1284 | ASH-MDL-0284 | cannibal_master_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1285 | ASH-MDL-0286 | cannibal_master_2.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / cannibal_warlord
 
@@ -1959,9 +2082,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0287 | ASH-IMG-0220 | cannibal_warlord_4.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0288 | ASH-IMG-0219 | cannibal_warlord_3.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0289 | ASH-IMG-0218 | cannibal_warlord_2.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0889 | ASH-MDL-0287 | cannibal_warlord_4.md3 | Voxel CubeKit |
-| ASH-CUB-0890 | ASH-MDL-0288 | cannibal_warlord_3.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0891 | ASH-MDL-0289 | cannibal_warlord_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-MDL-0381 | ASH-IMG-0218 | cannibal_warlord_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0382 | ASH-IMG-0219 | cannibal_warlord_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0440 | ASH-IMG-0220 | cannibal_warlord_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1204 | ASH-MDL-0381 | cannibal_warlord_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1205 | ASH-MDL-0382 | cannibal_warlord_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1266 | ASH-MDL-0440 | cannibal_warlord_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / gasbag
 
@@ -1978,9 +2104,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0269 | ASH-IMG-0176 | gasbag_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0270 | ASH-IMG-0200 | gasbag2_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0271 | ASH-IMG-0201 | gasbag2_2.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0766 | ASH-MDL-0269 | gasbag_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0769 | ASH-MDL-0270 | gasbag2_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0772 | ASH-MDL-0271 | gasbag2_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1274 | ASH-MDL-0269 | gasbag_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1275 | ASH-MDL-0270 | gasbag2_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1276 | ASH-MDL-0271 | gasbag2_2.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / gasbag_nursery
 
@@ -1996,9 +2122,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0272 | ASH-IMG-0204 | gasbag_nursery_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0273 | ASH-IMG-0207 | gasbag_nursery_3.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0274 | ASH-IMG-0208 | gasbag_nursery_4.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0807 | ASH-MDL-0272 | gasbag_nursery_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0808 | ASH-MDL-0273 | gasbag_nursery_3.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0809 | ASH-MDL-0274 | gasbag_nursery_4.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1277 | ASH-MDL-0272 | gasbag_nursery_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1278 | ASH-MDL-0273 | gasbag_nursery_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1279 | ASH-MDL-0274 | gasbag_nursery_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / haunt
 
@@ -2011,9 +2137,11 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0281 | ASH-IMG-0209 | haunt_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0282 | ASH-IMG-0210 | haunt_2.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0283 | ASH-IMG-0211 | haunt_3.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0822 | ASH-MDL-0281 | haunt_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0823 | ASH-MDL-0282 | haunt_2.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0824 | ASH-MDL-0283 | haunt_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-MDL-0344 | ASH-IMG-0210 | haunt_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0345 | ASH-IMG-0211 | haunt_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1202 | ASH-MDL-0344 | haunt_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1203 | ASH-MDL-0345 | haunt_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1283 | ASH-MDL-0281 | haunt_1.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / old sheets
 
@@ -2024,6 +2152,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0194 |  | rad_roach_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0195 |  | rad_roach_4.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0205 |  | gasbag_nursery_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1267 | ASH-MDL-0440 | cannibal_warlord_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / pitfiend
 
@@ -2034,7 +2163,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0239 |  | pitfiend_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0240 |  | pitfiend_4.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0297 | ASH-IMG-0237 | pitfiend_1.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-1100 | ASH-MDL-0297 | pitfiend_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1291 | ASH-MDL-0297 | pitfiend_1.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / rad_roach
 
@@ -2050,9 +2179,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0278 | ASH-IMG-0190 | rad_roach_3.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0279 | ASH-IMG-0189 | rad_roach_2.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0280 | ASH-IMG-0188 | rad_roach_1.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0816 | ASH-MDL-0278 | rad_roach_3.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0817 | ASH-MDL-0279 | rad_roach_2.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0818 | ASH-MDL-0280 | rad_roach_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-MDL-0346 | ASH-IMG-0189 | rad_roach_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1206 | ASH-MDL-0346 | rad_roach_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1271 | ASH-MDL-0280 | rad_roach_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1272 | ASH-MDL-0278 | rad_roach_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / ripper_corporal
 
@@ -2068,9 +2198,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0275 | ASH-IMG-0167 | ripper_corporal_4_2.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
 | ASH-MDL-0276 | ASH-IMG-0165 | ripper_corporal_2_2.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
 | ASH-MDL-0277 | ASH-IMG-0164 | ripper_corporal_1_2.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
-| ASH-CUB-0813 | ASH-MDL-0275 | ripper_corporal_4.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0814 | ASH-MDL-0276 | ripper_corporal_2.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0815 | ASH-MDL-0277 | ripper_corporal_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-MDL-0425 | ASH-IMG-0164 | ripper_corporal_1.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
+| ASH-MDL-0426 | ASH-IMG-0165 | ripper_corporal_2.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
+| ASH-MDL-0427 | ASH-IMG-0167 | ripper_corporal_4.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
+| ASH-CUB-1251 | ASH-MDL-0425 | ripper_corporal_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1252 | ASH-MDL-0426 | ripper_corporal_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1253 | ASH-MDL-0427 | ripper_corporal_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / ripper_private
 
@@ -2083,9 +2216,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0254 | ASH-IMG-0160 | ripper_private_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0255 | ASH-IMG-0161 | ripper_private_2.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0259 | ASH-IMG-0163 | ripper_private_4.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0810 | ASH-MDL-0259 | ripper_private_4.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0811 | ASH-MDL-0255 | ripper_private_2.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0812 | ASH-MDL-0254 | ripper_private_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1280 | ASH-MDL-0259 | ripper_private_4.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1281 | ASH-MDL-0255 | ripper_private_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1282 | ASH-MDL-0254 | ripper_private_1.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / ripper_sergeant
 
@@ -2098,9 +2231,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0260 | ASH-IMG-0169 | ripper_sergeant_2.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0261 | ASH-IMG-0170 | ripper_sergeant_3.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0262 | ASH-IMG-0171 | ripper_sergeant_4.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0819 | ASH-MDL-0262 | ripper_sergeant_4.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0820 | ASH-MDL-0261 | ripper_sergeant_3.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0821 | ASH-MDL-0260 | ripper_sergeant_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1268 | ASH-MDL-0260 | ripper_sergeant_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1269 | ASH-MDL-0261 | ripper_sergeant_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1270 | ASH-MDL-0262 | ripper_sergeant_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / savage_cannibal
 
@@ -2111,7 +2244,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0235 |  | savage_cannibal_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0236 |  | savage_cannibal_4.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0296 | ASH-IMG-0235 | savage_cannibal_3.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-1099 | ASH-MDL-0296 | savage_cannibal_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1290 | ASH-MDL-0296 | savage_cannibal_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / trash_hag
 
@@ -2130,9 +2263,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0268 | ASH-IMG-0198 | trash_hag_3.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0298 | ASH-IMG-0198 | trash_hag_3.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0299 | ASH-IMG-0197 | trash_hag_2.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-1101 | ASH-MDL-0298 | trash_hag_3.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-1102 | ASH-MDL-0299 | trash_hag_2.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-1103 | ASH-MDL-0266 | trash_hag_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1208 | ASH-MDL-0299 | trash_hag_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1209 | ASH-MDL-0298 | trash_hag_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1273 | ASH-MDL-0266 | trash_hag_1.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / vulture_outlaw
 
@@ -2144,8 +2277,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0232 |  | vulture_outlaw_4.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0294 | ASH-IMG-0230 | vulture_outlaw_2.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0295 | ASH-IMG-0231 | vulture_outlaw_3.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0896 | ASH-MDL-0294 | vulture_outlaw_2.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0897 | ASH-MDL-0295 | vulture_outlaw_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1288 | ASH-MDL-0294 | vulture_outlaw_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1289 | ASH-MDL-0295 | vulture_outlaw_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / vulture_thug_9mm
 
@@ -2157,8 +2290,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0224 |  | vulture_thug_9mm_4.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0290 | ASH-IMG-0221 | vulture_thug_9mm_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0291 | ASH-IMG-0222 | vulture_thug_9mm_2.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0892 | ASH-MDL-0290 | vulture_thug_9mm_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0893 | ASH-MDL-0291 | vulture_thug_9mm_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-MDL-0428 | ASH-IMG-0221 | vulture_thug_9mm_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0429 | ASH-IMG-0222 | vulture_thug_9mm_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1254 | ASH-MDL-0428 | vulture_thug_9mm_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1255 | ASH-MDL-0429 | vulture_thug_9mm_2.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / episode 1 / vulture_thug_revolver
 
@@ -2170,8 +2305,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0228 |  | vulture_thug_revolver_4.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0292 | ASH-IMG-0225 | vulture_thug_revolver_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0293 | ASH-IMG-0228 | vulture_thug_revolver_4.glb | ComfyUI FLUX.1 schnell fp8 |
-| ASH-CUB-0894 | ASH-MDL-0292 | vulture_thug_revolver_1.md3 | Voxel CubeKit (cube_enemy.py) |
-| ASH-CUB-0895 | ASH-MDL-0293 | vulture_thug_revolver_4.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1286 | ASH-MDL-0292 | vulture_thug_revolver_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1287 | ASH-MDL-0293 | vulture_thug_revolver_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / angry_chef
 
@@ -2181,6 +2316,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0470 |  | angry_chef_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0472 |  | angry_chef_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0474 |  | angry_chef_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0402 | ASH-IMG-0468 | angry_chef_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0403 | ASH-IMG-0470 | angry_chef_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0404 | ASH-IMG-0472 | angry_chef_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1228 | ASH-MDL-0402 | angry_chef_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1229 | ASH-MDL-0403 | angry_chef_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1230 | ASH-MDL-0404 | angry_chef_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / blackwater_assassin
 
@@ -2190,6 +2331,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0401 |  | blackwater_assassin_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0404 |  | blackwater_assassin_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0407 |  | blackwater_assassin_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0375 | ASH-IMG-0398 | blackwater_assassin_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0376 | ASH-IMG-0401 | blackwater_assassin_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0377 | ASH-IMG-0404 | blackwater_assassin_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1196 | ASH-MDL-0375 | blackwater_assassin_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1197 | ASH-MDL-0376 | blackwater_assassin_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1198 | ASH-MDL-0377 | blackwater_assassin_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / blackwater_boss
 
@@ -2199,6 +2346,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0413 |  | blackwater_boss_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0416 |  | blackwater_boss_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0418 |  | blackwater_boss_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0378 | ASH-IMG-0413 | blackwater_boss_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0379 | ASH-IMG-0416 | blackwater_boss_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0380 | ASH-IMG-0418 | blackwater_boss_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1199 | ASH-MDL-0378 | blackwater_boss_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1200 | ASH-MDL-0379 | blackwater_boss_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1201 | ASH-MDL-0380 | blackwater_boss_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / blackwater_bully
 
@@ -2208,6 +2361,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0389 |  | blackwater_bully_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0392 |  | blackwater_bully_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0395 |  | blackwater_bully_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0372 | ASH-IMG-0386 | blackwater_bully_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0373 | ASH-IMG-0389 | blackwater_bully_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0374 | ASH-IMG-0392 | blackwater_bully_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1194 | ASH-MDL-0373 | blackwater_bully_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1195 | ASH-MDL-0374 | blackwater_bully_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1349 | ASH-MDL-0372 | blackwater_bully_1.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / blackwater_collector
 
@@ -2217,6 +2376,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0376 |  | blackwater_collector_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0379 |  | blackwater_collector_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0382 |  | blackwater_collector_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0369 | ASH-IMG-0373 | blackwater_collector_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0370 | ASH-IMG-0376 | blackwater_collector_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0371 | ASH-IMG-0379 | blackwater_collector_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1190 | ASH-MDL-0369 | blackwater_collector_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1191 | ASH-MDL-0370 | blackwater_collector_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1192 | ASH-MDL-0371 | blackwater_collector_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / cannibal_gladiator
 
@@ -2226,6 +2391,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0422 |  | cannibal_gladiator_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0424 |  | cannibal_gladiator_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0426 |  | cannibal_gladiator_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0384 | ASH-IMG-0420 | cannibal_gladiator_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0385 | ASH-IMG-0422 | cannibal_gladiator_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0386 | ASH-IMG-0426 | cannibal_gladiator_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1210 | ASH-MDL-0384 | cannibal_gladiator_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1211 | ASH-MDL-0385 | cannibal_gladiator_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1212 | ASH-MDL-0386 | cannibal_gladiator_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / choka_tom
 
@@ -2235,6 +2406,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0446 |  | choka_tom_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0448 |  | choka_tom_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0450 |  | choka_tom_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0390 | ASH-IMG-0444 | choka_tom_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0391 | ASH-IMG-0446 | choka_tom_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0392 | ASH-IMG-0448 | choka_tom_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1216 | ASH-MDL-0390 | choka_tom_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1217 | ASH-MDL-0391 | choka_tom_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1218 | ASH-MDL-0392 | choka_tom_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / cqb_commando_mg
 
@@ -2244,6 +2421,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0562 |  | cqb_commando_mg_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0563 |  | cqb_commando_mg_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0564 |  | cqb_commando_mg_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0433 | ASH-IMG-0561 | cqb_commando_mg_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1259 | ASH-MDL-0433 | cqb_commando_mg_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / cqb_commando_rifle
 
@@ -2253,6 +2432,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0570 |  | cqb_commando_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0571 |  | cqb_commando_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0572 |  | cqb_commando_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0435 | ASH-IMG-0572 | cqb_commando_rifle_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1261 | ASH-MDL-0435 | cqb_commando_rifle_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / cqb_support_mg
 
@@ -2262,6 +2443,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0558 |  | cqb_support_mg_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0559 |  | cqb_support_mg_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0560 |  | cqb_support_mg_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0432 | ASH-IMG-0557 | cqb_support_mg_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1258 | ASH-MDL-0432 | cqb_support_mg_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / cqb_support_rifle
 
@@ -2271,6 +2454,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0542 |  | cqb_support_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0543 |  | cqb_support_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0544 |  | cqb_support_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0423 | ASH-IMG-0544 | cqb_support_rifle_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1249 | ASH-MDL-0423 | cqb_support_rifle_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / empty
 
@@ -2280,6 +2465,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0341 |  | empty_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0344 |  | empty_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0347 |  | empty_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0360 | ASH-IMG-0338 | empty_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0361 | ASH-IMG-0341 | empty_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0362 | ASH-IMG-0344 | empty_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1182 | ASH-MDL-0361 | empty_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1344 | ASH-MDL-0360 | empty_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1345 | ASH-MDL-0362 | empty_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / empty_crawling
 
@@ -2289,6 +2480,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0352 |  | empty_crawling_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0354 |  | empty_crawling_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0357 |  | empty_crawling_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0363 | ASH-IMG-0352 | empty_crawling_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0364 | ASH-IMG-0354 | empty_crawling_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0365 | ASH-IMG-0357 | empty_crawling_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1184 | ASH-MDL-0363 | empty_crawling_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1185 | ASH-MDL-0364 | empty_crawling_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1186 | ASH-MDL-0365 | empty_crawling_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / hammer_bar
 
@@ -2298,6 +2495,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0505 |  | hammer_bar_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0506 |  | hammer_bar_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0507 |  | hammer_bar_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0418 | ASH-IMG-0504 | hammer_bar_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1244 | ASH-MDL-0418 | hammer_bar_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / hicap_pistol
 
@@ -2308,6 +2507,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0511 |  | hicap_pistol_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0513 |  | hicap_pistol_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0518 |  | hicap_pistol_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0416 | ASH-IMG-0513 | hicap_pistol_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1242 | ASH-MDL-0416 | hicap_pistol_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / hush_puppy
 
@@ -2321,6 +2522,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0522 |  | hush_puppy_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0524 |  | hush_puppy_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0526 |  | hush_puppy_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0417 | ASH-IMG-0524 | hush_puppy_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1243 | ASH-MDL-0417 | hush_puppy_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / hyper_blaster
 
@@ -2330,6 +2533,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0578 |  | hyper_blaster_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0579 |  | hyper_blaster_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0580 |  | hyper_blaster_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0437 | ASH-IMG-0578 | hyper_blaster_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1263 | ASH-MDL-0437 | hyper_blaster_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / marksman_commando_mg
 
@@ -2339,6 +2544,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0566 |  | marksman_commando_mg_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0567 |  | marksman_commando_mg_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0568 |  | marksman_commando_mg_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0434 | ASH-IMG-0565 | marksman_commando_mg_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1260 | ASH-MDL-0434 | marksman_commando_mg_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / marksman_commando_rifle
 
@@ -2348,6 +2555,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0550 |  | marksman_commando_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0551 |  | marksman_commando_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0552 |  | marksman_commando_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0430 | ASH-IMG-0550 | marksman_commando_rifle_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1256 | ASH-MDL-0430 | marksman_commando_rifle_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / marksman_support_mg
 
@@ -2357,6 +2566,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0554 |  | marksman_support_mg_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0555 |  | marksman_support_mg_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0556 |  | marksman_support_mg_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0431 | ASH-IMG-0553 | marksman_support_mg_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1257 | ASH-MDL-0431 | marksman_support_mg_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / marksman_support_rifle
 
@@ -2366,6 +2577,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0546 |  | marksman_support_rifle_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0547 |  | marksman_support_rifle_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0548 |  | marksman_support_rifle_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0424 | ASH-IMG-0546 | marksman_support_rifle_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1250 | ASH-MDL-0424 | marksman_support_rifle_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / mega_blaster
 
@@ -2375,6 +2588,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0574 |  | mega_blaster_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0575 |  | mega_blaster_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0576 |  | mega_blaster_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0436 | ASH-IMG-0574 | mega_blaster_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1262 | ASH-MDL-0436 | mega_blaster_2.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / mordekai
 
@@ -2384,6 +2599,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0462 |  | mordekai_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0464 |  | mordekai_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0466 |  | mordekai_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0399 | ASH-IMG-0460 | mordekai_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0400 | ASH-IMG-0462 | mordekai_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0401 | ASH-IMG-0466 | mordekai_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1225 | ASH-MDL-0399 | mordekai_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1226 | ASH-MDL-0400 | mordekai_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1227 | ASH-MDL-0401 | mordekai_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / murphy
 
@@ -2393,6 +2614,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0454 |  | murphy_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0456 |  | murphy_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0458 |  | murphy_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0396 | ASH-IMG-0452 | murphy_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0397 | ASH-IMG-0454 | murphy_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0398 | ASH-IMG-0456 | murphy_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1222 | ASH-MDL-0396 | murphy_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1224 | ASH-MDL-0398 | murphy_3.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1350 | ASH-MDL-0397 | murphy_2.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / old sheets
 
@@ -2416,6 +2643,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0480 |  | possessor_worm_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0482 |  | possessor_worm_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0487 |  | possessor_worm_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0393 | ASH-IMG-0487 | possessor_worm_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0394 | ASH-IMG-0478 | possessor_worm_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0395 | ASH-IMG-0480 | possessor_worm_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1219 | ASH-MDL-0393 | possessor_worm_4.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1220 | ASH-MDL-0394 | possessor_worm_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1221 | ASH-MDL-0395 | possessor_worm_2.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / power_boltcaster
 
@@ -2425,6 +2658,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0586 |  | power_boltcaster_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0587 |  | power_boltcaster_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0588 |  | power_boltcaster_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0439 | ASH-IMG-0585 | power_boltcaster_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1265 | ASH-MDL-0439 | power_boltcaster_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / rapid_action_shotgun
 
@@ -2436,6 +2671,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0531 |  | rapid_action_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0535 |  | rapid_action_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0537 |  | rapid_action_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0420 | ASH-IMG-0529 | rapid_action_shotgun_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1246 | ASH-MDL-0420 | rapid_action_shotgun_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / searchlight_vulture
 
@@ -2445,6 +2682,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0329 |  | searchlight_vulture_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0332 |  | searchlight_vulture_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0335 |  | searchlight_vulture_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0357 | ASH-IMG-0326 | searchlight_vulture_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0358 | ASH-IMG-0329 | searchlight_vulture_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0359 | ASH-IMG-0332 | searchlight_vulture_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1341 | ASH-MDL-0357 | searchlight_vulture_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1342 | ASH-MDL-0358 | searchlight_vulture_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1343 | ASH-MDL-0359 | searchlight_vulture_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / stacked_hunter_shotgun
 
@@ -2454,6 +2697,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0521 |  | stacked_hunter_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0523 |  | stacked_hunter_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0525 |  | stacked_hunter_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0419 | ASH-IMG-0525 | stacked_hunter_shotgun_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1245 | ASH-MDL-0419 | stacked_hunter_shotgun_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / stacked_tactical_shotgun
 
@@ -2463,6 +2708,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0538 |  | stacked_tactical_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0539 |  | stacked_tactical_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0540 |  | stacked_tactical_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0422 | ASH-IMG-0540 | stacked_tactical_shotgun_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1248 | ASH-MDL-0422 | stacked_tactical_shotgun_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / suppressed_pistol
 
@@ -2472,6 +2719,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0493 |  | suppressed_pistol_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0494 |  | suppressed_pistol_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0495 |  | suppressed_pistol_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0415 | ASH-IMG-0494 | suppressed_pistol_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1241 | ASH-MDL-0415 | suppressed_pistol_3.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / tactical_shotgun
 
@@ -2481,6 +2730,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0528 |  | tactical_shotgun_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0530 |  | tactical_shotgun_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0532 |  | tactical_shotgun_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0421 | ASH-IMG-0532 | tactical_shotgun_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1247 | ASH-MDL-0421 | tactical_shotgun_4.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / the_hammer
 
@@ -2490,6 +2741,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0438 |  | the_hammer_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0440 |  | the_hammer_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0442 |  | the_hammer_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0387 | ASH-IMG-0436 | the_hammer_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0388 | ASH-IMG-0438 | the_hammer_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0389 | ASH-IMG-0440 | the_hammer_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1213 | ASH-MDL-0387 | the_hammer_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1214 | ASH-MDL-0388 | the_hammer_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1215 | ASH-MDL-0389 | the_hammer_3.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## overnight 2026-12-15 / hard reset / twin_boltcaster
 
@@ -2499,6 +2756,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0582 |  | twin_boltcaster_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0583 |  | twin_boltcaster_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0584 |  | twin_boltcaster_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0438 | ASH-IMG-0581 | twin_boltcaster_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1264 | ASH-MDL-0438 | twin_boltcaster_1.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / hard reset / withered
 
@@ -2508,6 +2767,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0364 |  | withered_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0367 |  | withered_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0370 |  | withered_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0366 | ASH-IMG-0361 | withered_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0367 | ASH-IMG-0364 | withered_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0368 | ASH-IMG-0370 | withered_4.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1346 | ASH-MDL-0366 | withered_1.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1347 | ASH-MDL-0367 | withered_2.md3 | Voxel CubeKit (cube_enemy.py) |
+| ASH-CUB-1348 | ASH-MDL-0368 | withered_4.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## pickup / Ukulele_01_1k
 

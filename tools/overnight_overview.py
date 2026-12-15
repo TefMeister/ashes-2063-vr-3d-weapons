@@ -1,7 +1,7 @@
 """Overview pictures of the overnight run (2026-12-15): per episode folder, every made item in a grid: the chosen
 picture over its cube model, labelled with the thing, the sheet slot it came from and its three asset IDs (picture,
 3D model, cube model), for Tefa's review in the morning ("All 30 pickups - IDs.png" was the model).
-Usage: python overnight_overview.py <episode folder> "<title>"
+Usage: python overnight_overview.py <episode folder> "<title>" [--list: print the ID lines instead]
 Writes "<title> - IDs <page>.png" (24 items a page) into the episode folder."""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -38,6 +38,11 @@ for thing in sorted(os.listdir(folder)):
         if view and os.path.exists(pic):
             ids = [byfile.get(os.path.normcase(p), "?") for p in (pic, os.path.join(d, n + ".glb"), os.path.join(cubes, f))]
             items.append((thing, n, pic, view, ids))
+
+if "--list" in sys.argv:          # the same items as text lines, for the write-up's ID list (2026-12-15)
+    for thing, n, pic, view, ids in items:
+        print(f"- {n} (slot {n.rsplit('_', 1)[-1]}): picture {ids[0]}, 3D {ids[1]}, cubes {ids[2]}")
+    sys.exit(0)
 
 TW, PH, CH = 330, 250, 330
 per = 24
