@@ -304,7 +304,10 @@ if "--picture" in args and "--texture-only" not in args:
     _mg, _pg = _grow(model_g), _grow(pic_g)
     PIC_MATCH = (len(model_g & _pg) + len(pic_g & _mg)) / max(1, len(model_g) + len(pic_g))
     print("outline match raw", round(PIC_MATCH_RAW, 2), "with one cell of give", round(PIC_MATCH, 2))
-    PIC_MATCH_MIN = 0.80         # with one cell of give (0.62 was raw)
+    # 0.40 (was 0.80): the 13 models below 0.80 built with the picture forced on were equal or better every time
+    # (Matango 1 magenta drool, Phantom 2 red eye, Worm 2 open mouth); Tefa 2026-12-15: "all models need to be done
+    # this way ... the attention to detail is much better in WITH images". Only a clear misfit falls back.
+    PIC_MATCH_MIN = float(opt("--pic-min", "0.40"))
     # the texture brightened to the picture's level, per channel: the picture's object against the whole texture,
     # medians (cube_prop.py's way; spot by spot pairs went wild when the picture did not fit)
     GAIN = [1.0, 1.0, 1.0]
