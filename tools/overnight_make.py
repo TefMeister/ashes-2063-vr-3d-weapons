@@ -50,8 +50,10 @@ DIM_HUES = {"yellow": (30, 72), "orange": (12, 34), "blue": (175, 250), "purple"
 # how much colour strength and brightness each signal colour keeps (2026-12-15 afternoon, Tefa on the swatches: red,
 # white, blue, purple and green "darker" (the first 0.55 / 0.80 made pastels: red came out pink); yellow and orange
 # darker "looks almost brown, needs to look like dark yellow, same with orange": full strength, more brightness)
-DIM_RECIPE = {"red": (0.9, 0.55), "green": (0.9, 0.55), "blue": (0.9, 0.55), "purple": (0.9, 0.55),
-              "yellow": (1.0, 0.80), "orange": (1.0, 0.80)}
+# yellow and orange: Tefa picked D from the second swatch (2026-12-15): full strength, brightness 0.78, the hue turned
+# 4 degrees towards red (dark yellow 187,144,15; dark orange 191,81,15)
+DIM_RECIPE = {"red": (0.9, 0.55, 0), "green": (0.9, 0.55, 0), "blue": (0.9, 0.55, 0), "purple": (0.9, 0.55, 0),
+              "yellow": (1.0, 0.78, -4), "orange": (1.0, 0.78, -4)}
 DIM_WHITE = 0.62                       # white: brightness only
 
 
@@ -81,6 +83,7 @@ def dim(sq, colour):
                 hit = inside and ss > 0.55 and vv > 0.45
                 if hit:
                     ss = min(1.0, ss * DIM_RECIPE[colour][0]); vv *= DIM_RECIPE[colour][1]
+                    hh = (hh + DIM_RECIPE[colour][2] / 360.0) % 1.0
             if hit:
                 rr, gg, bb = colorsys.hsv_to_rgb(hh, ss, vv)
                 px[x, y] = (int(rr * 255), int(gg * 255), int(bb * 255)); n += 1
