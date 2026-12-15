@@ -40,12 +40,41 @@ def free_comfy():
         pass
 
 
+def unbar(pic):
+    """FLUX sometimes frames a wide picture with black bars (letterbox) at the top and bottom, now and then with small
+    text in them; the white background cut cannot start from a black edge. Bar rows -> white, into <name>_unbar.png
+    (the original stays as it is). Returns the picture to square."""
+    im = Image.open(pic).convert("RGB")
+    w, h = im.size
+    px = im.load()
+    def bar(y):
+        dark = sum(1 for x in range(0, w, 4) if max(px[x, y]) < 40)
+        return dark > 0.9 * (w // 4)
+    rows = []
+    y = 0
+    while y < h // 3 and bar(y):
+        rows.append(y); y += 1
+    y = h - 1
+    while y > 2 * h // 3 and (bar(y) or (rows and h - 1 - y < 40 and sum(max(px[x, y]) < 60 for x in range(0, w, 4)) > 0.6 * (w // 4))):
+        rows.append(y); y -= 1
+    if len(rows) < 4:
+        return pic
+    for y in rows:
+        for x in range(w):
+            px[x, y] = (255, 255, 255)
+    out = pic[:-4] + "_unbar.png"
+    im.save(out)
+    print("unbar", os.path.basename(pic), len(rows), "rows", flush=True)
+    return out
+
+
 free_comfy()
 # 1. every picture squared; 2. one TRELLIS.2 process for all models still missing (models loaded once, trellis2_batch.py);
 # a crash (exit 3221225477) takes that process down: run it again for what is still missing, up to CRASH_RETRIES times
 for n in names:
     if not os.path.exists(os.path.join(folder, n + ".glb")):     # made already: its squared picture stays
-        subprocess.run([sys.executable, os.path.join(COMFY, "prep_square.py"), os.path.join(folder, n + ".png"),
+        src = unbar(os.path.join(folder, n + ".png"))
+        subprocess.run([sys.executable, os.path.join(COMFY, "prep_square.py"), src,
                         os.path.join(folder, n + "_sq.png")] + ([opts["--tol"]] if "--tol" in opts else []), check=True)
     # the soft floor shadow out (tools/cut_shadow.py; the white flood leaves a shadow that legs close in)
     subprocess.run([sys.executable, os.path.join(REPO, "tools", "cut_shadow.py"), os.path.join(folder, n + "_sq.png"),

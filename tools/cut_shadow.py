@@ -4,7 +4,7 @@ Usage: python cut_shadow.py <in_sq.png> <out.png>
 From the pure white background, the cut spreads to neighbouring pixels that are grey (no colour), light, and only a
 little different from the pixel it came from: a shadow fades smoothly, an object's edge is a sharp step, so the spread
 stops at the object. Prints how many pixels were cut."""
-import sys
+import os, sys
 from collections import deque
 import numpy as np
 from PIL import Image
@@ -14,6 +14,7 @@ LIGHT = 110        # darkest a shadow pixel may be (0-255)
 STEP = 16          # most the brightness may change from one shadow pixel to the next (9 stopped at a crisp shadow edge)
 DARK, NEAR = 90, 3  # pixels darker than DARK are the object; the cut stays NEAR pixels away from them
 FLOOR_FROM = 0.4   # the cut works only below this share of the object's height, counted from its top
+HALO_GREY, HALO_LIGHT, HALO_STEP, HALO_NEAR = 16, 200, 60, 1  # the backdrop halo pass (grey-cornered pictures only)
 
 src, dst = sys.argv[1], sys.argv[2]
 a = np.array(Image.open(src).convert("RGB")).astype(int)
@@ -53,6 +54,31 @@ while q:
             cut[yy, xx] = True
             q.append((yy, xx))
             n += 1
+# a grey studio backdrop (FLUX often draws one): its halo round the figure is closed in by arms and legs, so the white
+# flood cannot reach it, and TRELLIS.2 built it as a pale sheet behind the Warlord and the Haunt (2026-12-15). Only when
+# the picture's corners are grey, not white: pale, colourless, smoothly changing pixels joined to the background are cut
+# at any height, never within HALO_NEAR pixels of a dark one (white clothes keep their dark outline and folds).
+src0 = np.array(Image.open(sys.argv[1].replace("_sq.png", ".png") if os.path.exists(sys.argv[1].replace("_sq.png", ".png")) else src).convert("RGB")).astype(int)
+cn = [src0[:40, :40], src0[:40, -40:], src0[-40:, :40], src0[-40:, -40:]]
+backdrop = np.mean([c.mean() for c in cn]) < 246
+halo_n = 0
+if backdrop:
+    hdark = lum < 120
+    hnear = hdark.copy()
+    for dy in range(-HALO_NEAR, HALO_NEAR + 1):
+        for dx in range(-HALO_NEAR, HALO_NEAR + 1):
+            hnear |= np.roll(np.roll(hdark, dy, axis=0), dx, axis=1)
+    halo_ok = ((a.max(axis=2) - a.min(axis=2)) <= HALO_GREY) & (lum >= HALO_LIGHT) & ~hnear
+    q = deque(zip(*np.nonzero(cut)))
+    while q:
+        y, x = q.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            yy, xx = y + dy, x + dx
+            if 0 <= yy < h and 0 <= xx < w and not cut[yy, xx] and halo_ok[yy, xx] \
+                    and abs(lum[yy, xx] - lum[y, x]) <= HALO_STEP:
+                cut[yy, xx] = True
+                q.append((yy, xx))
+                halo_n += 1
 # a cut patch the object closes in on every side is part of the object (a highlight): put it back
 # (cut pixels the picture's edge cannot reach through other cut pixels)
 reach = np.zeros_like(cut)
@@ -75,4 +101,4 @@ cut = reach
 out = a.copy()
 out[cut] = 255
 Image.fromarray(out.astype(np.uint8)).save(dst)
-print("cut_shadow", n, "shadow pixels ->", dst)
+print("cut_shadow", n, "shadow pixels,", halo_n, "backdrop halo pixels" if backdrop else "(white corners: no halo pass)", "->", dst)
