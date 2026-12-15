@@ -354,7 +354,7 @@ def write_folder_lists(rows):
     for d, items in per.items():
         L = ["Asset IDs of the files in this folder (written by ashes-2063-weapons/tools/asset_ids.py scan; do not edit).",
              "file -> ID (made from)", ""]
-        for name, r in sorted(items):
+        for name, r in sorted(items, key=lambda t: (t[0], t[1]["id"])):     # one file can be listed twice (moved, 2026-12-15)
             L.append("%s -> %s%s" % (name, r["id"], ("  (from %s)" % r["from"]) if r["from"] else ""))
         try:
             open(os.path.join(d, "_IDs.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")

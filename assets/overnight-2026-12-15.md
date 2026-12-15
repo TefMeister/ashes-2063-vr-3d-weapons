@@ -128,6 +128,98 @@ character, studio photo, plain white background, soft even lighting, whole figur
 Guns: the Desktop list's description, then `, whole weapon seen exactly from the side, gun only, no hands, no text,
 studio product photo, plain white background, soft even lighting, whole object in frame`.
 
-## Made (filled in as it goes)
 
-See the morning list at the end of this file.
+## Morning list (written 2026-12-15 ~03:20)
+
+### How the night went
+- At about 03:10 Claude Code stopped every background job because the PC ran critically low on memory. That was
+  Claude's doing: a TRELLIS.2 server, a second TRELLIS.2 process and the FLUX picture maker were all loaded at once.
+  The rule after such a stop is that the jobs are started again only on Tefa's word, so nothing ran after that.
+- Done: every enemy of all three episodes and every missing weapon upgrade has its picture chosen (checked against
+  the game's own sprites), except ten Hard Reset guns whose picture sheets were never made (the Marksman Commando
+  Rifle, the four MG builds, the CQB Commando Rifle, Mega-Blaster, Hyper-Blaster, Twin Boltcaster, Power Boltcaster).
+- 3D and cubes made: the Episode 1 enemies (38 cube models). Waiting in the queue: 76 jobs (all of Afterglow and
+  Hard Reset, the rebuilds below, nine remakes).
+- Overview: `D:\Ashes 2063\3D blender\overnight 2026-12-15\episode 1\Episode 1 - overnight 2026-12-15 - IDs 1.png` and `2.png`.
+
+The chosen slots for every Afterglow and Hard Reset item are the names in `queue.txt` (e.g. `vulture_raider_1 _2 _4`
+= slots 1, 2, 4 of `vulture_raider_sheet.png`); why each pick was made is in this night's chat and above.
+
+### To resume (Tefa's word needed)
+    cd ~/github-backups/ashes-2063-weapons
+    python -u tools/overnight_queue.py "D:/Ashes 2063/3D blender/overnight 2026-12-15/queue.txt"
+One job at a time with its own TRELLIS.2 process; the queue skips finished jobs. Do NOT run the picture maker or a
+second TRELLIS at the same time (that is what ran the memory out). About 3-4 hours for the 76 jobs.
+
+### Episode 1: made tonight (sheet slot = the number on the picture sheet)
+- cannibal_master_1 (slot 1): picture ASH-IMG-0213, 3D ASH-MDL-0284, cubes ASH-CUB-0872
+- cannibal_master_2 (slot 2): picture ASH-IMG-0214, 3D ASH-MDL-0286, cubes ASH-CUB-0883
+- cannibal_master_3 (slot 3): picture ASH-IMG-0215, 3D ?, cubes ASH-CUB-0878
+- cannibal_warlord_2 (slot 2): picture ASH-IMG-0218, 3D ?, cubes ASH-CUB-0891
+- cannibal_warlord_3 (slot 3): picture ASH-IMG-0219, 3D ?, cubes ASH-CUB-0890
+- cannibal_warlord_4 (slot 4): picture ASH-IMG-0220, 3D ASH-MDL-0287, cubes ASH-CUB-0889
+- gasbag2_1 (slot 1): picture ASH-IMG-0200, 3D ASH-MDL-0270, cubes ASH-CUB-0769
+- gasbag2_2 (slot 2): picture ASH-IMG-0201, 3D ASH-MDL-0271, cubes ASH-CUB-0772
+- gasbag_1 (slot 1): picture ASH-IMG-0176, 3D ASH-MDL-0269, cubes ASH-CUB-0766
+- gasbag_nursery_1 (slot 1): picture ASH-IMG-0204, 3D ASH-MDL-0272, cubes ASH-CUB-0807
+- gasbag_nursery_3 (slot 3): picture ASH-IMG-0207, 3D ASH-MDL-0273, cubes ASH-CUB-0808
+- gasbag_nursery_4 (slot 4): picture ASH-IMG-0208, 3D ASH-MDL-0274, cubes ASH-CUB-0809
+- haunt_1 (slot 1): picture ASH-IMG-0209, 3D ASH-MDL-0281, cubes ASH-CUB-0822
+- haunt_2 (slot 2): picture ASH-IMG-0210, 3D ?, cubes ASH-CUB-0823
+- haunt_3 (slot 3): picture ASH-IMG-0211, 3D ?, cubes ASH-CUB-0824
+- pitfiend_1 (slot 1): picture ASH-IMG-0237, 3D ASH-MDL-0297, cubes ASH-CUB-1100
+- rad_roach_1 (slot 1): picture ASH-IMG-0188, 3D ASH-MDL-0280, cubes ASH-CUB-0818
+- rad_roach_2 (slot 2): picture ASH-IMG-0189, 3D ?, cubes ASH-CUB-0817
+- rad_roach_3 (slot 3): picture ASH-IMG-0190, 3D ASH-MDL-0278, cubes ASH-CUB-0816
+- ripper_corporal_1 (slot 1): picture ASH-IMG-0164, 3D ASH-MDL-0277, cubes ASH-CUB-0815
+- ripper_corporal_2 (slot 2): picture ASH-IMG-0165, 3D ASH-MDL-0276, cubes ASH-CUB-0814
+- ripper_corporal_4 (slot 4): picture ASH-IMG-0167, 3D ASH-MDL-0275, cubes ASH-CUB-0813
+- ripper_private_1 (slot 1): picture ASH-IMG-0160, 3D ASH-MDL-0254, cubes ASH-CUB-0812
+- ripper_private_2 (slot 2): picture ASH-IMG-0161, 3D ASH-MDL-0255, cubes ASH-CUB-0811
+- ripper_private_4 (slot 4): picture ASH-IMG-0163, 3D ASH-MDL-0259, cubes ASH-CUB-0810
+- ripper_sergeant_2 (slot 2): picture ASH-IMG-0169, 3D ASH-MDL-0260, cubes ASH-CUB-0821
+- ripper_sergeant_3 (slot 3): picture ASH-IMG-0170, 3D ASH-MDL-0261, cubes ASH-CUB-0820
+- ripper_sergeant_4 (slot 4): picture ASH-IMG-0171, 3D ASH-MDL-0262, cubes ASH-CUB-0819
+- savage_cannibal_3 (slot 3): picture ASH-IMG-0235, 3D ASH-MDL-0296, cubes ASH-CUB-1099
+- trash_hag_1 (slot 1): picture ASH-IMG-0196, 3D ASH-MDL-0266, cubes ASH-CUB-0740
+- trash_hag_2 (slot 2): picture ASH-IMG-0197, 3D ?, cubes ASH-CUB-0741
+- trash_hag_3 (slot 3): picture ASH-IMG-0198, 3D ?, cubes ASH-CUB-0742
+- vulture_outlaw_2 (slot 2): picture ASH-IMG-0230, 3D ASH-MDL-0294, cubes ASH-CUB-0896
+- vulture_outlaw_3 (slot 3): picture ASH-IMG-0231, 3D ASH-MDL-0295, cubes ASH-CUB-0897
+- vulture_thug_9mm_1 (slot 1): picture ASH-IMG-0221, 3D ASH-MDL-0290, cubes ASH-CUB-0892
+- vulture_thug_9mm_2 (slot 2): picture ASH-IMG-0222, 3D ?, cubes ASH-CUB-0893
+- vulture_thug_revolver_1 (slot 1): picture ASH-IMG-0225, 3D ASH-MDL-0292, cubes ASH-CUB-0894
+- vulture_thug_revolver_4 (slot 4): picture ASH-IMG-0228, 3D ASH-MDL-0293, cubes ASH-CUB-0895
+
+"3D ?" = its 3D model was set aside (`old sheets\<thing> 3D with halo or shadow`) to be remade from a cleaner
+picture; the remake is in the queue. Its cube model in `cubes\` is still the one from the old 3D model.
+The ripper, gasbag, nursery, roach, hag and haunt cube models were built before two clean-up fixes; their rebuild
+(cubes only, 3D kept) is in the queue too.
+
+### Colours for new weapon types (Tefa's yes needed)
+9mm pistol YELLOW, machine pistol ORANGE, rifle BLUE, crossbow PURPLE, flamethrower WHITE (shotgun RED and revolver
+GREEN are Tefa's). The existing 9mm Vulture Thug wears a GREEN mohawk (the revolver colour): recolour?
+
+### Flagged weak or off (look first)
+- Cannibal Master: the two tanks on his back cannot show in a front picture; the 3D model made up its back.
+- Cannibal Gladiator: FLUX gave most of them a lizard tail the game's sprite does not have.
+- Possessor Worm: small feet FLUX would not leave out, even asked twice.
+- Rad Roach: blocky at the game's small size (0.47 m), antennae as stubs.
+- Haunt 2 / 3, Warlord 2 / 3: built from pictures with a grey backdrop halo: pale sheets in the cubes; remakes queued.
+- Guns: FLUX schnell is poor at exact gun shapes. SuperDuper Sawed-off (barrels too long), Hi-Cap Pistol (magazine
+  in front of the grip), Stacked Hunter / Tactical / Stacked Tactical (angled pictures), CQB and Marksman Support
+  Rifle (no bipod), Master Blaster Mk2 (a flame at the nozzle tip will be part of the model).
+
+### Earlier models cleaned (Tefa's mid-night ask), nothing in the game changed
+- 60 pickups of 2026-12-14 rebuilt with the clean-up from their recipes: `trellis props 2026-12-14\<thing>\cubes
+  clean 2026-12-15\` (366 loose cubes away, 119 see-through holes filled where the picture shows solid, 1,241 shut-in
+  cavity cells filled). Each folder has a `clean report.txt`.
+- 256 older cube models whose build options were never written down (12-13 props, the cube enemies with moves, the
+  chairs, the 12-01 props, the Meshy-set guns): loose cubes taken off the finished files (`tools/md3_unloose.py`), into
+  an `unloose 2026-12-15` folder beside each; 201 had loose bits (47,276 triangles). Holes in these need a rebuild
+  from their 3D models with their options: not done.
+- Still a known flaw in the 12-14 pickups: some 3D models carry a floor slab from their picture's shadow (fuel
+  canister 4, 9mm magazines 1); the fix is a 3D remake from the shadow-cut picture.
+
+### Nothing needed Meshy
+Every item tonight was made with the free local tools.
