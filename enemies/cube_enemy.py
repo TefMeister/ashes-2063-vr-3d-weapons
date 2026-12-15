@@ -264,7 +264,12 @@ if "--picture" in args and "--texture-only" not in args:
         x = int(l + min(1, max(0, u)) * (r - l))
         x, y = _inward(x, y)
         c = _fpx[(y * _fw + x) * 4:(y * _fw + x) * 4 + 3]
-        return None if min(c) >= 250 / 255 else (c[0], c[1], c[2])
+        # pale and colourless: the backdrop's light-grey halo round the outline, not the creature (2026-12-15: white
+        # blobs at the Withered's feet and a white patch on Withered 4's forehead); the texture paints there instead.
+        # The dimmed white signal colour (80 % brightness) stays below this.
+        if min(c) >= 250 / 255 or (min(c) > 0.86 and max(c) - min(c) < 0.06):
+            return None
+        return (c[0], c[1], c[2])
 
     # does the picture show the model from where we think? Its outline against the model's own outline seen from the
     # picture's side, on a 48 x 48 grid (a beast pictured three-quarter on was turned; its picture does not fit: 0.46)
