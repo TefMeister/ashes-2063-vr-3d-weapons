@@ -709,3 +709,7 @@ Tefa's Meshy app models of the night (its project folder; copied with game names
   pass resets it `[hypothesis]`; untested splits: probe with gl_menu_blur 0, plain +map with wipetype 0. Launcher
   `Play Ashes Blackwater VR.bat` starts at the title screen, so New Game goes through the menu `[inferred-static]`.
   Yesterday's "MAP11 draws" was HUD, gun and one lit piece on black: MAP11 is mostly dark, cause not checked.
+- Blackwater models (ASH-048): reader's list `overnight 2026-12-15/blackwater_list.txt` (9 new enemies, 6 new guns;
+  the base guns and the Black Water gang were already made); sheets `tools/blackwater_sheets.py`; picks and order in
+  `overnight 2026-12-15/blackwater/queue.txt`. Four enemies built 2026-12-15 (53-125k triangles); the queue was then
+  stopped for low memory (F-461) with ComfyUI still running in the tray: quit ComfyUI before a TRELLIS queue.
