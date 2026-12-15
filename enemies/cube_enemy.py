@@ -77,6 +77,13 @@ if KIND == 'beast' or TURN is not None:
         sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
         axis = 0.5 * math.atan2(2 * sxy, sxx - syy)          # long axis angle from +x
         ang = math.pi / 2 - axis                              # turn it onto +y
+        # a body about as wide as it is long (a round Matango on spread legs) has no spine to go by: it keeps the
+        # pictured facing (2026-12-15: Matango 3 was turned 70 degrees off its front)
+        _tr, _det = sxx + syy, sxx * syy - sxy * sxy
+        _l1 = _tr / 2 + math.sqrt(max(0.0, _tr * _tr / 4 - _det)); _l2 = _tr - _l1
+        if _l2 > 0 and _l1 / _l2 < 1.4:
+            axis, ang = math.pi / 2, 0.0
+            print("round body (long/short", round(_l1 / _l2, 2), "): pictured facing kept")
     R = Matrix.Rotation(ang, 4, 'Z')
     rest.transform(R)
     if KIND == 'beast' and TURN is None:
