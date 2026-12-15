@@ -19,7 +19,7 @@ if REMBG:
 FLIP = "--flip" in argv           # guns: turned half round when finished, so every gun points the same way (2026-12-15)
 if FLIP:
     argv.remove("--flip")
-for key in ("--tol", "--cells", "--turn", "--fixturn", "--trimfloor", "--break", "--pipe", "--dim"):
+for key in ("--tol", "--cells", "--turn", "--fixturn", "--trimfloor", "--break", "--pipe", "--dim", "--cube-scale"):
     if key in argv:
         i = argv.index(key); opts[key] = argv[i + 1]; del argv[i:i + 2]
 folder, mode = argv[0], argv[1]
@@ -173,6 +173,7 @@ for n in names:
         cmd = [BLENDER, "-b", "--factory-startup", "--python", os.path.join(REPO, "enemies", "cube_enemy.py"), "--",
                glb, out, n, "--height", height, "--kind", kind, "--picture", cut] + (["--turn", opts["--turn"]] if "--turn" in opts else []) \
             + (["--fixturn", opts["--fixturn"]] if "--fixturn" in opts else [])
+        cmd += ["--cube-scale", opts["--cube-scale"]] if "--cube-scale" in opts else []   # big enemies: bigger cubes (ASH-047)
         maker = "Voxel CubeKit (cube_enemy.py)"
     else:
         cmd = [BLENDER, "-b", "--factory-startup", "--python", os.path.join(REPO, "world", "cube_prop.py"), "--",
