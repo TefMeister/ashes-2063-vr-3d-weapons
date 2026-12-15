@@ -309,7 +309,7 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 
 ### IDs of every model (final, after the day run)
 
-**Episode 1**
+**Episode 1** (the ten red/green remakes of the afternoon carry new 3D and cube IDs)
 - cannibal_master_1 (slot 1): picture ASH-IMG-0213, 3D ASH-MDL-0284, cubes ASH-CUB-1284
 - cannibal_master_2 (slot 2): picture ASH-IMG-0214, 3D ASH-MDL-0286, cubes ASH-CUB-1285
 - cannibal_master_3 (slot 3): picture ASH-IMG-0215, 3D ASH-MDL-0383, cubes ASH-CUB-1207
@@ -332,22 +332,22 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 - ripper_corporal_1 (slot 1): picture ASH-IMG-0164, 3D ASH-MDL-0425, cubes ASH-CUB-1251
 - ripper_corporal_2 (slot 2): picture ASH-IMG-0165, 3D ASH-MDL-0426, cubes ASH-CUB-1252
 - ripper_corporal_4 (slot 4): picture ASH-IMG-0167, 3D ASH-MDL-0427, cubes ASH-CUB-1253
-- ripper_private_1 (slot 1): picture ASH-IMG-0160, 3D ASH-MDL-0254, cubes ASH-CUB-1282
-- ripper_private_2 (slot 2): picture ASH-IMG-0161, 3D ASH-MDL-0255, cubes ASH-CUB-1281
-- ripper_private_4 (slot 4): picture ASH-IMG-0163, 3D ASH-MDL-0259, cubes ASH-CUB-1280
-- ripper_sergeant_2 (slot 2): picture ASH-IMG-0169, 3D ASH-MDL-0260, cubes ASH-CUB-1268
-- ripper_sergeant_3 (slot 3): picture ASH-IMG-0170, 3D ASH-MDL-0261, cubes ASH-CUB-1269
-- ripper_sergeant_4 (slot 4): picture ASH-IMG-0171, 3D ASH-MDL-0262, cubes ASH-CUB-1270
+- ripper_private_1 (slot 1): picture ASH-IMG-0160, 3D ASH-MDL-0441, cubes ASH-CUB-1352
+- ripper_private_2 (slot 2): picture ASH-IMG-0161, 3D ASH-MDL-0442, cubes ASH-CUB-1353
+- ripper_private_4 (slot 4): picture ASH-IMG-0163, 3D ASH-MDL-0443, cubes ASH-CUB-1354
+- ripper_sergeant_2 (slot 2): picture ASH-IMG-0169, 3D ASH-MDL-0449, cubes ASH-CUB-1367
+- ripper_sergeant_3 (slot 3): picture ASH-IMG-0170, 3D ASH-MDL-0450, cubes ASH-CUB-1368
+- ripper_sergeant_4 (slot 4): picture ASH-IMG-0171, 3D ASH-MDL-0451, cubes ASH-CUB-1369
 - savage_cannibal_3 (slot 3): picture ASH-IMG-0235, 3D ASH-MDL-0296, cubes ASH-CUB-1290
 - trash_hag_1 (slot 1): picture ASH-IMG-0196, 3D ASH-MDL-0266, cubes ASH-CUB-1273
 - trash_hag_2 (slot 2): picture ASH-IMG-0197, 3D ASH-MDL-0299, cubes ASH-CUB-1208
 - trash_hag_3 (slot 3): picture ASH-IMG-0198, 3D ASH-MDL-0298, cubes ASH-CUB-1209
-- vulture_outlaw_2 (slot 2): picture ASH-IMG-0230, 3D ASH-MDL-0294, cubes ASH-CUB-1288
-- vulture_outlaw_3 (slot 3): picture ASH-IMG-0231, 3D ASH-MDL-0295, cubes ASH-CUB-1289
+- vulture_outlaw_2 (slot 2): picture ASH-IMG-0230, 3D ASH-MDL-0452, cubes ASH-CUB-1376
+- vulture_outlaw_3 (slot 3): picture ASH-IMG-0231, 3D ASH-MDL-0453, cubes ASH-CUB-1377
 - vulture_thug_9mm_1 (slot 1): picture ASH-IMG-0221, 3D ASH-MDL-0428, cubes ASH-CUB-1254
 - vulture_thug_9mm_2 (slot 2): picture ASH-IMG-0222, 3D ASH-MDL-0429, cubes ASH-CUB-1255
-- vulture_thug_revolver_1 (slot 1): picture ASH-IMG-0225, 3D ASH-MDL-0292, cubes ASH-CUB-1286
-- vulture_thug_revolver_4 (slot 4): picture ASH-IMG-0228, 3D ASH-MDL-0293, cubes ASH-CUB-1287
+- vulture_thug_revolver_1 (slot 1): picture ASH-IMG-0225, 3D ASH-MDL-0447, cubes ASH-CUB-1361
+- vulture_thug_revolver_4 (slot 4): picture ASH-IMG-0228, 3D ASH-MDL-0448, cubes ASH-CUB-1362
 
 **Afterglow**
 - aegis_turret_1 (slot 1): picture ASH-IMG-0289, 3D ASH-MDL-0336, cubes ASH-CUB-1328
@@ -481,3 +481,36 @@ the Hyper-Blaster, Master Blaster Mk II/III, both Tacticools.
 - withered_1 (slot 1): picture ASH-IMG-0361, 3D ASH-MDL-0366, cubes ASH-CUB-1346
 - withered_2 (slot 2): picture ASH-IMG-0364, 3D ASH-MDL-0367, cubes ASH-CUB-1347
 - withered_4 (slot 4): picture ASH-IMG-0370, 3D ASH-MDL-0368, cubes ASH-CUB-1348
+
+
+## The afternoon (2026-12-15): Tefa's answers, red and green dimmed, guns flipped, the picture test
+
+Tefa's answers: *"red and green should be dark colours as well, not bright"*; bigger cubes on the huge enemies
+*"yes, if the framerate impact is noticable"* (measure in the game first); flip the left-pointing guns *"yes please"*;
+the review is *"a long process we need to do together"*.
+- **Red and green dimmed:** the ten red and green Episode 1 looks remade from dimmed pictures (Ripper Private 1/2/4,
+  Vulture revolver thug 1/4 green; Ripper Sergeant 2/3/4, Vulture Outlaw 2/3 red); the bright ones kept in
+  `old sheets\<thing> before red-green dimming`. The three Black Water Bullies (red) wait: Tefa asked to stop after
+  the first ten things made. The older cube enemies already in the game (the red and green thugs) are not touched.
+- **Guns flipped:** the 14 guns whose picture pointed left now point right like the rest (`cube_prop.py --flip`, the
+  finished model turned half round, colours kept): Barbecue and Turbo P.I.G., Got-Your-BackHammer, Master Blaster
+  Mk II and Mk III, Super Sawed-off, both Tacticools, Hush Puppy, Suppressed Pistol, CQB Support MG, CQB Support Rifle,
+  CQB Commando Rifle, Marksman Support MG. The melee pieces (Gold Crow-bar, Hammer-bar) have no muzzle: left as made.
+- **The picture test (Tefa: "do the first 10 things you make twice with cubekit, 10 without the reference picture in
+  Blender and the same 10 with the reference picture"):** the cube maker already runs inside Blender with the picture
+  loaded as its reference (front colours painted from it, holes the picture shows solid filled, the fit checked). The
+  same ten models were built with it switched off (`<thing>\cubes test without picture\`). Sheets:
+  `episode 1\AB test - without and with the picture 1.png` and `2.png`. What it shows: the shape is the same either
+  way; the picture changes the front colours, mostly closer to the picture (Sergeant 3's olive top and skin, the
+  revolver thug 4's helmet and camo, Private 1's waistcoat), without it the colours drift darker and redder; once
+  worse (Sergeant 4's gas mask picks up pale patches). A small difference, not a large one.
+- **Found by the test: the dimming makes pastels, not dark colours.** It kept brightness at 80 % and cut colour
+  strength to 55 %: red turned pink (the Outlaw's mohawk), green yellowish, yellow khaki, orange tan. Swatches:
+  `overnight 2026-12-15\signal colours - bright, now, darker.png`. Proposed instead: colour strength 90 %,
+  brightness 55 % (deep red, forest green, mustard, brown-orange, navy, deep purple, mid grey). Waits for Tefa's
+  pick; a change means remaking every dimmed enemy (about 45 looks) from re-dimmed pictures.
+- **Not done, asked first:** the two Ashes downloads of 2026-12-15 (Ashes: Nomad, an add-on on top of Afterglow, and
+  Ashes: Blackwater, a standalone game). Tefa: "are all game sprite assets really turned 3d? if yes, please install
+  the ones i downloaded". Not yet: enemies and the missing gun upgrades are made (and some 70 pickups and props
+  earlier), but not every sprite (most props and decorations, gore, fire and effects, projectiles, Afterglow's story
+  fighters), and none of the overnight models is in the game yet.
