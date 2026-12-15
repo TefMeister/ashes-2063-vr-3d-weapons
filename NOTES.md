@@ -690,3 +690,22 @@ Tefa's Meshy app models of the night (its project folder; copied with game names
   Blackwater, with arcade sounds and -COUNTKILL: most likely the boss of the in-game arcade mini-game `[inferred-static 2026-12-15]`.
   The big trucks parked in the levels are map geometry (TRUCK1-5 textures), not sprites and not ours. No episode ships a
   3D model of either (the only MODELDEFs are a debug radius model and Hard Reset's guns).
+- Bigger cubes on the huge enemies (ASH-047, Tefa: "make it from bigger cubes so it ... doesn't exceed what normal enemies
+  cost"): `cube_enemy.py --cube-scale N` grows every size in the mix; it also joins surfaces down to 32 by itself
+  (F-459). Built in `D:/Ashes 2063/3D blender/big cubes 2026-12-15/`: Warlords x2.5 = 50-59k triangles (were ~380k);
+  trucks x5 = 31-49k (too mushy to read), trucks x3.5 (`x3.5/`) = 70-111k. Pretend headset, the same setup as the
+  first round (Nomad MAP01, -nomonsters, 2016x2112, label perfbig): GPU p50 none 2.66 / 2.68; one x5 truck + one
+  Warlord 2.89 (+0.2); three of each x5 3.21 (+0.5); three of each, trucks x3.5, 3.32 (+0.65), against +4.7 ms for the
+  overnight models `[measured 2026-12-15, n=1 each]`. Logs `2026-12-15-bigcubes-vr`. Claude's pick: trucks x3.5, for
+  Tefa's word. Sheets: `trucks - now, middle 3.5x, big 5x.png`, `warlords - before left, after right.png`.
+- Blackwater MAP12 black under OpenGL (F-458) = jumping straight into a map with +map: the whole frame (HUD too) stays
+  black until the menu has been opened once (a ZDoom forum report says the same). Bisect pk3s (effects off, no things,
+  no scripts, all three) all stayed black, so it is not the map's content `[measured 2026-12-15, n=1 each, flat]`; the
+  probe `D:/Ashes 2063/blackwater map12 tests/bw-menuprobe.pk3` (StaticEventHandler: main menu open at ui-tic 280,
+  closed at 385) makes MAP12 draw flat and on the pretend headset, both eyes `[verified-live 2026-12-15, n=1 each]`.
+  gl_debug shows "No active program" right after the map title on MAP11 too, so that line alone is not it. Reader's
+  hypothesis (`engine-research/inbox/2026-12-15-lm-reader-blackwater-map12.md`, its geometry file superseded):
+  FShaderManager::mActiveShader drifts from the real GL program (three direct glUseProgram paths); the menu's blur
+  pass resets it `[hypothesis]`; untested splits: probe with gl_menu_blur 0, plain +map with wipetype 0. Launcher
+  `Play Ashes Blackwater VR.bat` starts at the title screen, so New Game goes through the menu `[inferred-static]`.
+  Yesterday's "MAP11 draws" was HUD, gun and one lit piece on black: MAP11 is mostly dark, cause not checked.

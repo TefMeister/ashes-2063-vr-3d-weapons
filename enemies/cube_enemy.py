@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "sprite3d"))
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import forge_bl, sharp_kit, face_pass
 exec(open(os.path.join(HERE, "..", "kit", "gz_md3.py")).read())   # write_md3
+MD3_MAX_SURFACES = 32           # GZDoom MD3_MAX_SURFACES (src/common/models/model.h)
 MAX_SURFACE_VERTS = 60000        # GZDoom reads at most 32 surfaces; big surfaces are fine (cube_thug.py)
 
 # ---- settings (the thugs' own, cube_thug.py, so every enemy shares one cube size and one look) ----
@@ -49,6 +50,8 @@ ACTOR_SCALE = float(opt("--actor-scale", "0.8"))   # the actor's own Scale: the 
                                                    # (models.cpp), so the model is made that much bigger (cube_thug.py)
 KIND = opt("--kind", "person")
 STEP = float(opt("--step", "0.5"))
+CUBE_SCALE = float(opt("--cube-scale", "1.0"))   # 2026-12-15 (Tefa, ASH-047): big enemies in bigger cubes so they cost
+CUBE_M *= CUBE_SCALE                              # what a thug costs; every size in the mix (whole, half) grows with it
 TURN = opt("--turn")
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -586,6 +589,12 @@ PATH = opt("--path", "models/" + NAME)
 nsurf, nv, nt = write_md3(os.path.join(OUT, NAME + ".md3"), NAME, frames, (tris, tuv), PATH + "/" + SKIN)
 print("md3", NAME, len(frames), "frames (", ", ".join(tips), ")", nsurf, "surfaces", nt, "tris; game size after Scale",
       tuple(round((hi[a] - lo[a]) * UNITS_PER_M, 1) for a in range(2)) + (round(HEIGHT * UNITS_PER_M, 1),))
+if nsurf > MD3_MAX_SURFACES:                     # F-459: the game reads at most 32; join neighbours, nothing else changes
+    sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+    import md3_merge
+    md3_merge.merge(os.path.join(OUT, NAME + ".md3"), os.path.join(OUT, NAME + ".md3"), MD3_MAX_SURFACES)
+    print("md3 merged", nsurf, "->", MD3_MAX_SURFACES, "surfaces at most")
+    nsurf = int(open(os.path.join(OUT, NAME + "_surfaces.txt")).read())   # what md3_merge wrote
 open(os.path.join(OUT, NAME + "_surfaces.txt"), "w").write(str(nsurf))
 
 # ---- pictures: whole body front, side, three-quarter, and the face close ----
