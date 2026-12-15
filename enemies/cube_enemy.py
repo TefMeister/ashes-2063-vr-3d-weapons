@@ -7,6 +7,7 @@
 #       [--kind person|beast] [--step 0.5|0.25] [--face x,y,z,r] [--no-face] [--turn <degrees>]
 #       [--picture <reference picture for the clean-up (kit/cube_clean.py)>] [--noclean]
 # Out: <name>.md3 (frames: stand + the tips), <name>_skin.png, <name>.blend, <name>_pic_*.png.
+import colorsys
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -79,11 +80,19 @@ if KIND == 'beast' or TURN is not None:
     R = Matrix.Rotation(ang, 4, 'Z')
     rest.transform(R)
     if KIND == 'beast' and TURN is None:
-        # the head end: the end whose top is higher (a hunched beast's shoulders and head stand above its hips)
-        ys = sorted(v.co.y for v in rest.verts); lo_y, hi_y = ys[0], ys[-1]; L = hi_y - lo_y
-        top_lo = max((v.co.z for v in rest.verts if v.co.y < lo_y + 0.3 * L), default=0)
-        top_hi = max((v.co.z for v in rest.verts if v.co.y > hi_y - 0.3 * L), default=0)
-        if top_hi > top_lo:
+        # the head end. The pictures show a beast facing the viewer or three-quarter on, so the end that was nearer the
+        # camera (-y) is the head; the turn above put the spine's -x..+x end pair onto -y..+y, the -d end at -y.
+        # Only a beast pictured side-on (spine within 20 degrees of across the picture) is judged by height: the end
+        # whose top is higher (a hunched beast's shoulders stand above its hips). 2026-12-15: the height test alone
+        # turned the front-on Trash Hags round (her cloak's hump behind stands higher than her head).
+        if abs(math.sin(axis)) >= math.sin(math.radians(20)):
+            flip = math.sin(axis) < 0                         # the +d end was the one nearer the camera
+        else:
+            ys = sorted(v.co.y for v in rest.verts); lo_y, hi_y = ys[0], ys[-1]; L = hi_y - lo_y
+            top_lo = max((v.co.z for v in rest.verts if v.co.y < lo_y + 0.3 * L), default=0)
+            top_hi = max((v.co.z for v in rest.verts if v.co.y > hi_y - 0.3 * L), default=0)
+            flip = top_hi > top_lo
+        if flip:
             rest.transform(Matrix.Rotation(math.pi, 4, 'Z')); ang += math.pi
     print("turned", round(math.degrees(ang) % 360, 1), "degrees")
     TURNED = ang
@@ -138,7 +147,11 @@ else:
         pts = [v.co for v in rest.verts if v.co.z > HEIGHT * (1 - share)]
     else:                        # a beast's head: the front end (-y), above the knees
         L = hi.y - lo.y
-        pts = [v.co for v in rest.verts if v.co.y < lo.y + share * L and v.co.z > 0.35 * HEIGHT]
+        pts = []
+        for zmin in (0.35, 0.2, 0.0):     # a crawler's head can hang low (Trash Hag 2): look lower when nothing is found
+            pts = [v.co for v in rest.verts if v.co.y < lo.y + share * L and v.co.z > zmin * HEIGHT]
+            if pts:
+                break
     c = sum(pts, Vector()) / len(pts)
     front = min(p.y for p in pts)
     c = Vector((c.x, (c.y + front) / 2, min(c.z, FACE_EYE_SHARE * HEIGHT) if KIND == 'person' else c.z))
@@ -272,10 +285,18 @@ if "--picture" in args and "--texture-only" not in args:
         for n_ in range(3):
             a_ = sorted(c[n_] for c in _pp)[len(_pp) // 2]; b_ = sorted(c[n_] for c in _tt)[len(_tt) // 2]
             GAIN[n_] = min(1.6, max(0.7, a_ / max(0.02, b_)))
+    # how strong a colour may be: TRELLIS.2 sometimes bakes a colour far stronger than anything in the picture (the
+    # Trash Hag's slate cloak came out strong teal, 2026-12-15). Texture colours are capped at the picture's own 95th
+    # saturation (dark pixels left out: their hue is noise), so a signal colour the picture shows keeps its strength.
+    SAT_CAP = 1.0
+    if TEX:
+        _ss = sorted(colorsys.rgb_to_hsv(*c)[1] for c in _pp if max(c) > 0.08)
+        if len(_ss) > 50:
+            SAT_CAP = min(1.0, _ss[int(len(_ss) * 0.95)] + 0.05)
     if PIC_MATCH < PIC_MATCH_MIN:
         PIC = None
     print("colours from the picture", opt("--picture"), "outline match", round(PIC_MATCH, 2),
-          "used" if PIC else "NOT used (does not fit)", "texture gain", [round(g, 2) for g in GAIN])
+          "used" if PIC else "NOT used (does not fit)", "texture gain", [round(g, 2) for g in GAIN], "colour strength cap", round(SAT_CAP, 2))
 
     _paint_tex = paint
     if os.environ.get("PIC_DEBUG"):          # a picture of what the front camera would paint, head and body
@@ -300,7 +321,9 @@ if "--picture" in args and "--texture-only" not in args:
                 return c
         PIC_STATS["texture"] += 1
         t = _paint_tex(loc, fi, tex)
-        return tuple(min(1.0, t[n_] * GAIN[n_]) for n_ in range(3))
+        t = tuple(min(1.0, t[n_] * GAIN[n_]) for n_ in range(3))
+        h_, s_, v_ = colorsys.rgb_to_hsv(*t)
+        return colorsys.hsv_to_rgb(h_, s_, v_) if s_ <= SAT_CAP else colorsys.hsv_to_rgb(h_, SAT_CAP, v_)
 
     FACE_WHY = {}
 

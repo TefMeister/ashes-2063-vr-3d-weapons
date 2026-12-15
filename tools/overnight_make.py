@@ -190,6 +190,9 @@ for n in names:
               sum([[k, opts[k]] for k in ("--cells", "--turn", "--trimfloor", "--break") if k in opts], [])
         maker = "Voxel CubeKit (cube_prop.py)"
     r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, n + "_cube.log"), "w", encoding="utf-8") as f:     # the builder's own report (turn,
+        f.write("\n".join(l for l in r.stdout.splitlines() if not l.startswith("Fra:")) + "\n" + r.stderr)  # fit, colours)
     md3 = os.path.join(out, n + ".md3")
     if not os.path.exists(md3):
         print(n, "FAILED: no cube model", r.stdout[-600:], r.stderr[-300:], flush=True); continue
@@ -208,7 +211,11 @@ def views(n):
     got = [os.path.join(out, f"{n}_preview_{v}.png") for v in ("front", "iso")]
     if all(os.path.exists(g) for g in got):
         return got
-    pics = sorted(f for f in os.listdir(out) if f.startswith(n + "_pic_") and f.endswith(".png"))
+    # the whole body first (2026-12-15: sorted by name, the sheet showed the two face close-ups)
+    whole = [os.path.join(out, f"{n}_pic_{v}.png") for v in ("front", "threequarter")]
+    if all(os.path.exists(g) for g in whole):
+        return whole
+    pics = sorted(f for f in os.listdir(out) if f.startswith(n + "_pic_") and f.endswith(".png") and "_pic_face" not in f)
     return [os.path.join(out, f) for f in pics[:2]]
 
 
