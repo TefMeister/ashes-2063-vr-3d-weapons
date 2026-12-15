@@ -46,7 +46,7 @@ def free_comfy():
 # --dim <colour>: the enemy's signal colour made dimmer (Tefa 2026-12-15: "these colours have to be dimmer, not bright").
 # Only strong, saturated pixels of that hue (or, for white, bright colourless ones) are toned down, on the squared picture
 # the 3D step and the cube paint both read; skin and dull parts stay. A marker file keeps it from being done twice.
-DIM_HUES = {"yellow": (30, 72), "orange": (12, 34), "blue": (175, 250), "purple": (255, 315), "red": (345, 14), "green": (75, 160)}
+DIM_HUES = {"yellow": (30, 72), "orange": (12, 34), "blue": (175, 250), "purple": (255, 315), "red": (345, 14), "green": (60, 160)}   # green from 60: lime tops (Ripper Private 2) are green signals
 # how much colour strength and brightness each signal colour keeps (2026-12-15 afternoon, Tefa on the swatches: red,
 # white, blue, purple and green "darker" (the first 0.55 / 0.80 made pastels: red came out pink); yellow and orange
 # darker "looks almost brown, needs to look like dark yellow, same with orange": full strength, more brightness)
