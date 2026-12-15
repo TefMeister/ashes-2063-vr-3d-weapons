@@ -288,6 +288,21 @@ if "--picture" in args and "--texture-only" not in args:
     GAIN = [1.0, 1.0, 1.0]
     if TEX:
         _pp = [_fpx[i:i + 3] for i in range(0, len(_fpx), 4 * 53) if min(_fpx[i:i + 3]) < 250 / 255]
+        # the picture's brightness from the solid core of the object only, 12 px in from every edge (2026-12-15: soft
+        # edges, thin legs and antennae and leftover shadow made a quarter of the black Rad Roach's "object" pale,
+        # so the model was brightened 1.6 times into tan and blue-grey)
+        _cg, _cr = 4, 3
+        _cw, _ch = _fw // _cg, _fh // _cg
+        _cmask = [[min(_fpx[((gy * _cg) * _fw + gx * _cg) * 4:((gy * _cg) * _fw + gx * _cg) * 4 + 3]) < 235 / 255
+                   for gx in range(_cw)] for gy in range(_ch)]
+        _ccore = []
+        for gy in range(_cr, _ch - _cr):
+            for gx in range(_cr, _cw - _cr):
+                if _cmask[gy][gx] and all(_cmask[gy + dy][gx + dx] for dy in (-_cr, -1, 0, 1, _cr) for dx in (-_cr, -1, 0, 1, _cr)):
+                    q = ((gy * _cg) * _fw + gx * _cg) * 4
+                    _ccore.append(_fpx[q:q + 3])
+        if len(_ccore) >= 200:
+            _pp = _ccore
         _tt = [c for c in TEX[0][::17] if max(c) > 0.02]
         # one gain for all three channels, from brightness (2026-12-15: per-channel medians of a mostly black or
         # one-colour picture are noise; [1.07, 0.88, 0.7] turned the Destroyer's grey hood tan, [1.08, 1.36, 1.4]

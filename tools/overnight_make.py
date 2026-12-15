@@ -194,8 +194,8 @@ for n in names:
     with open(os.path.join(out, n + "_cube.log"), "w", encoding="utf-8") as f:     # the builder's own report (turn,
         f.write("\n".join(l for l in r.stdout.splitlines() if not l.startswith("Fra:")) + "\n" + r.stderr)  # fit, colours)
     md3 = os.path.join(out, n + ".md3")
-    if not os.path.exists(md3):
-        print(n, "FAILED: no cube model", r.stdout[-600:], r.stderr[-300:], flush=True); continue
+    if not os.path.exists(md3) or os.path.getmtime(md3) < t0:     # an older cube model left from before is no success
+        print(n, "FAILED: no new cube model", r.stdout[-600:], r.stderr[-300:], flush=True); continue
     with open(os.path.join(out, n + ".recipe.json"), "w", encoding="utf-8") as f:
         json.dump({"made_by": maker, "from_file": glb, "mode": mode,
                    "height_m" if mode == "enemy" else "length": height if mode == "enemy" else length,
