@@ -16,7 +16,7 @@ opts = {}
 REMBG = "--rembg" in argv        # TRELLIS.2's background model: needs onnxruntime/BiRefNet weights, not on this PC yet
 if REMBG:
     argv.remove("--rembg")
-for key in ("--tol", "--cells", "--turn", "--trimfloor", "--break", "--pipe", "--dim"):
+for key in ("--tol", "--cells", "--turn", "--fixturn", "--trimfloor", "--break", "--pipe", "--dim"):
     if key in argv:
         i = argv.index(key); opts[key] = argv[i + 1]; del argv[i:i + 2]
 folder, mode = argv[0], argv[1]
@@ -182,7 +182,8 @@ for n in names:
     out = os.path.join(folder, "cubes")
     if mode == "enemy":
         cmd = [BLENDER, "-b", "--factory-startup", "--python", os.path.join(REPO, "enemies", "cube_enemy.py"), "--",
-               glb, out, n, "--height", height, "--kind", kind, "--picture", cut] + (["--turn", opts["--turn"]] if "--turn" in opts else [])
+               glb, out, n, "--height", height, "--kind", kind, "--picture", cut] + (["--turn", opts["--turn"]] if "--turn" in opts else []) \
+            + (["--fixturn", opts["--fixturn"]] if "--fixturn" in opts else [])
         maker = "Voxel CubeKit (cube_enemy.py)"
     else:
         cmd = [BLENDER, "-b", "--factory-startup", "--python", os.path.join(REPO, "world", "cube_prop.py"), "--",

@@ -103,6 +103,16 @@ if KIND == 'beast' or TURN is not None:
             rest.transform(Matrix.Rotation(math.pi, 4, 'Z')); ang += math.pi
     print("turned", round(math.degrees(ang) % 360, 1), "degrees")
     TURNED = ang
+# --fixturn <degrees>: the model alone turned about z, the picture stays where it is (2026-12-15: TRELLIS.2 handed
+# back Black Water Bully 1 lying a quarter round, so its side faced the picture). The picture frame does not follow.
+if opt("--fixturn"):
+    rest.transform(Matrix.Rotation(math.radians(float(opt("--fixturn"))), 4, 'Z'))
+    print("fixturn", opt("--fixturn"), "degrees (model only)")
+if KIND == 'person':
+    _ex = max(v.co.x for v in rest.verts) - min(v.co.x for v in rest.verts)
+    _ey = max(v.co.y for v in rest.verts) - min(v.co.y for v in rest.verts)
+    if _ey > 1.25 * _ex:
+        print("WARNING: person deeper than wide (", round(_ey / _ex, 2), "): may face sideways; check, --fixturn 90 or -90")
 zs = [v.co.z for v in rest.verts]
 k = HEIGHT / (max(zs) - min(zs)); z0 = min(zs)
 xs = [v.co.x for v in rest.verts]; ys = [v.co.y for v in rest.verts]
