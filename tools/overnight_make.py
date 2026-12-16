@@ -6,16 +6,19 @@ a TRELLIS crash (exit 3221225477) is retried on its own instead of taking the re
 Usage: python overnight_make.py <folder> enemy <height m> <person|beast> <name> [<name> ...]
        python overnight_make.py <folder> gun <length map units> <name> [<name> ...]
 For each <folder>/<name>.png: <name>_sq.png, <name>.glb (+ .recipe.json), cubes/<name>.md3 (+ skin, recipe, pictures),
-then <folder>/cubes_sheet.png and an asset ID scan. Options: --tol <n> (prep_square), --cells <n> (guns), --turn <deg>,
+then <folder>/cubes_sheet.png and an asset ID scan. The cut-out is BiRefNet (tools/cutout_birefnet.py) unless --colour-cut. Options: --tol <n> (prep_square), --cells <n> (guns), --turn <deg>,
 --pipe 512|1024|1024_cascade (TRELLIS.2's pipeline, default 1024_cascade), --tries <n> (n 3D tries, model_check.py keeps the best), --check longgun|handgun|prop|person (what the tries are measured as)."""
 import os, sys, json, time, subprocess, urllib.request
 from PIL import Image
 
 argv = sys.argv[1:]
 opts = {}
-REMBG = "--rembg" in argv        # TRELLIS.2's background model: needs onnxruntime/BiRefNet weights, not on this PC yet
+REMBG = "--rembg" in argv        # TRELLIS.2's own hook: switched off in this TRELLIS.2 build; BiRefNet runs as the prep step
 if REMBG:
     argv.remove("--rembg")
+COLOUR_CUT = "--colour-cut" in argv   # the old colour cut instead of BiRefNet (see the prep step below)
+if COLOUR_CUT:
+    argv.remove("--colour-cut")
 FLIP = "--flip" in argv           # guns: turned half round when finished, so every gun points the same way (2026-12-15)
 if FLIP:
     argv.remove("--flip")
@@ -55,7 +58,9 @@ def dim(sq, colour):
     marker = sq[:-4] + ".dimmed"
     if os.path.exists(marker):
         return 0
-    im = Image.open(sq).convert("RGB")
+    src_im = Image.open(sq)
+    alpha = src_im.getchannel("A") if src_im.mode == "RGBA" else None   # a see-through cut-out stays see-through
+    im = src_im.convert("RGB")
     px = im.load()
     w, h = im.size
     n = 0
@@ -65,6 +70,8 @@ def dim(sq, colour):
             d = dim_rgb(r / 255, g / 255, b / 255, colour)
             if d is not None:
                 px[x, y] = (int(d[0] * 255), int(d[1] * 255), int(d[2] * 255)); n += 1
+    if alpha is not None:
+        im.putalpha(alpha)
     im.save(sq)
     open(marker, "w").write(colour)
     print("dim", os.path.basename(sq), colour, n, "pixels", flush=True)
@@ -102,17 +109,27 @@ def unbar(pic):
 free_comfy()
 # 1. every picture squared; 2. one TRELLIS.2 process for all models still missing (models loaded once, trellis2_batch.py);
 # a crash (exit 3221225477) takes that process down: run it again for what is still missing, up to CRASH_RETRIES times
+# the cut-out (2026-12-16): BiRefNet, a real cut-out model (tools/cutout_birefnet.py), is the default: a colour cut
+# shredded a white mug on white and holed silver cans; with BiRefNet the same pictures came out whole. --colour-cut
+# keeps the old way (prep_square.py's flood + cut_shadow.py). All pictures go through one BiRefNet process.
+todo = [n for n in names if not os.path.exists(os.path.join(folder, n + ".glb"))]
+if todo and not COLOUR_CUT:
+    pairs = sum([[unbar(os.path.join(folder, n + ".png")), os.path.join(folder, n + "_sq.png")] for n in todo], [])
+    r = subprocess.run([os.path.join(TRELLIS, "venv", "Scripts", "python.exe"),
+                        os.path.join(REPO, "tools", "cutout_birefnet.py")] + pairs, capture_output=True, text=True)
+    print("\n".join(l for l in r.stdout.splitlines() if l.startswith(("OK", "EMPTY"))) or r.stderr[-800:], flush=True)
 for n in names:
-    if not os.path.exists(os.path.join(folder, n + ".glb")):     # made already: its squared picture stays
-        src = unbar(os.path.join(folder, n + ".png"))
-        subprocess.run([sys.executable, os.path.join(COMFY, "prep_square.py"), src,
-                        os.path.join(folder, n + "_sq.png")] + ([opts["--tol"]] if "--tol" in opts else []), check=True)
+    if n in todo:
+        if COLOUR_CUT or not os.path.exists(os.path.join(folder, n + "_sq.png")):
+            src = unbar(os.path.join(folder, n + ".png"))
+            subprocess.run([sys.executable, os.path.join(COMFY, "prep_square.py"), src,
+                            os.path.join(folder, n + "_sq.png")] + ([opts["--tol"]] if "--tol" in opts else []), check=True)
+            # the soft floor shadow out (tools/cut_shadow.py; the white flood leaves a shadow that legs close in)
+            subprocess.run([sys.executable, os.path.join(REPO, "tools", "cut_shadow.py"), os.path.join(folder, n + "_sq.png"),
+                            os.path.join(folder, n + "_sq.png")], check=True)
         mk = os.path.join(folder, n + "_sq.dimmed")
         if os.path.exists(mk):
             os.remove(mk)                                        # a fresh squared picture: not dimmed yet
-    # the soft floor shadow out (tools/cut_shadow.py; the white flood leaves a shadow that legs close in)
-    subprocess.run([sys.executable, os.path.join(REPO, "tools", "cut_shadow.py"), os.path.join(folder, n + "_sq.png"),
-                    os.path.join(folder, n + "_sq.png")], check=True)
     if "--dim" in opts:
         dim(os.path.join(folder, n + "_sq.png"), opts["--dim"])
 PIPE = opts.get("--pipe", "1024_cascade")
