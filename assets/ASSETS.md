@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-2886 items. Per kind: picture 877, 3D model (before cubes) 592, cube model 1402, sound 2, animation 13.
+2889 items. Per kind: picture 877, 3D model (before cubes) 595, cube model 1402, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -4335,6 +4335,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-0327 |  | free_027.md3 | Voxel CubeKit |
 | ASH-CUB-0328 |  | free_028.md3 | Voxel CubeKit |
 | ASH-CUB-0329 |  | free_020.md3 | Voxel CubeKit |
+
+## remade guns 2026-12-16 glb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0599 |  | Battle rifle - sprite_s85_22 (cleaned).glb |  |
+| ASH-MDL-0600 |  | Battle rifle - text_12 (cleaned).glb |  |
+| ASH-MDL-0601 |  | FAL - 7 (cleaned).glb |  |
 
 ## tactical rifle 2026-12-13
 
