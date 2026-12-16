@@ -1,0 +1,17 @@
+// Bone test (ASH-053): fingers whose bones are turned from SCRIPT. Needs the bones engine (SetBoneRotation).
+Model BoneFingerScripted
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	FrameIndex BOX1 A 0 0
+}
+Model BoneFingerLayered
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	BaseFrame
+}

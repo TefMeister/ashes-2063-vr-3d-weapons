@@ -713,3 +713,17 @@ Tefa's Meshy app models of the night (its project folder; copied with game names
   the base guns and the Black Water gang were already made); sheets `tools/blackwater_sheets.py`; picks and order in
   `overnight 2026-12-15/blackwater/queue.txt`. Four enemies built 2026-12-15 (53-125k triangles); the queue was then
   stopped for low memory (F-461) with ComfyUI still running in the tray: quit ComfyUI before a TRELLIS queue.
+
+## 2026-12-16 evening: bones in the engine proven; the asset rules and the Scavenger plan proposed (ASH-053)
+
+- The engine loads IQM models with bones and bends the skin smoothly; stored animations play from states and from
+  script `[verified-live 2026-12-16, n=2 runs, flat]`. Scripts cannot move single bones in the unchanged engine
+  `[inferred-static]`; our addition `engine/gzdoomvr-bones.patch` (engine commit 560a512, branch `bones`) lets script
+  and C++ turn any bone, over an animation or instead of it `[verified-live 2026-12-16, n=1 run, flat]`. Proof: a
+  three-joint test finger written straight to IQM (`body/bones/`), pictures in `body/bones/evidence-2026-12-16/`.
+  Full write-up, limits and what is not established: `engine/BONES.md`.
+- The bones engine is installed BESIDE the usual one (`gzdoomvr-bones/` in the game folder); no launcher uses it yet.
+- Proposed, waiting for Tefa: `body/STANDARDS.md` (metres, facing, origin, 53 bone names matching Enhanced VR
+  Presence's finger joints, gun markers, the VR budget) and `body/SCAVENGER-PLAN.md` (a stand-in body through the
+  whole chain first; the hand as its own master joined at the cuff; free 3D route first).
+- Trap: test actors with the sprite name `PLAY` and `+NOBLOCKMAP +NOINTERACTION` were not drawn at all `[measured, n=3]`.

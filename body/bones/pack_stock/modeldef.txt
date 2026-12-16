@@ -1,0 +1,34 @@
+// Bone test (ASH-053): one three-joint finger, three ways the UNCHANGED engine can show it.
+Model BoneFingerStraight
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	FrameIndex BOX1 A 0 0
+}
+Model BoneFingerCurled
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	FrameIndex BOX1 B 0 1
+}
+Model BoneFingerFlip
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	FrameIndex BOX1 A 0 0
+	FrameIndex BOX1 B 0 1
+}
+Model BoneFingerPlayed
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	BaseFrame
+}

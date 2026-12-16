@@ -1,0 +1,49 @@
+version "4.12"
+
+// Bone test (ASH-053), a TEST helper, never shipped. Four fingers in a row in front of the player:
+// straight (frame 0), curled (frame 1), flipping between the two by its states (the engine blends in between),
+// and one whose "curl" animation is started from script (SetAnimation). Prints "boneview: N" for each picture.
+class BoneFingerBase : Actor
+{
+	Default { +NOGRAVITY; +BRIGHT; Radius 8; Height 8; }
+}
+class BoneFingerStraight : BoneFingerBase { States { Spawn: BOX1 A -1; Stop; } }
+class BoneFingerCurled : BoneFingerBase { States { Spawn: BOX1 B -1; Stop; } }
+class BoneFingerFlip : BoneFingerBase { States { Spawn: BOX1 A 35; BOX1 B 35; Loop; } }
+class BoneFingerPlayed : BoneFingerBase
+{
+	Default { +DECOUPLEDANIMATIONS; }
+	States { Spawn: BOX1 A -1; Stop; }
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetAnimation("curl", 0.5, flags: SAF_LOOP);      // half a frame a second: two seconds from straight to curled
+	}
+}
+
+class BoneTestView : EventHandler
+{
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		int t = Level.maptime;
+		if (t == 2)
+		{
+			p.player.cheats |= CF_NOTARGET | CF_GODMODE;
+			p.pitch = -35;
+			p.angle += 90;                                    // the start faces a wall; the corridor is to the left
+			static const Name things[] = { "BoneFingerStraight", "BoneFingerCurled", "BoneFingerFlip", "BoneFingerPlayed", "BoneFingerScripted", "BoneFingerLayered" };
+			for (int i = 0; i < things.Size(); i++)
+			{
+				class<Actor> c = (class<Actor>)(things[i]);
+				if (!c) { Console.Printf("bonetest: no class %s (the unchanged engine has no scripted finger)", things[i]); continue; }
+				Vector3 at = p.pos + (Actor.AngleToVector(p.angle, 75), 0) + (Actor.AngleToVector(p.angle - 90, (i % 3) * 32), 0) + (0, 0, 54 - (i / 3) * 26);   // two rows of three, to the right: the left wall is close
+				let a = Actor.Spawn(c, at);
+				if (a) { a.angle = p.angle + 90; Console.Printf("bonetest: spawned %s at %d %d %d, player %d %d %d, sprite %d frame %d", things[i], a.pos.x, a.pos.y, a.pos.z, p.pos.x, p.pos.y, p.pos.z, a.sprite, a.frame); }
+			}
+		}
+		if (t >= 70 && (t - 70) % 12 == 0 && (t - 70) / 12 < 12)
+			Console.Printf("boneview: %d", (t - 70) / 12);
+	}
+}

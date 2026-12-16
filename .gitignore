@@ -13,3 +13,4 @@ sprite3d/meshy/*.blend
 enemies/**/out/
 *.pk3.tmp
 world/build/
+body/bones/build/

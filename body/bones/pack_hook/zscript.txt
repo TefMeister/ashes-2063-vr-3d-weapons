@@ -1,0 +1,32 @@
+version "4.12"
+
+// Scripted: no animation at all; every tic the script turns each of the three bones by its own amount
+// (three waves out of step: a wriggle no stored animation of this model contains).
+class BoneFingerScripted : BoneFingerBase
+{
+	States { Spawn: BOX1 A -1; Stop; }
+	override void Tick()
+	{
+		Super.Tick();
+		int t = Level.maptime;
+		if (t == 5) Console.Printf("bonetest: scripted finger has %d bones; prox=%d mid=%d dist=%d nosuch=%d",
+			GetBoneCount(), GetBoneIndex("prox"), GetBoneIndex("mid"), GetBoneIndex("dist"), GetBoneIndex("nosuch"));
+		for (int i = 0; i < 3; i++)
+			SetBoneTurn(i, (0, 1, 0), 40 * sin(t * 9 + i * 120));
+	}
+}
+
+// Layered: the stored "curl" animation plays, and the script HOLDS the last bone straight against it (mode 2 =
+// instead of the animation) and turns the first bone sideways on top of it (mode 1): animation and script together.
+class BoneFingerLayered : BoneFingerBase
+{
+	Default { +DECOUPLEDANIMATIONS; }
+	States { Spawn: BOX1 A -1; Stop; }
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetAnimation("curl", 0.5, flags: SAF_LOOP);
+		SetBoneTurn(GetBoneIndex("dist"), (0, 1, 0), 0, 2);
+		SetBoneTurn(GetBoneIndex("prox"), (0, 0, 1), 35, 1);
+	}
+}
