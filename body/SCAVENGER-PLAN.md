@@ -1,4 +1,4 @@
-# The Scavenger's body: the plan (2026-12-16, board row ASH-053). PROPOSED, nothing made yet
+# The Scavenger's body: the plan (2026-12-16, board row ASH-053). AGREED by Tefa 2026-12-17, nothing made yet
 
 What Tefa asked for: the body with bones, arm and leg IK, three-joint fingers, legs that step with the player's speed,
 **headless with a neck** (*"looking down still shows a neck"*), the **hood down behind the neck** (thick, oversized,
@@ -7,7 +7,7 @@ backpack, blue jeans, dark knee pads, black boots, black leather FINGERLESS glov
 stitched seam and a ribbed knit cuff. References: `D:/Ashes 2063/3D blender/scavenger refs/`. The highest detail
 first, always; cubes after. Blender work together with Tefa, one step at a time.
 
-The rules it is built to: `STANDARDS.md` (proposed). What the engine does with bones: `../engine/BONES.md`.
+The rules it is built to: `STANDARDS.md` (agreed 2026-12-17). What the engine does with bones: `../engine/BONES.md`.
 
 ## The order, and why
 
@@ -60,12 +60,13 @@ skeleton and weights carried over; exported with the new export tool, which chec
 
 **Step 5. Cubes.** The cube version on the same skeleton, every cube belonging whole to one bone.
 
-## What needs deciding before step 1 (asked in the session write-up)
+## Decided by Tefa, 2026-12-17 (answers to the four questions of the 2026-12-16 write-up)
 
-1. The rules in `STANDARDS.md`: agreed as proposed, or what changes.
-2. The hand as its own master, joined at the cuff.
-3. The rest pose: A-pose with fingers spread.
-4. The 3D route: free first, Meshy for the body if the free back is mushy (about 35 credits).
+1. The rules in `STANDARDS.md`: **agreed** as written.
+2. The hand as its own master, joined to the sleeve inside the ribbed cuff: **yes**.
+3. The rest pose, arms about 45 degrees down, fingers straight and slightly spread: **yes**.
+4. The 3D route, free local maker first, Meshy for the body only if the free back comes out mushy (about 35
+   credits, the cost said again before it is spent): **yes**.
 
 ## What could go wrong, said now
 

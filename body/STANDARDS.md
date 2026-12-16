@@ -1,6 +1,7 @@
-# The rules every Ashes asset follows: PROPOSED, not settled (2026-12-16, board row ASH-053)
+# The rules every Ashes asset follows: AGREED by Tefa 2026-12-17 (written 2026-12-16, board row ASH-053)
 
-**State: a proposal for Tefa.** Nothing is generated in a batch before these are settled. Each rule has its reason;
+**State: agreed as written (Tefa, 2026-12-17: "agreed").** The "Proposal" column below is the rule. Nothing is
+generated in a batch before one asset has gone through the whole chain. Each rule has its reason;
 numbers marked `[hypothesis]` are starting points to be measured with the first asset that goes through the whole
 chain. What the engine can do with bones: `engine/BONES.md`.
 
