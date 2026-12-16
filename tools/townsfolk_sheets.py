@@ -164,6 +164,19 @@ def sheet(n):
     print(n, "exit", r.returncode, (r.stdout + r.stderr).strip()[-200:], flush=True)
 
 
+def free_comfy():
+    """Unload FLUX from ComfyUI (F-464, 2026-12-16: its server held ~32 GB and Claude Code stopped the job for low
+    memory at 55 of 57 sheets). Every 20 sheets and at the end; harmless when the server is down."""
+    import urllib.request
+    try:
+        req = urllib.request.Request("http://127.0.0.1:8188/free", data=b'{"unload_models":true,"free_memory":true}',
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=10)
+        print("ComfyUI memory freed", flush=True)
+    except Exception as e:
+        print("ComfyUI free skipped:", e, flush=True)
+
+
 def queue(picks):
     """Queue lines in overnight_queue.py's enemy form: <folder> | enemy | <height> | <kind> | <pictures>."""
     for line in open(picks):
@@ -180,5 +193,8 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["--queue"]:
         queue(sys.argv[2])
     else:
-        for name in sys.argv[1:] or list(P):
+        for i, name in enumerate(sys.argv[1:] or list(P), 1):
             sheet(name)
+            if i % 20 == 0:
+                free_comfy()
+        free_comfy()

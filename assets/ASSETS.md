@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-2842 items. Per kind: picture 849, 3D model (before cubes) 582, cube model 1396, sound 2, animation 13.
+2854 items. Per kind: picture 857, 3D model (before cubes) 584, cube model 1398, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -3872,6 +3872,28 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0868 |  | weirdo_4.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0588 | ASH-IMG-0865 | weirdo_1.glb | ComfyUI FLUX.1 schnell fp8 |
 | ASH-CUB-1691 | ASH-MDL-0588 | weirdo_1.md3 | Voxel CubeKit (cube_enemy.py) |
+
+## overnight 2026-12-15 / townsfolk / welding_raider
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0869 |  | welding_raider_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0870 |  | welding_raider_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0871 |  | welding_raider_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0872 |  | welding_raider_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0589 | ASH-IMG-0870 | welding_raider_2.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1692 | ASH-MDL-0589 | welding_raider_2.md3 | Voxel CubeKit (cube_enemy.py) |
+
+## overnight 2026-12-15 / townsfolk / wheeler
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0873 |  | wheeler_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0874 |  | wheeler_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0875 |  | wheeler_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0876 |  | wheeler_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0590 | ASH-IMG-0873 | wheeler_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-CUB-1693 | ASH-MDL-0590 | wheeler_1.md3 | Voxel CubeKit (cube_enemy.py) |
 
 ## perf big enemies 2026-12-15 / trucks merged
 
