@@ -23,6 +23,10 @@ if "--serve" in argv:            # spent 70-130 s loading and warming up, an hou
 ptype = argv[0]
 pairs = list(zip(argv[1::2], argv[2::2]))
 SEED, FACES = 1, 200000
+if "--faces" in argv:            # the settings comparison of 2026-12-16: fewer / more faces than the 200,000 default
+    i = argv.index("--faces"); FACES = int(argv[i + 1]); del argv[i:i + 2]
+    ptype = argv[0]
+    pairs = list(zip(argv[1::2], argv[2::2]))
 
 import torch
 import numpy as np

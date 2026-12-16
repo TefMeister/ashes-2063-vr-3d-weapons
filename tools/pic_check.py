@@ -72,7 +72,12 @@ def check(kind, path):
     if m[:EDGE].any() or m[-EDGE:].any() or m[:, :EDGE].any() or m[:, -EDGE:].any():
         why.append("cut")
     nums["pieces"] = pieces
-    if pieces > 1:
+    if kind == "parts":
+        # parts apart in one picture (2026-12-16): several pieces are the point; count every part, small ones too
+        # (a trigger, a bullet), so a layout where parts touch shows as fewer parts than asked for
+        nlab, _, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+        nums["parts"] = int(sum(1 for s in st[1:, cv2.CC_STAT_AREA] if s >= 0.004 * m.sum()))
+    elif pieces > 1:
         why.append("bits")
     g = cv2.cvtColor(np.asarray(Image.open(path).convert("RGB")), cv2.COLOR_RGB2GRAY)
     # detail inside the object. Tried the outline instead (2026-12-16): smeared redraws still have crisp-ish edges on

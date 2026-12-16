@@ -36,6 +36,10 @@ CAMERA = {
     "round": ("video game prop, one single round object seen from the front at a slight angle so its face and its side "
               "both show, the whole object in frame with space around it, plain white background, soft even lighting, "
               "no shadow on the floor", 1024, 1024),
+    # parts apart in one picture (Tefa 2026-12-16): a key and its rope, a box and its shells, a gun's moving parts
+    "parts": ("video game assets reference sheet, knolling layout, every part laid out side by side with clear empty "
+              "space between the parts, no part touching another, all parts at the same scale, seen straight from the "
+              "front, high key product photo on a seamless pure white background", 1344, 768),
 }
 # --light studio: the lighting words swapped for product-photo lighting, to compare how shine comes out (2026-12-16)
 STUDIO = "studio product photo with softbox lighting and clear soft reflections that show each material"
@@ -55,7 +59,12 @@ if opt.get("--bg") == "grey":       # white, silver and clear things: a plain gr
     cam = cam.replace("plain white background", "on a plain flat medium grey background, high key product photo")
 if opt.get("--bg") == "isolated":    # 2026-12-16: "plain white background" came out light grey, and a white mug or a
     cam = cam.replace("plain white background", "high key product photo on a seamless pure white background")  # silver can lost its outline on it
-prompt = f"{what}, one solid connected object, every part firmly attached to the body, {parts}, {looks}, {cam}"   # "connected": Tefa 2026-12-16, a stray dot by a grip
+if opt.get("--bg") == "dark":       # white, silver and chrome things (2026-12-16 test): a clearly dark backdrop
+    cam = cam.replace("plain white background", "on a plain dark charcoal grey background, studio product photo")
+if kind == "parts":                  # several parts apart: each one whole, but NOT joined to each other
+    prompt = f"{what}, {parts}, each part one solid piece, {looks}, {cam}"
+else:
+    prompt = f"{what}, one solid connected object, every part firmly attached to the body, {parts}, {looks}, {cam}"   # "connected": Tefa 2026-12-16, a stray dot by a grip
 out = os.path.join(folder, name)
 os.makedirs(out, exist_ok=True)
 
