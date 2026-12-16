@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-2854 items. Per kind: picture 857, 3D model (before cubes) 584, cube model 1398, sound 2, animation 13.
+2868 items. Per kind: picture 867, 3D model (before cubes) 586, cube model 1400, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -2261,8 +2261,22 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0626 |  | battle_rifle_2_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0627 |  | battle_rifle_2_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0628 |  | battle_rifle_2_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0877 |  | text_11.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0878 |  | text_12.png | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
+| ASH-IMG-0879 |  | text_13.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0880 |  | text_14.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0881 |  | sprite_s65_21.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0882 |  | sprite_s65_22.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0883 |  | sprite_s75_21.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0884 |  | sprite_s75_22.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0885 |  | sprite_s85_21.png | ComfyUI FLUX.1 schnell |
+| ASH-IMG-0886 |  | sprite_s85_22.png | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
 | ASH-MDL-0527 | ASH-IMG-0625 | battle_rifle_2_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0591 | ASH-IMG-0878 | text_12.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
+| ASH-MDL-0592 | ASH-IMG-0886 | sprite_s85_22.glb | TRELLIS.2 (trellis2_batch.py, 1024_cascade) |
 | ASH-CUB-1629 | ASH-MDL-0527 | battle_rifle_2_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-1694 | ASH-MDL-0591 | text_12.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-1695 | ASH-MDL-0592 | sprite_s85_22.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / blackwater / blackwater_sick_1
 
