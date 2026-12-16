@@ -26,7 +26,7 @@ items = []
 for thing in sorted(os.listdir(folder)):
     d = os.path.join(folder, thing)
     cubes = os.path.join(d, "cubes")
-    if not os.path.isdir(cubes) or thing.startswith("old"):
+    if not os.path.isdir(cubes) or thing.startswith("old sheets"):
         continue
     for f in sorted(os.listdir(cubes)):
         if not f.endswith(".md3"):
