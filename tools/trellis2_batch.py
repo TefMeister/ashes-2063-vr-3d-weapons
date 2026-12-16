@@ -23,6 +23,11 @@ if "--serve" in argv:            # spent 70-130 s loading and warming up, an hou
 ptype = argv[0]
 pairs = list(zip(argv[1::2], argv[2::2]))
 SEED, FACES = 1, 200000
+TEX = 2048
+if "--tex" in argv:              # paint picture size (2026-12-16: 4096 for the high-detail master)
+    i = argv.index("--tex"); TEX = int(argv[i + 1]); del argv[i:i + 2]
+    ptype = argv[0]
+    pairs = list(zip(argv[1::2], argv[2::2]))
 if "--faces" in argv:            # the settings comparison of 2026-12-16: fewer / more faces than the 200,000 default
     i = argv.index("--faces"); FACES = int(argv[i + 1]); del argv[i:i + 2]
     ptype = argv[0]
@@ -113,7 +118,7 @@ for src, dst, pt, answer in requests():
         glb = o_voxel.postprocess.to_glb(vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs,
                                          coords=mesh.coords, attr_layout=mesh.layout, voxel_size=mesh.voxel_size,
                                          aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]], decimation_target=FACES,
-                                         texture_size=2048, remesh=True, remesh_band=1, remesh_project=0, verbose=False)
+                                         texture_size=TEX, remesh=True, remesh_band=1, remesh_project=0, verbose=False)
         glb.export(dst, extension_webp=False)
         result = f"SAVED {dst} in {time.time()-t1:.0f}s"
         print(result, flush=True)
