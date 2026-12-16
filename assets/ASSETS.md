@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-2868 items. Per kind: picture 867, 3D model (before cubes) 586, cube model 1400, sound 2, animation 13.
+2886 items. Per kind: picture 877, 3D model (before cubes) 592, cube model 1402, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -2316,8 +2316,26 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0630 |  | choka_fal_2.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0631 |  | choka_fal_3.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-IMG-0632 |  | choka_fal_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0887 |  | choka_fal_1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0888 |  | choka_fal_2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0889 |  | choka_fal_3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0890 |  | choka_fal_4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0891 |  | choka_fal_5.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0892 |  | choka_fal_6.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0893 |  | choka_fal_7.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0894 |  | choka_fal_8.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0895 |  | choka_fal_9.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0896 |  | choka_fal_10.png | ComfyUI FLUX.1 schnell fp8 |
 | ASH-MDL-0528 | ASH-IMG-0631 | choka_fal_3.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0593 |  | choka_fal_1_seed1.glb |  |
+| ASH-MDL-0594 |  | choka_fal_1_seed2.glb |  |
+| ASH-MDL-0595 | ASH-IMG-0887 | choka_fal_1.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0596 | ASH-IMG-0893 | choka_fal_7.glb | ComfyUI FLUX.1 schnell fp8 |
+| ASH-MDL-0597 |  | choka_fal_7_seed2.glb |  |
+| ASH-MDL-0598 |  | choka_fal_7_seed3.glb |  |
 | ASH-CUB-1630 | ASH-MDL-0528 | choka_fal_3.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-1696 | ASH-MDL-0595 | choka_fal_1.md3 | Voxel CubeKit (cube_prop.py) |
+| ASH-CUB-1697 | ASH-MDL-0596 | choka_fal_7.md3 | Voxel CubeKit (cube_prop.py) |
 
 ## overnight 2026-12-15 / blackwater / goons_boss
 

@@ -101,7 +101,11 @@ for src, dst, pt, answer in requests():
             alpha = ndimage.binary_erosion(alpha > 0, iterations=1).astype(np.uint8) * 255
             img = Image.fromarray(np.dstack([rgb.astype(np.uint8), alpha]), "RGBA")
             img.save(os.path.splitext(dst)[0] + "_input.png")
-        mesh = p.run(img, seed=SEED, preprocess_image=True, pipeline_type=pt, pbar=Bar(), sampler="euler", use_tiled=False)[0]
+        # an out name ending in _seed<N> (best_of.py, 2026-12-16) is made with seed N: several tries of one picture in one
+        # loaded process; every other name keeps seed 1
+        stem = os.path.splitext(os.path.basename(dst))[0]
+        seed = int(stem.rsplit("_seed", 1)[1]) if "_seed" in stem and stem.rsplit("_seed", 1)[1].isdigit() else SEED
+        mesh = p.run(img, seed=seed, preprocess_image=True, pipeline_type=pt, pbar=Bar(), sampler="euler", use_tiled=False)[0]
         glb = o_voxel.postprocess.to_glb(vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs,
                                          coords=mesh.coords, attr_layout=mesh.layout, voxel_size=mesh.voxel_size,
                                          aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]], decimation_target=FACES,

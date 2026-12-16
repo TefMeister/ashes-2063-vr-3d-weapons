@@ -7,7 +7,7 @@ Usage: python overnight_make.py <folder> enemy <height m> <person|beast> <name> 
        python overnight_make.py <folder> gun <length map units> <name> [<name> ...]
 For each <folder>/<name>.png: <name>_sq.png, <name>.glb (+ .recipe.json), cubes/<name>.md3 (+ skin, recipe, pictures),
 then <folder>/cubes_sheet.png and an asset ID scan. Options: --tol <n> (prep_square), --cells <n> (guns), --turn <deg>,
---pipe 512|1024|1024_cascade (TRELLIS.2's pipeline, default 1024_cascade)."""
+--pipe 512|1024|1024_cascade (TRELLIS.2's pipeline, default 1024_cascade), --tries <n> (n 3D tries, model_check.py keeps the best), --check longgun|handgun|prop|person (what the tries are measured as)."""
 import os, sys, json, time, subprocess, urllib.request
 from PIL import Image
 
@@ -19,7 +19,7 @@ if REMBG:
 FLIP = "--flip" in argv           # guns: turned half round when finished, so every gun points the same way (2026-12-15)
 if FLIP:
     argv.remove("--flip")
-for key in ("--tol", "--cells", "--turn", "--fixturn", "--trimfloor", "--break", "--pipe", "--dim", "--cube-scale"):
+for key in ("--tol", "--cells", "--turn", "--fixturn", "--trimfloor", "--break", "--pipe", "--dim", "--cube-scale", "--tries", "--check"):
     if key in argv:
         i = argv.index(key); opts[key] = argv[i + 1]; del argv[i:i + 2]
 folder, mode = argv[0], argv[1]
@@ -116,6 +116,41 @@ for n in names:
     if "--dim" in opts:
         dim(os.path.join(folder, n + "_sq.png"), opts["--dim"])
 PIPE = opts.get("--pipe", "1024_cascade")
+TRIES = int(opts.get("--tries", "1"))
+if TRIES > 1:
+    # several TRELLIS.2 tries of each picture (seeds 1..N, one loaded process), tools/model_check.py measures each and
+    # the best becomes <name>.glb (2026-12-16, Tefa's yes to "two or three 3D tries per picture"): one in one piece and
+    # thinnest for its kind wins; every try and the choice stay in the folder (<name>_tries.txt)
+    CHECK = opts.get("--check", "person" if mode == "enemy" else "prop")
+    tpy = os.path.join(TRELLIS, "venv", "Scripts", "python.exe")
+    want = [n for n in names if not os.path.exists(os.path.join(folder, n + ".glb"))]
+    pairs = sum([[os.path.join(folder, n + "_sq.png"), os.path.join(folder, f"{n}_seed{k}.glb")]
+                 for n in want for k in range(1, TRIES + 1)], [])
+    if pairs:
+        with open(os.path.join(folder, "_trellis_batch.log"), "a") as log:
+            subprocess.run([tpy, "-u", os.path.join(REPO, "tools", "trellis2_batch.py")] + (["--rembg"] if REMBG else [])
+                           + [PIPE] + pairs, cwd=os.path.join(TRELLIS, "ComfyUI"), stdout=log, stderr=subprocess.STDOUT)
+    for n in want:
+        rows = []
+        for k in range(1, TRIES + 1):
+            g = os.path.join(folder, f"{n}_seed{k}.glb")
+            if not os.path.exists(g):
+                continue
+            r = subprocess.run([tpy, os.path.join(REPO, "tools", "model_check.py"), CHECK, g],
+                               capture_output=True, text=True)
+            line = (r.stdout.strip().splitlines() or ["FAIL ? no answer"])[-1]
+            nums = dict(w.split("=", 1) for w in line.split() if "=" in w)
+            rows.append((not line.startswith("PASS"), int(nums.get("pieces", 9)), float(nums.get("thick/long", 9)), k, line))
+        if not rows:
+            continue
+        rows.sort()
+        best = rows[0][3]
+        import shutil
+        shutil.copy2(os.path.join(folder, f"{n}_seed{best}.glb"), os.path.join(folder, n + ".glb"))
+        with open(os.path.join(folder, n + "_tries.txt"), "w", encoding="utf-8") as f:
+            f.write(f"kept seed {best} as {n}.glb (check: {CHECK})\n" + "\n".join(r[4] for r in sorted(rows, key=lambda r: r[3])) + "\n")
+        print(n, "tries:", ", ".join(f"seed{r[3]}={'ok' if not r[0] else 'FAIL'} {r[2]}" for r in sorted(rows, key=lambda r: r[3])),
+              "-> kept seed", best, flush=True)
 SPOOL = os.path.join(os.path.dirname(os.path.abspath(folder)), "..", "_trellis_spool")
 SPOOL = os.path.abspath(os.path.join(r"D:\Ashes 2063\3D blender\overnight 2026-12-15", "_trellis_spool"))
 
