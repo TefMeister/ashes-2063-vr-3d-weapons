@@ -93,25 +93,20 @@ skeleton and weights carried over; exported with the new export tool, which chec
   every driven bone gets its PLACE and TURN from the rig's joints, mode 2, so arm length needs no sizing) and part 5
   (the simulator run with pictures).
 
-**RS_Avatar (Tefa, 2026-12-17: its author said a fork for our mod is fine).** `presidentkoopa/RS_Avatar` is a
-finished player body for Doom in VR: arms and legs solved live, a fit mode, hand poses on guns, six holsters, an ammo
-pouch, pulling things to the hand, a mirror. Read 2026-12-17 (commit `b6216da`) `[inferred-static]`:
-- Its repository is the DATA and SCRIPT side (about 5,800 lines of ZScript, the tables, the hand-pose files, five
-  Doom bodies that are not ours to use). **The rig itself lives in his own engine, UZDXREMA** (`VRRigRole`,
-  `VRAvatarTable`, `vr_rig`, the torso and gear cores, the pose bench, the Quake VR finger solver), and that engine is
-  not public on GitHub as of today. On our GZDoomVR none of it runs as it is.
-- Two ways on: (A) his engine, if he shares it (source or a Windows build): Ashes would run on it with the Scavenger
-  as one more body ("a mod ships its own VRAVATAR lump beside its model"); our own engine additions (two-handed
-  drawing and aim, the lantern on the off hand, the framey gun, darkness on the gun) would have to be looked for
-  there or carried over. (B) our engine: keep building step 0 and take from RS_Avatar what is script and data (the
-  holster rules, the grab gestures, the hand-pose files, the lessons in its notes).
-- Lessons from its notes that apply to our body whatever the route: an actor on the `TNT1` no-sprite frame is skipped
-  before the renderer looks for a model; the body actor needs a BIG radius (64) because culling is done against the
-  actor while the rig draws the model up to a metre away, and a tight one flickers at some angles; the bone
-  calculation's Y/Z swap mirrors a body if the root is stood up carelessly; an arm solver's "right" must be
-  forward x up.
-- A reading copy (scripts and notes only, no models) is on this PC at `D:/Ashes 2063/reference/RS_Avatar-read`.
-- Also sent by Tefa the same morning, purpose not yet said: `presidentkoopa/RSQ_UBQSeries` folder `Gore` (Brutal
-  Doom's gore replayed cheaply), `presidentkoopa/RSQ_EngineSurvey` folder `QZD_17.3` (what a mod can build on
-  QuestZDoom 17.3: its reports 06 grab, 21 input, 27 VR layer and 28 gameplay classes bear on the hand rules
-  ASH-054 to ASH-059), and the pack `RSQ_GlowInTheDark.pk3` (darker levels, a flashlight, glowing surfaces).
+**presidentkoopa's player body (Tefa, 2026-12-17: its author allows us to build on it for our mod).** presidentkoopa
+has a finished player body for Doom in VR (arms and legs solved live, a fit mode, hand poses on guns, holsters,
+pulling things to the hand). Read 2026-12-17 while its page was public; it was taken off public view the same morning,
+so nothing of it is copied or described in detail here. What matters for our plan `[inferred-static]`:
+- What was readable is the data and script side; the rig itself lives in his own engine, which is not public. On our
+  GZDoomVR it does not run as it is.
+- Two ways on, Tefa's call after asking him: (A) his engine, if he shares it: Ashes would run on it with the
+  Scavenger as one more body, and our own engine additions (two-handed drawing and aim, the lantern on the off hand,
+  the framey gun, darkness on the gun) would have to be looked for there or carried over; (B) our engine: keep
+  building step 0 and take over only what he hands us.
+- Lessons that apply to our body whatever the route: an actor on the `TNT1` no-sprite frame is skipped before the
+  renderer looks for a model; the body actor needs a big radius, because culling is done against the actor while the
+  rig draws the model up to a metre away; the bone calculation's Y/Z swap can mirror a body if its root is stood up
+  carelessly.
+- Also sent by Tefa the same morning, purpose not yet said: his `RSQ_UBQSeries` folder `Gore`, his
+  `RSQ_EngineSurvey` folder `QZD_17.3` (what a mod can build on QuestZDoom 17.3; its reports on grabbing, input, the
+  VR layer and the gameplay classes bear on the hand rules ASH-054 to ASH-059), and the pack `RSQ_GlowInTheDark.pk3`.
