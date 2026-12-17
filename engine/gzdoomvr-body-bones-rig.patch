@@ -1,0 +1,1178 @@
+From 769c544643d2cb0a3d0ef3c36c04598065d2b3ce Mon Sep 17 00:00:00 2001
+From: TefMeister <313988079+TefMeister@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 10:52:30 +0200
+Subject: [PATCH] The player's body: the rig per drawn frame, and the whole
+ body as one model with bones (BodyPart 11)
+
+body_rig.h (head + two controllers -> joints) carried over from the quest-compat branch; body_bones.h turns the
+joints into a place and a turn per bone of a model with the standard bone names, written into the bone table
+(mode 2) just before the bones are calculated. Fingers close with grip and trigger. FModel::GetJointRest.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016CDnvUDv9hzPtwBcXPyHZr
+---
+ src/common/models/model.h                     |   1 +
+ src/common/models/model_iqm.h                 |   6 +
+ .../rendering/hwrenderer/data/hw_vrmodes.h    |   6 +
+ src/playsim/actor.h                           |   1 +
+ src/r_data/models.cpp                         |  52 ++-
+ src/rendering/gl/stereo3d/body_bones.h        | 324 ++++++++++++++++++
+ src/rendering/gl/stereo3d/body_rig.h          | 314 +++++++++++++++++
+ src/rendering/gl/stereo3d/gl_openvr.cpp       | 235 +++++++++++++
+ src/rendering/gl/stereo3d/gl_openvr.h         |  15 +
+ src/rendering/hwrenderer/scene/hw_sprites.cpp |  11 +
+ src/scripting/vmthunks_actors.cpp             |   1 +
+ wadsrc/static/zscript/actors/actor.zs         |   1 +
+ 12 files changed, 952 insertions(+), 15 deletions(-)
+ create mode 100644 src/rendering/gl/stereo3d/body_bones.h
+ create mode 100644 src/rendering/gl/stereo3d/body_rig.h
+
+diff --git a/src/common/models/model.h b/src/common/models/model.h
+index fdc6cae..a9b363d 100644
+--- a/src/common/models/model.h
++++ b/src/common/models/model.h
+@@ -92,6 +92,7 @@ public:
+ 	virtual double FindFramerate(FName name) { return FErr_NotFound; }
+ 	virtual int FindJoint(FName name) { return -1; }	// [Tefa] bone index by name, -1 = none
+ 	virtual int NumJoints() { return 0; }
++	virtual bool GetJointRest(int joint, int& parent, FVector3& translate, FVector4& rotate) { return false; }	// [Tefa] rest pose, local to the parent
+ 
+ 	virtual void RenderFrame(FModelRenderer *renderer, FGameTexture * skin, int frame, int frame2, double inter, FTranslationID translation, const FTextureID* surfaceskinids, const TArray<VSMatrix>& boneData, int boneStartPosition) = 0;
+ 	virtual void BuildVertexBuffer(FModelRenderer *renderer) = 0;
+diff --git a/src/common/models/model_iqm.h b/src/common/models/model_iqm.h
+index b5b96d6..1f7a7b7 100644
+--- a/src/common/models/model_iqm.h
++++ b/src/common/models/model_iqm.h
+@@ -124,6 +124,12 @@ public:
+ 	ModelAnimFrame PrecalculateFrame(const ModelAnimFrame &from, const ModelAnimFrameInterp &to, float inter, const TArray<TRS>* animationData, DBoneComponents* bones, int index) override;
+ 	int FindJoint(FName name) override;
+ 	int NumJoints() override { return Joints.SSize(); }
++	bool GetJointRest(int joint, int& parent, FVector3& translate, FVector4& rotate) override
++	{
++		if (joint < 0 || joint >= Joints.SSize()) return false;
++		parent = Joints[joint].Parent; translate = Joints[joint].Translate; rotate = Joints[joint].Quaternion;
++		return true;
++	}
+ 	const TArray<VSMatrix> CalculateBones(const ModelAnimFrame &from, const ModelAnimFrameInterp &to, float inter, const TArray<TRS>* animationData, DBoneComponents* bones, int index) override;
+ 
+ 	ModelAnimFramePrecalculatedIQM CalculateFrameIQM(int frame1, int frame2, float inter, int frame1_prev, float inter1_prev, int frame2_prev, float inter2_prev, const ModelAnimFramePrecalculatedIQM* precalculated, const TArray<TRS>* animationData, DBoneComponents* bones, int index);
+diff --git a/src/common/rendering/hwrenderer/data/hw_vrmodes.h b/src/common/rendering/hwrenderer/data/hw_vrmodes.h
+index f5ec1e2..a830556 100644
+--- a/src/common/rendering/hwrenderer/data/hw_vrmodes.h
++++ b/src/common/rendering/hwrenderer/data/hw_vrmodes.h
+@@ -85,6 +85,12 @@ struct VRMode
+ 	virtual bool GetWeaponTransformRaw(VSMatrix* out) const { return GetWeaponTransform(out); }
+ 	// off hand at render time, in Doom map coordinates; yaw in degrees
+ 	bool GetOffhandRenderPos(double* x, double* y, double* z, double* yaw) const;
++	// A part of the player's body (actor->BodyPart, body_rig.h) as a model matrix for this rendered frame, built
++	// the way a controller's is. false = no VR, body off, or no such part: draw the actor the ordinary way.
++	virtual bool GetBodyPartTransform(int part, VSMatrix* out) const { return false; }
++	// The whole body as one model with bones (actor->BodyPart 11): write this frame's bone places and turns into
++	// the actor's bone table (body_bones.h). false = no VR, body off, or the model lacks the bones.
++	virtual bool WriteBodyBones(class AActor* actor, class FModel* mdl, int modelIndex) const { return false; }
+ 	virtual bool RenderPlayerSpritesCrossed() const { return false; }
+ 	virtual bool RenderPlayerSpritesInScene() const { return false; }
+ 	virtual bool IsInitialized() const { return true; }
+diff --git a/src/playsim/actor.h b/src/playsim/actor.h
+index b124322..120bc52 100644
+--- a/src/playsim/actor.h
++++ b/src/playsim/actor.h
+@@ -1658,6 +1658,7 @@ public:
+ 
+ 	//For VR, the off hand (the one not holding the weapon), for mods
+ 	bool FollowOffhand;	// set by a mod on any actor: draw it rigidly at the off hand, every rendered frame
++	int BodyPart;		// set by a mod on any actor: draw it as that part of the player's body (body_rig.h: 1 torso .. 10 shin R), every rendered frame
+ 	bool TwoHandedAim;	// set by a mod on the PLAYER: aim shots from the weapon hand THROUGH the off hand
+ 	bool OffhandValid;
+ 	DVector3 OffhandPos;
+diff --git a/src/r_data/models.cpp b/src/r_data/models.cpp
+index cbabfff..4f4b53f 100644
+--- a/src/r_data/models.cpp
++++ b/src/r_data/models.cpp
+@@ -139,10 +139,25 @@ void RenderModel(FModelRenderer *renderer, float x, float y, float z, FSpriteMod
+ 	if (smf_flags & MDL_USEACTORROLL) roll += angles.Roll.Degrees();
+ 
+ 	VSMatrix objectToWorldMatrix;
+-	objectToWorldMatrix.loadIdentity();
++	// VR: a part of the player's body (body_rig.h). The rig hands over the part's own frame in the world for
++	// this rendered frame, built the way a controller's is (metres, the controller chain), so the actor's
++	// position, angle, pitch and roll play no part. The model file's axes (X forward, Y left, Z up; loaded
++	// here as GL X, Z, Y) are turned into that frame (x right, y up, z back). MODELDEF scale and offsets
++	// still apply after this, so a model built in centimetres uses Scale 0.01.
++	bool bodyPosed = false;
++	if (actor->BodyPart > 0 && VRMode::GetVRMode(true)->GetBodyPartTransform(actor->BodyPart, &objectToWorldMatrix))
++	{
++		static const float kModelToPart[16] = { 0, 0, -1, 0,   0, 1, 0, 0,   -1, 0, 0, 0,   0, 0, 0, 1 };
++		objectToWorldMatrix.multMatrix(kModelToPart);
++		bodyPosed = true;
++	}
++	else
++	{
++		objectToWorldMatrix.loadIdentity();
+ 
+-	// Model space => World space
+-	objectToWorldMatrix.translate(x, z, y);
++		// Model space => World space
++		objectToWorldMatrix.translate(x, z, y);
++	}
+ 
+ 	// [Nash] take SpriteRotation into account
+ 	angle += actor->SpriteRotation.Degrees();
+@@ -152,24 +167,27 @@ void RenderModel(FModelRenderer *renderer, float x, float y, float z, FSpriteMod
+ 
+ 	// [MK] distortions might happen depending on when the pixel stretch is compensated for
+ 	// so we make the "undistorted" behavior opt-in
+-	if (smf_flags & MDL_CORRECTPIXELSTRETCH)
++	if (!bodyPosed && (smf_flags & MDL_CORRECTPIXELSTRETCH))
+ 	{
+ 		stretch = (smf->modelIDs[0] != -1 ? Models[smf->modelIDs[0]]->getAspectFactor(actor->Level->info->pixelstretch) : 1.f) / actor->Level->info->pixelstretch;
+ 		objectToWorldMatrix.scale(1, stretch, 1);
+ 	}
+ 
+ 	// Applying model transformations:
+-	// 1) Applying actor angle, pitch and roll to the model
+-	if (smf_flags & MDL_USEROTATIONCENTER)
+-	{
+-		objectToWorldMatrix.translate(smf->rotationCenterX, smf->rotationCenterZ/stretch, smf->rotationCenterY);
+-	}
+-	objectToWorldMatrix.rotate(-angle, 0, 1, 0);
+-	objectToWorldMatrix.rotate(pitch, 0, 0, 1);
+-	objectToWorldMatrix.rotate(-roll, 1, 0, 0);
+-	if (smf_flags & MDL_USEROTATIONCENTER)
++	// 1) Applying actor angle, pitch and roll to the model (a body part already has its frame)
++	if (!bodyPosed)
+ 	{
+-		objectToWorldMatrix.translate(-smf->rotationCenterX, -smf->rotationCenterZ/stretch, -smf->rotationCenterY);
++		if (smf_flags & MDL_USEROTATIONCENTER)
++		{
++			objectToWorldMatrix.translate(smf->rotationCenterX, smf->rotationCenterZ/stretch, smf->rotationCenterY);
++		}
++		objectToWorldMatrix.rotate(-angle, 0, 1, 0);
++		objectToWorldMatrix.rotate(pitch, 0, 0, 1);
++		objectToWorldMatrix.rotate(-roll, 1, 0, 0);
++		if (smf_flags & MDL_USEROTATIONCENTER)
++		{
++			objectToWorldMatrix.translate(-smf->rotationCenterX, -smf->rotationCenterZ/stretch, -smf->rotationCenterY);
++		}
+ 	}
+ 
+ 	// 2) Applying Doomsday like rotation of the weapon pickup models
+@@ -193,7 +211,7 @@ void RenderModel(FModelRenderer *renderer, float x, float y, float z, FSpriteMod
+ 	objectToWorldMatrix.rotate(smf->pitchoffset, 0, 0, 1);
+ 	objectToWorldMatrix.rotate(-smf->rolloffset, 1, 0, 0);
+ 
+-	if (!(smf_flags & MDL_CORRECTPIXELSTRETCH))
++	if (!bodyPosed && !(smf_flags & MDL_CORRECTPIXELSTRETCH))
+ 	{
+ 		stretch = (smf->modelIDs[0] != -1 ? Models[smf->modelIDs[0]]->getAspectFactor(actor->Level->info->pixelstretch) : 1.f) / actor->Level->info->pixelstretch;
+ 		objectToWorldMatrix.scale(1, stretch, 1);
+@@ -547,6 +565,10 @@ void RenderFrameModels(FModelRenderer *renderer, FLevelLocals *Level, const FSpr
+ 				actor->boneComponentData->trsmatrix.Resize(modelsamount);
+ 			}
+ 
++			// VR: the player's whole body as one model (BodyPart 11). The rig writes this frame's bone places and
++			// turns into the table the calculation below reads (body_bones.h).
++			if (actor->BodyPart == 11) VRMode::GetVRMode(true)->WriteBodyBones(actor, mdl, i);
++
+ 			// [RL0] while per-model animations aren't done, DECOUPLEDANIMATIONS does the same as MODELSAREATTACHMENTS
+ 			if(!evaluatedSingle)
+ 			{
+diff --git a/src/rendering/gl/stereo3d/body_bones.h b/src/rendering/gl/stereo3d/body_bones.h
+new file mode 100644
+index 0000000..70a3fe0
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/body_bones.h
+@@ -0,0 +1,324 @@
++// body_bones.h -- the body rig's joints written into the BONES of one skinned model (2026-12-17, ASH-053).
++//
++// body_rig.h works out where the player's joints are (neck, shoulders, elbows, wrists, hips, knees, ankles)
++// from the head and the two controllers. This header turns that into a PLACE and a TURN for each bone of a
++// model whose bones carry the names of body/STANDARDS.md, relative to the bone's parent, ready for the
++// engine's bone table (mode 2: instead of the animation's). Pure: no engine types, tested on its own by
++// body_bones_test.cpp against the stand-in body's skeleton (body_bones_testdata.h).
++//
++// SPACES
++//   tracking space: what the headset reports, metres, x right, y up, z back (OpenVR).
++//   body space:     the same axes turned to the body's facing, origin on the floor under the hips.
++//   model space:    the model file's, +X forward, +Y left, +Z up, origin on the floor between the feet.
++//                   model = (-body.z, -body.x, body.y) * units per metre.
++//
++// HOW A BONE GETS ITS TURN. The rig gives every part a frame (body_rig.h: limb_basis). The same rule applied
++// to the model's REST skeleton gives the frame that part has at rest. The turn from the one to the other,
++// laid over the bone's rest turn, is the bone's turn now -- whatever way the model's own bone axes point.
++// So the skeleton's builder is free in its axes; only the names and the rest pose matter.
++//
++// HOW A BONE GETS ITS PLACE. Every driven bone is put exactly ON the rig's joint. A model built to the rig's
++// proportions does not stretch at all; any other one stretches a little at its joints, which is also how
++// the arms fit a taller or shorter player without sizing a bone.
++#pragma once
++#include "body_rig.h"
++#include <vector>
++#include <cstring>
++#include <cstdio>
++
++namespace bbn {
++
++using brg::Vec;
++using brg::Basis;
++using brg::vec;
++
++struct Quat { double x, y, z, w; };
++
++enum Bone { Hips = 0, Spine, Chest, Neck,
++	UpperArmL, ForearmL, HandL, UpperArmR, ForearmR, HandR,
++	ThighL, ShinL, FootL, ThighR, ShinR, FootR, kBoneCount };
++
++inline const char* bone_name(int b)
++{
++	static const char* names[kBoneCount] = { "Hips", "Spine", "Chest", "Neck",
++		"L_UpperArm", "L_Forearm", "L_Hand", "R_UpperArm", "R_Forearm", "R_Hand",
++		"L_Thigh", "L_Shin", "L_Foot", "R_Thigh", "R_Shin", "R_Foot" };
++	return names[b];
++}
++// fingers: [side][finger][joint], finger 0 = thumb, 1 = index .. 4 = pinky (Enhanced VR Presence's names)
++inline void finger_name(int side, int finger, int joint, char* out, size_t n)
++{
++	static const char* f[5] = { "Thumb", "IndexF", "MiddleF", "RingF", "PinkyF" };
++	snprintf(out, n, "%s_%s%d", side == brg::Right ? "R" : "L", f[finger], joint + 1);
++}
++
++// ---- small matrix helpers on brg::Basis (three columns)
++inline Vec apply(const Basis& m, Vec v) { return m.x * v.x + m.y * v.y + m.z * v.z; }
++inline Vec apply_t(const Basis& m, Vec v) { return vec(brg::dot(m.x, v), brg::dot(m.y, v), brg::dot(m.z, v)); }
++inline Basis mul(const Basis& a, const Basis& b) { Basis r; r.x = apply(a, b.x); r.y = apply(a, b.y); r.z = apply(a, b.z); return r; }
++inline Basis mul_t(const Basis& a, const Basis& b) { Basis r; r.x = apply_t(a, b.x); r.y = apply_t(a, b.y); r.z = apply_t(a, b.z); return r; }   // a^T * b
++inline Basis transpose(const Basis& a)
++{
++	Basis r; r.x = vec(a.x.x, a.y.x, a.z.x); r.y = vec(a.x.y, a.y.y, a.z.y); r.z = vec(a.x.z, a.y.z, a.z.z); return r;
++}
++inline Vec b2m(Vec b) { return vec(-b.z, -b.x, b.y); }      // body space -> model space (a direction, or metres)
++inline Vec m2b(Vec m) { return vec(-m.y, m.z, -m.x); }
++
++inline Basis to_basis(const Quat& q)
++{
++	const double x = q.x, y = q.y, z = q.z, w = q.w;
++	Basis m;
++	m.x = vec(1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w));
++	m.y = vec(2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w));
++	m.z = vec(2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y));
++	return m;
++}
++inline Quat to_quat(const Basis& m)
++{
++	// r[row][col]: column c of the basis is m.x / m.y / m.z
++	const double r00 = m.x.x, r01 = m.y.x, r02 = m.z.x, r10 = m.x.y, r11 = m.y.y, r12 = m.z.y, r20 = m.x.z, r21 = m.y.z, r22 = m.z.z;
++	Quat q;
++	const double tr = r00 + r11 + r22;
++	if (tr > 0) { double s = std::sqrt(tr + 1.0) * 2; q.w = 0.25 * s; q.x = (r21 - r12) / s; q.y = (r02 - r20) / s; q.z = (r10 - r01) / s; }
++	else if (r00 > r11 && r00 > r22) { double s = std::sqrt(1.0 + r00 - r11 - r22) * 2; q.w = (r21 - r12) / s; q.x = 0.25 * s; q.y = (r01 + r10) / s; q.z = (r02 + r20) / s; }
++	else if (r11 > r22) { double s = std::sqrt(1.0 + r11 - r00 - r22) * 2; q.w = (r02 - r20) / s; q.x = (r01 + r10) / s; q.y = 0.25 * s; q.z = (r12 + r21) / s; }
++	else { double s = std::sqrt(1.0 + r22 - r00 - r11) * 2; q.w = (r10 - r01) / s; q.x = (r02 + r20) / s; q.y = (r12 + r21) / s; q.z = 0.25 * s; }
++	const double n = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
++	if (n > 1e-12) { q.x /= n; q.y /= n; q.z /= n; q.w /= n; }
++	return q;
++}
++inline Basis orthonormal(Basis m)
++{
++	m.x = brg::unit(m.x);
++	m.y = brg::unit(m.y - m.x * brg::dot(m.y, m.x));
++	m.z = brg::cross(m.x, m.y);
++	return m;
++}
++inline Basis rot_x(double deg)      // a turn about the frame's own x
++{
++	const double a = deg * brg::kPi / 180.0, c = std::cos(a), s = std::sin(a);
++	Basis m; m.x = vec(1, 0, 0); m.y = vec(0, c, s); m.z = vec(0, -s, c); return m;
++}
++inline Basis rot_z(double deg)
++{
++	const double a = deg * brg::kPi / 180.0, c = std::cos(a), s = std::sin(a);
++	Basis m; m.x = vec(c, s, 0); m.y = vec(-s, c, 0); m.z = vec(0, 0, 1); return m;
++}
++
++// ---- the model's skeleton, prepared once per model
++struct Skeleton
++{
++	bool ok = false;
++	int count = 0;
++	std::vector<int> parent;
++	std::vector<Vec> rest_t;            // local to the parent, model units
++	std::vector<Basis> rest_r;          // local to the parent
++	std::vector<Vec> rest_p;            // in model space
++	std::vector<Basis> rest_g;          // in model space
++	int bone[kBoneCount];               // joint index, -1 = the model has no such bone
++	int finger[2][5][3];
++	Basis rest_frame[kBoneCount];       // the RIG's frame of that part in the rest pose, in body space
++	double units = 1.0;                 // model units per metre
++	const char* why = "";               // when not ok
++};
++
++// The frame a controller would have if the model's REST hand held it: -z along the fingers, +x where the
++// LEFT palm faces (the right palm faces -x), +y the thumb's side. Worked out from the knuckles.
++inline Basis rest_hand_frame(const Skeleton& s, int side)
++{
++	const int hand = s.bone[side == brg::Right ? HandR : HandL];
++	Vec fingers = s.rest_g[hand].y;                                 // fallback: the hand bone runs along its own Y
++	const int mid = s.finger[side][2][0], idx = s.finger[side][1][0], pinky = s.finger[side][4][0];
++	if (mid >= 0) fingers = s.rest_p[mid] - s.rest_p[hand];
++	fingers = brg::unit(fingers);
++	Vec palm = s.rest_g[hand].z;                                    // fallback: the stand-in's hand has its palm along +z
++	if (idx >= 0 && pinky >= 0)
++	{
++		palm = brg::cross(fingers, s.rest_p[idx] - s.rest_p[pinky]);
++		if (side == brg::Right) palm = palm * -1.0;
++	}
++	Basis h;
++	h.z = m2b(fingers) * -1.0;
++	h.x = m2b(palm) * (side == brg::Right ? -1.0 : 1.0);
++	h.x = brg::unit(h.x - h.z * brg::dot(h.x, h.z));
++	h.y = brg::cross(h.z, h.x);
++	return h;
++}
++
++// names: a function giving the joint index of a bone name, or -1.
++template <class FindJoint>
++inline void prepare(Skeleton& s, int count, const int* parent, const double* t, const double* q, FindJoint find, double units_per_metre)   // t: 3 numbers a joint, q: 4 (x, y, z, w)
++{
++	s.ok = false; s.count = count; s.units = units_per_metre;
++	s.parent.assign(parent, parent + count);
++	s.rest_t.resize(count); s.rest_r.resize(count); s.rest_p.resize(count); s.rest_g.resize(count);
++	for (int i = 0; i < count; ++i)
++	{
++		if (parent[i] >= i) { s.why = "a bone comes before its parent"; return; }
++		s.rest_t[i] = vec(t[i * 3], t[i * 3 + 1], t[i * 3 + 2]);
++		Quat qq; qq.x = q[i * 4]; qq.y = q[i * 4 + 1]; qq.z = q[i * 4 + 2]; qq.w = q[i * 4 + 3];
++		s.rest_r[i] = to_basis(qq);
++		if (parent[i] < 0) { s.rest_p[i] = s.rest_t[i]; s.rest_g[i] = s.rest_r[i]; }
++		else { s.rest_p[i] = s.rest_p[parent[i]] + apply(s.rest_g[parent[i]], s.rest_t[i]); s.rest_g[i] = mul(s.rest_g[parent[i]], s.rest_r[i]); }
++	}
++	for (int b = 0; b < kBoneCount; ++b) s.bone[b] = find(bone_name(b));
++	for (int side = 0; side < 2; ++side) for (int f = 0; f < 5; ++f) for (int j = 0; j < 3; ++j)
++	{
++		char name[32]; finger_name(side, f, j, name, sizeof(name));
++		s.finger[side][f][j] = find(name);
++	}
++	static const int needed[] = { Hips, UpperArmL, ForearmL, HandL, UpperArmR, ForearmR, HandR, ThighL, ShinL, FootL, ThighR, ShinR, FootR };
++	for (int b : needed) if (s.bone[b] < 0) { s.why = bone_name(b); return; }
++
++	// The rig's frames for the rest pose, by the rig's own rule (body_rig.h step 5 and 6), in body space.
++	const Vec up = vec(0, 1, 0), fwd = vec(0, 0, -1), right = vec(1, 0, 0);
++	auto P = [&s](int b) { return m2b(s.rest_p[s.bone[b]]); };
++	for (int side = 0; side < 2; ++side)
++	{
++		const bool r = side == brg::Right;
++		const int ua = r ? UpperArmR : UpperArmL, fa = r ? ForearmR : ForearmL, ha = r ? HandR : HandL;
++		const int th = r ? ThighR : ThighL, sh = r ? ShinR : ShinL, ft = r ? FootR : FootL;
++		s.rest_frame[ha] = rest_hand_frame(s, side);
++		s.rest_frame[ua] = brg::limb_basis(P(ua), P(fa), up, fwd * -1.0);
++		s.rest_frame[fa] = brg::limb_basis(P(fa), P(ha), s.rest_frame[ha].y, up);
++		s.rest_frame[th] = brg::limb_basis(P(th), P(sh), fwd, right);
++		s.rest_frame[sh] = brg::limb_basis(P(sh), P(ft), fwd, right);
++	}
++	s.ok = true;
++}
++
++// ---- one frame's answer
++struct BoneOut { bool set_t = false, set_q = false; Vec t; Quat q; };
++
++struct Extra
++{
++	double head_yaw_rel = 0.0;          // the head's facing minus the body's, degrees, + = left: the neck half-follows
++	Basis hand[2];                      // each controller's frame in TRACKING space (used when the rig's hand is valid)
++	bool hand_valid[2] = { false, false };
++	double hand_pitch = 0.0;            // the hand tipped about the controller's own x, degrees: how the glove sits on the controller
++	double curl[2][5][3] = {};          // finger joint curls, degrees, + = closing
++};
++
++// rig -> body space
++struct BodyFrame { Vec origin, right, up, back; };
++inline BodyFrame body_frame(const brg::Rig& rig, double floor_y)
++{
++	BodyFrame f;
++	f.origin = vec(rig.hip_centre.x, floor_y, rig.hip_centre.z);
++	f.right = rig.body_right; f.up = vec(0, 1, 0); f.back = rig.body_forward * -1.0;
++	return f;
++}
++inline Vec dir_b(const BodyFrame& f, Vec v) { return vec(brg::dot(v, f.right), brg::dot(v, f.up), brg::dot(v, f.back)); }
++inline Vec pos_b(const BodyFrame& f, Vec p) { return dir_b(f, p - f.origin); }
++inline Basis basis_b(const BodyFrame& f, const Basis& b) { Basis r; r.x = dir_b(f, b.x); r.y = dir_b(f, b.y); r.z = dir_b(f, b.z); return r; }
++
++// The turn that takes the rest frame to the frame now (both in body space), laid over a rest turn in model space.
++inline Basis turned(const Basis& now_b, const Basis& rest_b, const Basis& rest_g)
++{
++	const Basis d = mul(now_b, transpose(rest_b));
++	Basis g;
++	g.x = b2m(apply(d, m2b(rest_g.x))); g.y = b2m(apply(d, m2b(rest_g.y))); g.z = b2m(apply(d, m2b(rest_g.z)));
++	return g;
++}
++
++inline void solve(const Skeleton& s, const brg::Rig& rig, double floor_y, const Extra& ex, std::vector<BoneOut>& out,
++	std::vector<Vec>* posed_p = nullptr, std::vector<Basis>* posed_g = nullptr)
++{
++	out.assign(s.count, BoneOut());
++	if (!s.ok) return;
++	const BodyFrame f = body_frame(rig, floor_y);
++	std::vector<char> has(s.count, 0);
++	std::vector<Vec> tp(s.count);
++	std::vector<Basis> tg(s.count);
++	auto target = [&](int b, Vec p_model, const Basis& g) { const int i = s.bone[b]; if (i >= 0) { has[i] = 1; tp[i] = p_model; tg[i] = g; } };
++	auto M = [&](Vec tracking) { return b2m(pos_b(f, tracking)) * s.units; };
++
++	// the trunk: upright, the hips where the rig has them, the neck where the rig has it, the rest spread between
++	const int hips = s.bone[Hips];
++	const Vec hips_m = M(rig.hip_centre);
++	target(Hips, hips_m, s.rest_g[hips]);
++	double k = 1.0;
++	const Vec neck_m = M(rig.neck);
++	if (s.bone[Neck] >= 0)
++	{
++		const double rest_span = s.rest_p[s.bone[Neck]].z - s.rest_p[hips].z;
++		if (rest_span > 1e-6) k = (neck_m.z - hips_m.z) / rest_span;
++	}
++	for (int b : { Spine, Chest, Neck })
++	{
++		const int i = s.bone[b];
++		if (i < 0) continue;
++		Vec p = vec(s.rest_p[i].x, s.rest_p[i].y, hips_m.z + (s.rest_p[i].z - s.rest_p[hips].z) * k);
++		Basis g = s.rest_g[i];
++		if (b == Neck)
++		{
++			double a = ex.head_yaw_rel * 0.5;
++			if (a > 40) a = 40; if (a < -40) a = -40;
++			g = mul(rot_z(a), g);
++		}
++		target(b, p, g);
++	}
++
++	for (int side = 0; side < 2; ++side)
++	{
++		const bool r = side == brg::Right;
++		const int ua = r ? UpperArmR : UpperArmL, fa = r ? ForearmR : ForearmL, ha = r ? HandR : HandL;
++		const int th = r ? ThighR : ThighL, sh = r ? ShinR : ShinL, ft = r ? FootR : FootL;
++		const Basis ua_b = basis_b(f, rig.parts[r ? brg::UpperArmR : brg::UpperArmL].b);
++		const Basis fa_b = basis_b(f, rig.parts[r ? brg::ForearmR : brg::ForearmL].b);
++		target(ua, M(rig.shoulder[side]), turned(ua_b, s.rest_frame[ua], s.rest_g[s.bone[ua]]));
++		target(fa, M(rig.elbow[side]), turned(fa_b, s.rest_frame[fa], s.rest_g[s.bone[fa]]));
++		if (ex.hand_valid[side])
++		{
++			Basis h = basis_b(f, ex.hand[side]);
++			if (ex.hand_pitch != 0.0) h = mul(h, rot_x(ex.hand_pitch));
++			target(ha, M(rig.wrist[side]), turned(h, s.rest_frame[ha], s.rest_g[s.bone[ha]]));
++		}
++		else    // no controller: the hand stays in line with the forearm
++			target(ha, M(rig.wrist[side]), turned(fa_b, s.rest_frame[fa], s.rest_g[s.bone[ha]]));
++		const Basis th_b = basis_b(f, rig.parts[r ? brg::ThighR : brg::ThighL].b);
++		const Basis sh_b = basis_b(f, rig.parts[r ? brg::ShinR : brg::ShinL].b);
++		target(th, M(rig.hip[side]), turned(th_b, s.rest_frame[th], s.rest_g[s.bone[th]]));
++		target(sh, M(rig.knee[side]), turned(sh_b, s.rest_frame[sh], s.rest_g[s.bone[sh]]));
++		target(ft, M(rig.ankle[side]), s.rest_g[s.bone[ft]]);       // the boot stays flat, facing the body's way
++	}
++
++	// fingers: a curl about the bone's own x, on top of its rest turn
++	std::vector<double> curl(s.count, 0.0);
++	for (int side = 0; side < 2; ++side) for (int fi = 0; fi < 5; ++fi) for (int j = 0; j < 3; ++j)
++	{
++		const int i = s.finger[side][fi][j];
++		if (i >= 0) curl[i] = ex.curl[side][fi][j];
++	}
++
++	// walk the bones in order, parents first, keeping where each one ends up
++	std::vector<Vec> pp(s.count);
++	std::vector<Basis> pg(s.count);
++	for (int i = 0; i < s.count; ++i)
++	{
++		const int par = s.parent[i];
++		const Basis par_g = par < 0 ? brg::identity_basis() : pg[par];
++		const Vec par_p = par < 0 ? vec(0, 0, 0) : pp[par];
++		if (has[i])
++		{
++			pg[i] = tg[i]; pp[i] = tp[i];
++			out[i].set_q = true; out[i].q = to_quat(orthonormal(mul_t(par_g, tg[i])));
++			out[i].set_t = true; out[i].t = apply_t(par_g, tp[i] - par_p);
++		}
++		else
++		{
++			Basis local = s.rest_r[i];
++			if (curl[i] != 0.0)
++			{
++				local = mul(local, rot_x(curl[i]));
++				out[i].set_q = true; out[i].q = to_quat(local);
++			}
++			pg[i] = mul(par_g, local);
++			pp[i] = par_p + apply(par_g, s.rest_t[i]);
++		}
++	}
++	if (posed_p) *posed_p = pp;
++	if (posed_g) *posed_g = pg;
++}
++
++} // namespace bbn
+diff --git a/src/rendering/gl/stereo3d/body_rig.h b/src/rendering/gl/stereo3d/body_rig.h
+new file mode 100644
+index 0000000..a8dd1e4
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/body_rig.h
+@@ -0,0 +1,314 @@
++// body_rig.h -- a body for the player: where every part of it is, on every rendered frame (2026-10-29, /pd)
++//
++// Pure maths, plain doubles, no GZDoom and no OpenVR types, so engine/body_rig_test.cpp can compile
++// and run THIS FILE on a machine with no engine source and no headset. The engine calls update()
++// once per rendered frame and does nothing else with the numbers but draw them, so what the test
++// checks is what ships. Same shape as two_handed_aim.h / two_handed_pose.h beside it.
++//
++// THE PROBLEM. In the headset the player is a camera and two gloves. Tefa asked for a body under
++// the camera and arms running from the gloves to the shoulders (body/README.md), mechanics first,
++// looks later. Only three things are ever tracked -- the head and the two hands -- so everything
++// else is GUESSED from them, every frame, the way every VR game with a body does it:
++//
++//   head  ->  neck  ->  shoulders  ->  (two-bone IK to each controller)  ->  elbows
++//         ->  torso ->  hips       ->  (two-bone IK down to the floor)    ->  knees, ankles
++//
++// Everything here is in OpenVR's absolute tracking space: right-handed, metres, +Y up, and a
++// frame's FORWARD is its -Z (the direction a controller points out of its front). The engine turns
++// each part's pose into GZDoom's world with the very same chain a real controller goes through
++// (OpenVRMode::GetPoseTransform), so a part is drawn exactly where a controller held there would be.
++//
++// A PART'S OWN FRAME, which the model files are built against (body/build_body_test.py):
++//   LIMBS (upper arm, forearm, thigh, shin): origin at the upper joint (shoulder, elbow, hip, knee);
++//     -Z along the limb towards the next joint; +Y the side the up-hint points to (the front of a
++//     leg, the back of a hand for a forearm); +X the right-handed completion.
++//   TORSO and HIPS: origin at the neck base / the hip centre; -Z the body's forward, +Y up, +X the
++//     body's right. They hang DOWN from their origin, along -Y.
++//
++// ⚠️ WHAT IS NOT ESTABLISHED. Nothing here has been run in the game or worn. Every length below is
++// an average adult's for a 1.75 m player, scaled by the player's height, and every one is a guess
++// until someone stands in the headset and says the elbow is in the wrong place. They are settings
++// (Params), not constants, for exactly that reason. [hypothesis]
++#pragma once
++#include <cmath>
++
++namespace brg {
++
++constexpr double kPi = 3.14159265358979323846;
++constexpr double kDefaultHeight = 1.75;   // metres; every measurement in Params is for a player this tall
++
++enum Part { None = 0, Torso, Hips, UpperArmL, ForearmL, UpperArmR, ForearmR, ThighL, ShinL, ThighR, ShinR, kPartCount };
++enum Side { Left = 0, Right = 1 };        // OpenVR's controller roles: 0 = left hand, 1 = right hand
++
++inline const char* part_name(int p)
++{
++	static const char* names[kPartCount] = { "none", "torso", "hips", "upper arm L", "forearm L", "upper arm R",
++		"forearm R", "thigh L", "shin L", "thigh R", "shin R" };
++	return (p > 0 && p < kPartCount) ? names[p] : "?";
++}
++
++struct Vec { double x, y, z; };
++inline Vec vec(double x, double y, double z) { Vec r; r.x = x; r.y = y; r.z = z; return r; }
++inline Vec operator+(Vec a, Vec b) { return vec(a.x + b.x, a.y + b.y, a.z + b.z); }
++inline Vec operator-(Vec a, Vec b) { return vec(a.x - b.x, a.y - b.y, a.z - b.z); }
++inline Vec operator*(Vec a, double s) { return vec(a.x * s, a.y * s, a.z * s); }
++inline double dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
++inline Vec cross(Vec a, Vec b) { return vec(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
++inline double len(Vec a) { return std::sqrt(dot(a, a)); }
++inline Vec unit(Vec a) { double l = len(a); return l > 1e-12 ? a * (1.0 / l) : vec(0, 0, 0); }   // zero stays zero
++inline Vec horizontal(Vec a) { return vec(a.x, 0, a.z); }
++
++struct Basis { Vec x, y, z; };            // the columns of a rotation: where the frame's local axes point
++struct Pose { bool valid; Vec pos; Basis b; };
++
++inline Basis identity_basis() { Basis b; b.x = vec(1, 0, 0); b.y = vec(0, 1, 0); b.z = vec(0, 0, 1); return b; }
++inline Vec forward_of(const Basis& b) { return b.z * -1.0; }
++
++struct Hand { bool valid; Vec pos; Basis b; };
++
++struct Input {
++	Vec head_pos;       // the HMD's own origin (between the eyes, in front of the head's centre)
++	Basis head;         // the HMD's frame: -Z where the face points, +Y out of the top of the head
++	Hand hand[2];       // [Left], [Right]; valid = tracked this frame
++	double floor_y;     // tracking-space height of the real floor (vr_floor_offset)
++	// How the player is moving through the level (stick walking, not real-room steps): the legs step
++	// with it (Tefa, 2026-10-29: "legs animating with player speed"). speed in m/s; move_dir a
++	// horizontal unit vector in tracking space (anything when speed is 0).
++	double speed;
++	Vec move_dir;
++};
++
++// Every number is for a kDefaultHeight player and is multiplied by height / kDefaultHeight.
++struct Params {
++	double height = kDefaultHeight;      // the player's height in metres (vr_body_height)
++	// head and neck
++	double head_centre_back = 0.08;      // the HMD origin sits this far in front of the head's centre
++	double neck_below_head  = 0.12;      // head centre to the base of the neck (the point the head turns about)
++	// shoulders
++	double shoulder_half_width = 0.19;   // neck to each shoulder joint, sideways
++	double shoulder_below_neck = 0.04;
++	// arms
++	double upper_arm = 0.32;             // shoulder joint to elbow
++	double forearm   = 0.27;             // elbow to wrist
++	double wrist_back_of_controller = 0.06;   // the controller's origin is in the palm; the wrist is behind it...
++	double wrist_below_controller   = 0.02;   // ...and a little below it
++	double elbow_out  = 0.6;             // where the elbow bends to, as a direction in the body's frame:
++	double elbow_down = 1.0;             //   out to the side, down, and back. Shape only; it is normalised.
++	double elbow_back = 0.3;
++	// torso and legs
++	double torso_length   = 0.55;        // neck base to hip centre
++	double hip_half_width = 0.10;        // hip centre to each hip joint
++	double thigh = 0.45;                 // hip joint to knee
++	double shin  = 0.45;                 // knee to ankle
++	double ankle_above_floor = 0.08;
++	// how the body turns after the head
++	double yaw_deadzone_deg = 25.0;      // a glance this far to the side does not swing the chest
++	double yaw_rate = 4.0;               // per second; how fast the chest catches up once outside the dead zone
++	double hand_yaw_weight = 0.5;        // the chest also turns towards where the hands are (0 = head only)
++	double hand_yaw_min_reach = 0.15;    // hands closer than this to the body's axis say nothing about its facing
++	double hand_yaw_max_deg = 90.0;      // hands further round than this (behind the back) are ignored
++	// walking: the feet step along the direction of travel, one after the other
++	double stride = 0.65;                // metres covered by one full step cycle (both feet) at full amplitude
++	double step_height = 0.08;           // how high a swinging foot lifts
++	double walk_full_speed = 1.2;        // m/s at which the steps reach their full length
++	double walk_min_speed = 0.1;         // below this the player is standing: the feet settle under the hips
++	double walk_settle_rate = 6.0;       // per second; how fast the steps fade in and out and the feet settle
++};
++
++struct State {
++	bool started = false;
++	double body_yaw = 0.0;               // degrees; 0 = facing -Z, positive = turned to the left
++	double walk_phase = 0.0;             // step cycles; the left foot is forward at 0, the right at 0.5
++	double walk_amp = 0.0;               // 0 = standing, 1 = full stride
++};
++
++struct Rig {
++	Pose parts[kPartCount];
++	double body_yaw = 0.0;
++	Vec body_forward, body_right;        // horizontal unit vectors
++	Vec neck, hip_centre;
++	Vec shoulder[2], elbow[2], wrist[2]; // [Left], [Right]
++	Vec hip[2], knee[2], ankle[2];
++	bool arm_straight[2];                // the controller was out of reach; the forearm points at it and stops short
++	double walk_phase = 0.0, walk_amp = 0.0;
++	double foot_lift[2];                 // how high each foot is off the floor this frame
++};
++
++inline double wrap_deg(double a) { while (a > 180.0) a -= 360.0; while (a <= -180.0) a += 360.0; return a; }
++// Yaw of a horizontal direction: 0 facing -Z, +90 facing -X (to the left; right-handed about +Y).
++inline double yaw_of(Vec fwd) { return std::atan2(-fwd.x, -fwd.z) * (180.0 / kPi); }
++inline Vec forward_from_yaw(double yaw_deg) { double r = yaw_deg * kPi / 180.0; return vec(-std::sin(r), 0, -std::cos(r)); }
++inline Vec right_from_yaw(double yaw_deg)   { double r = yaw_deg * kPi / 180.0; return vec(std::cos(r), 0, -std::sin(r)); }
++
++// A limb's frame: origin `from`, -Z pointing at `to`, +Y the up-hint made perpendicular (the fallback
++// when the hint lies along the limb), +X completing a right-handed frame.
++inline Basis limb_basis(Vec from, Vec to, Vec up_hint, Vec up_fallback)
++{
++	Vec fwd = unit(to - from);
++	Vec y = up_hint - fwd * dot(up_hint, fwd);
++	if (len(y) < 1e-6) y = up_fallback - fwd * dot(up_fallback, fwd);
++	if (len(y) < 1e-6) y = cross(fwd, vec(1, 0, 0));            // both hints along the limb: anything perpendicular
++	Basis b;
++	b.z = fwd * -1.0;
++	b.y = unit(y);
++	b.x = cross(b.y, b.z);
++	return b;
++}
++
++// Two-bone IK: a joint at S, a bone of length L1 to the middle joint, a bone of length L2 to the
++// target T. Returns the middle joint, bent towards `pole` (the side the elbow / knee goes). Out of
++// reach: the first bone points straight at T (`*straight` = true), the second will stop short.
++inline Vec two_bone(Vec S, Vec T, double L1, double L2, Vec pole, Vec pole_fallback, bool* straight)
++{
++	*straight = false;
++	Vec d = T - S;
++	double dist = len(d);
++	if (dist < 1e-9) return S + unit(pole) * L1;                 // target on the joint itself: fold along the pole
++	Vec axis = d * (1.0 / dist);
++	double a, h;
++	if (dist >= L1 + L2) { a = L1; h = 0.0; *straight = true; }
++	else
++	{
++		a = (L1 * L1 - L2 * L2 + dist * dist) / (2.0 * dist);
++		if (a > L1) a = L1;
++		if (a < -L1) a = -L1;
++		h = std::sqrt(L1 * L1 - a * a);
++	}
++	Vec perp = pole - axis * dot(pole, axis);
++	if (len(perp) < 1e-6) perp = pole_fallback - axis * dot(pole_fallback, axis);
++	if (len(perp) < 1e-6) perp = cross(axis, vec(1, 0, 0));
++	return S + axis * a + unit(perp) * h;
++}
++
++// Where the chest faces this frame, from where it faced last frame, the head and the hands.
++inline double follow_yaw(const State& st, double head_yaw, bool hands_known, double hands_yaw, const Params& p, double dt)
++{
++	double target = head_yaw;
++	if (hands_known)
++	{
++		double off = wrap_deg(hands_yaw - head_yaw);
++		if (std::fabs(off) <= p.hand_yaw_max_deg) target = head_yaw + p.hand_yaw_weight * off;
++	}
++	if (!st.started) return wrap_deg(target);
++	double diff = wrap_deg(target - st.body_yaw);
++	if (std::fabs(diff) <= p.yaw_deadzone_deg) return st.body_yaw;
++	double overshoot = diff - (diff > 0 ? p.yaw_deadzone_deg : -p.yaw_deadzone_deg);  // how far outside the dead zone
++	double k = 1.0 - std::exp(-p.yaw_rate * (dt > 0 ? dt : 0));
++	return wrap_deg(st.body_yaw + overshoot * k);
++}
++
++inline void update(const Input& in, const Params& p, double dt, State& st, Rig& out)
++{
++	const double s = p.height / kDefaultHeight;
++	const Vec up = vec(0, 1, 0);
++	const Vec down = vec(0, -1, 0);
++
++	// 1. The neck: behind and below the HMD, along the head's own axes, so it stays put when the head nods.
++	const Vec head_fwd = forward_of(in.head);
++	const Vec head_centre = in.head_pos - head_fwd * (p.head_centre_back * s);
++	out.neck = head_centre - in.head.y * (p.neck_below_head * s);
++
++	// 2. Which way the body faces.
++	const double head_yaw = yaw_of(horizontal(head_fwd));
++	bool hands_known = in.hand[Left].valid && in.hand[Right].valid;
++	double hands_yaw = head_yaw;
++	if (hands_known)
++	{
++		Vec mid = (in.hand[Left].pos + in.hand[Right].pos) * 0.5;
++		Vec reach = horizontal(mid - out.neck);
++		if (len(reach) >= p.hand_yaw_min_reach * s) hands_yaw = yaw_of(reach);
++		else hands_known = false;
++	}
++	out.body_yaw = follow_yaw(st, head_yaw, hands_known, hands_yaw, p, dt);
++	st.body_yaw = out.body_yaw;
++	st.started = true;
++	out.body_forward = forward_from_yaw(out.body_yaw);
++	out.body_right = right_from_yaw(out.body_yaw);
++	Basis body;
++	body.x = out.body_right; body.y = up; body.z = out.body_forward * -1.0;
++
++	// 3. Walking: a step cycle that runs with the player's speed and fades out when they stand.
++	//    Each foot swings forward along the direction of travel, lifted while it swings, and then
++	//    stays planted while the body carries on past it (so, relative to the hips, it slides back).
++	const double k_settle = 1.0 - std::exp(-p.walk_settle_rate * (dt > 0 ? dt : 0));
++	const bool walking = in.speed >= p.walk_min_speed;
++	const double amp_target = walking ? (in.speed / p.walk_full_speed > 1.0 ? 1.0 : in.speed / p.walk_full_speed) : 0.0;
++	st.walk_amp += (amp_target - st.walk_amp) * k_settle;
++	if (walking)
++	{
++		st.walk_phase += in.speed * (dt > 0 ? dt : 0) / (p.stride * s);
++		st.walk_phase -= std::floor(st.walk_phase);
++	}
++	else
++	{
++		// settle on the nearest rest point (0 or 0.5: with the amplitude fading, both feet end under the hips)
++		double rest = std::floor(st.walk_phase * 2.0 + 0.5) / 2.0;
++		st.walk_phase += (rest - st.walk_phase) * k_settle;
++	}
++	out.walk_phase = st.walk_phase;
++	out.walk_amp = st.walk_amp;
++	Vec travel = horizontal(in.move_dir);
++	travel = len(travel) > 1e-6 ? unit(travel) : out.body_forward;
++	const double along_max = out.walk_amp * (p.stride * s) * 0.5;   // the furthest a foot gets from under its hip
++
++	// 4. Torso and hips hang from the neck. If the legs cannot reach the floor the hips come down to
++	//    where they can (the torso stretches a little rather than the feet floating); mid-stride that
++	//    is a little lower still, so the foot swung out in front can still be reached.
++	out.parts[Torso].valid = true; out.parts[Torso].pos = out.neck; out.parts[Torso].b = body;
++	out.hip_centre = out.neck + down * (p.torso_length * s);
++	const double leg_len = (p.thigh + p.shin) * s;
++	const double leg_reach = std::sqrt(leg_len * leg_len - along_max * along_max) + p.ankle_above_floor * s;
++	if (out.hip_centre.y - in.floor_y > leg_reach) out.hip_centre.y = in.floor_y + leg_reach;
++	out.parts[Hips].valid = true; out.parts[Hips].pos = out.hip_centre; out.parts[Hips].b = body;
++
++	// 5. Arms: shoulder to the controller, elbow out, down and back.
++	for (int side = 0; side < 2; ++side)
++	{
++		const double sgn = (side == Right) ? 1.0 : -1.0;
++		out.shoulder[side] = out.neck + out.body_right * (sgn * p.shoulder_half_width * s) + down * (p.shoulder_below_neck * s);
++		const Hand& h = in.hand[side];
++		Vec hand_up = up;
++		if (h.valid)
++		{
++			out.wrist[side] = h.pos + h.b.z * (p.wrist_back_of_controller * s) - h.b.y * (p.wrist_below_controller * s);
++			hand_up = h.b.y;
++		}
++		else
++		{
++			// Not tracked: the arm hangs by the side, a little forward, so the sleeve does not vanish.
++			out.wrist[side] = out.shoulder[side] + down * ((p.upper_arm + p.forearm) * s) + out.body_forward * (0.05 * s);
++		}
++		Vec pole = out.body_right * (sgn * p.elbow_out) + down * p.elbow_down - out.body_forward * p.elbow_back;
++		out.elbow[side] = two_bone(out.shoulder[side], out.wrist[side], p.upper_arm * s, p.forearm * s, pole, down, &out.arm_straight[side]);
++		const int ua = (side == Right) ? UpperArmR : UpperArmL;
++		const int fa = (side == Right) ? ForearmR : ForearmL;
++		out.parts[ua].valid = true; out.parts[ua].pos = out.shoulder[side];
++		out.parts[ua].b = limb_basis(out.shoulder[side], out.elbow[side], up, out.body_forward * -1.0);
++		out.parts[fa].valid = true; out.parts[fa].pos = out.elbow[side];
++		out.parts[fa].b = limb_basis(out.elbow[side], out.wrist[side], hand_up, up);
++	}
++
++	// 6. Legs: each hip down to its foot target, knees bending forward when the hips are low (crouching).
++	for (int side = 0; side < 2; ++side)
++	{
++		const double sgn = (side == Right) ? 1.0 : -1.0;
++		out.hip[side] = out.hip_centre + out.body_right * (sgn * p.hip_half_width * s);
++		const double phase = out.walk_phase + (side == Right ? 0.5 : 0.0);
++		const double along = out.walk_amp * (p.stride * s) * 0.5 * std::cos(2.0 * kPi * phase);
++		const double swing = -std::sin(2.0 * kPi * phase);                  // > 0 while this foot moves forward
++		out.foot_lift[side] = out.walk_amp * (p.step_height * s) * (swing > 0 ? swing : 0.0);
++		out.ankle[side] = vec(out.hip[side].x, in.floor_y + p.ankle_above_floor * s, out.hip[side].z)
++			+ travel * along + up * out.foot_lift[side];
++		bool straight;
++		out.knee[side] = two_bone(out.hip[side], out.ankle[side], p.thigh * s, p.shin * s, out.body_forward, out.body_right, &straight);
++		const int th = (side == Right) ? ThighR : ThighL;
++		const int sh = (side == Right) ? ShinR : ShinL;
++		out.parts[th].valid = true; out.parts[th].pos = out.hip[side];
++		out.parts[th].b = limb_basis(out.hip[side], out.knee[side], out.body_forward, out.body_right);
++		out.parts[sh].valid = true; out.parts[sh].pos = out.knee[side];
++		out.parts[sh].b = limb_basis(out.knee[side], out.ankle[side], out.body_forward, out.body_right);
++	}
++	out.parts[None].valid = false;
++}
++
++} // namespace brg
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
+index 4e1fb3e..2ce6563 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.cpp
++++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
+@@ -52,6 +52,30 @@
+ #include "two_handed_aim.h"	// two-handed long guns: where does the gun actually point
+ #include "stepped_glide.h"	// the framey-but-gliding weapon hand
+ #include "two_handed_pose.h"	// two-handed long guns: which way is the gun DRAWN
++#include "bonecomponents.h"	// the bone table the body rig writes
++#include <map>
++#include <vector>
++
++// The player's body (body_rig.h): torso, arms and legs worked out from the head and the two controllers,
++// drawn by any actor a mod gives a BodyPart. Every measurement is for a 1.75 m player and scales with the
++// height set here; the rest are the knobs most likely to need a turn after the first wear.
++CVAR(Bool, vr_body, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)
++CVAR(Float, vr_body_height, 1.75f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// the player's height, metres
++CVAR(Float, vr_body_yaw_deadzone, 25.f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)	// a glance this far to the side does not turn the chest
++CVAR(Float, vr_body_yaw_rate, 4.f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)		// how fast the chest catches up with the head, per second
++CVAR(Float, vr_body_stride, 0.65f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)		// metres per full step cycle when walking
++CVAR(Float, vr_body_step_height, 0.08f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)	// how high a swinging foot lifts
++CVAR(Bool, vr_body_mirror, false, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// flip every part left-for-right, if the first wear shows them mirrored
++CVAR(Bool, vr_body_debug, false, 0)												// print the rig's joints to the console, throttled
++CVAR(Float, vr_body_preview, 0.f, 0)											// > 0: draw the body this many metres ahead, turned to face you (a look at yourself)
++CVAR(Float, vr_body_preview_angle, 180.f, 0)									// how far the preview body is turned: 180 faces you, 90 shows its side
++// The body as ONE model with bones (BodyPart 11, body_bones.h):
++CVAR(Float, vr_body_hand_pitch, 0.f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)		// the hand tipped about the controller's own x, degrees: how the glove sits on the controller
++CVAR(Bool, vr_body_fingers, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// fingers close with the grip, the index finger with the trigger
++// How fast the measured walking speed follows the player (per second); it smooths the frame-to-frame steps of a
++// tic-rate position. A teleport or a level change reads faster than this and is ignored.
++static const double kBodySpeedSmoothing = 8.0;
++static const double kBodyMaxWalkSpeed = 30.0;	// m/s
+ //#include "common/filesystem/filesystem.h"
+ #include "m_joy.h"
+ #include "d_gui.h"
+@@ -1234,6 +1258,214 @@ namespace s3d
+ 		return GetWeaponTransformRaw(out);
+ 	}
+ 
++	// The player's body (2026-10-29). Worked out ONCE per rendered frame, right after this frame's head and
++	// controller poses are read, so every part is drawn against the same poses as the gun and the off hand.
++	// All the maths is in body_rig.h (pure, tested on its own by engine/run_body_rig_test.bat); this only
++	// feeds it and keeps its state between frames.
++	static brg::Basis basisFromPose(const HmdMatrix34_t& m)
++	{
++		brg::Basis b;
++		b.x = brg::vec(m.m[0][0], m.m[1][0], m.m[2][0]);
++		b.y = brg::vec(m.m[0][1], m.m[1][1], m.m[2][1]);
++		b.z = brg::vec(m.m[0][2], m.m[1][2], m.m[2][2]);
++		return b;
++	}
++
++	void OpenVRMode::UpdateBodyRig(const HmdMatrix34_t& hmdPose) const
++	{
++		if (!vr_body)
++		{
++			for (int i = 0; i < brg::kPartCount; ++i) bodyRig.parts[i].valid = false;
++			return;
++		}
++		brg::Input in;
++		in.head_pos = brg::vec(hmdPose.m[0][3], hmdPose.m[1][3], hmdPose.m[2][3]);
++		in.head = basisFromPose(hmdPose);
++		for (int h = 0; h < 2; ++h)
++		{
++			in.hand[h].valid = controllers[h].active;
++			const HmdMatrix34_t& m = controllers[h].pose.mDeviceToAbsoluteTracking;
++			in.hand[h].pos = brg::vec(m.m[0][3], m.m[1][3], m.m[2][3]);
++			in.hand[h].b = basisFromPose(m);
++		}
++		in.floor_y = vr_floor_offset;
++		in.speed = 0;
++		in.move_dir = brg::vec(0, 0, -1);
++
++		const uint64_t now = I_msTime();
++		double dt = bodyLastMs ? (now - bodyLastMs) / 1000.0 : 1.0 / 90.0;
++		if (dt > 0.1) dt = 0.1;		// a long pause (menu, load) is not a long step
++		bodyLastMs = now;
++
++		// How the player moves through the level, for the legs: how far the player actually went since the
++		// last drawn frame (so walking into a wall reads as standing still), smoothed, in metres per second,
++		// and its direction RELATIVE TO THE FACING -- the player's angle and the headset's yaw are the same
++		// facing in two frames, so the relative angle carries over as it is. (2026-10-29: the game's own
++		// velocity was tried first and read 0 most frames in the simulator test, body-vr-4-preview.)
++		auto player = (r_viewpoint.camera != nullptr) ? r_viewpoint.camera->player : nullptr;
++		if (player != nullptr && player->mo != nullptr)
++		{
++			const DVector3 pos = player->mo->InterpolatedPosition(r_viewpoint.TicFrac);
++			if (bodyHavePos && dt > 0)
++			{
++				const DVector2 step = pos.XY() - bodyLastPos.XY();
++				const double raw = step.Length() / vr_vunits_per_meter / dt;
++				if (raw < kBodyMaxWalkSpeed)
++				{
++					const double k = 1.0 - exp(-kBodySpeedSmoothing * dt);
++					bodySpeed += (raw - bodySpeed) * k;
++					if (step.Length() > 1e-6) bodyMoveRel = (step.Angle() - player->mo->Angles.Yaw).Degrees();
++				}
++			}
++			bodyLastPos = pos;
++			bodyHavePos = true;
++			in.speed = bodySpeed;
++			const double head_yaw = brg::yaw_of(brg::horizontal(brg::forward_of(in.head)));
++			in.move_dir = brg::forward_from_yaw(head_yaw + bodyMoveRel);
++		}
++
++		brg::Params p;
++		p.height = vr_body_height > 1.0f ? vr_body_height : 1.0f;
++		p.yaw_deadzone_deg = vr_body_yaw_deadzone;
++		p.yaw_rate = vr_body_yaw_rate;
++		p.stride = vr_body_stride > 0.1f ? vr_body_stride : 0.1f;
++		p.step_height = vr_body_step_height;
++
++		brg::update(in, p, dt, bodyState, bodyRig);
++
++		// What the bones of a whole-body model need beside the joints (body_bones.h): each controller's own frame for
++		// the hand, how far the head is turned from the chest for the neck, and how far the fingers are closed.
++		bodyFloorY = in.floor_y;
++		bodyExtra.head_yaw_rel = brg::wrap_deg(brg::yaw_of(brg::horizontal(brg::forward_of(in.head))) - bodyRig.body_yaw);
++		bodyExtra.hand_pitch = vr_body_hand_pitch;
++		for (int h = 0; h < 2; ++h)
++		{
++			bodyExtra.hand[h] = in.hand[h].b;
++			bodyExtra.hand_valid[h] = in.hand[h].valid;
++			// Fingers, until pose files drive them: relaxed when nothing is pressed, the index finger closing with the
++			// trigger, the other three with the grip, the thumb with either. Degrees per joint, + = closing.
++			double trig = 0, grip = 0;
++			if (vr_body_fingers && in.hand[h].valid)
++			{
++				const VRControllerState_t& st = controllers[h].lastState;
++				trig = st.rAxis[1].x;
++				grip = st.rAxis[2].x;
++				if (st.ulButtonPressed & ButtonMaskFromId(openvr::vr::k_EButton_Grip)) grip = 1;
++				if (trig < 0) trig = 0; if (trig > 1) trig = 1;
++				if (grip < 0) grip = 0; if (grip > 1) grip = 1;
++			}
++			static const double open[3] = { 12, 16, 10 }, shut[3] = { 72, 82, 58 }, index_shut[3] = { 52, 68, 42 }, thumb_open[3] = { 4, 8, 8 }, thumb_shut[3] = { 26, 30, 34 };
++			const double both = trig > grip ? trig : grip;
++			for (int j = 0; j < 3; ++j)
++			{
++				bodyExtra.curl[h][0][j] = thumb_open[j] + (thumb_shut[j] - thumb_open[j]) * both;
++				const double idx = trig > grip * 0.3 ? trig : grip * 0.3;
++				bodyExtra.curl[h][1][j] = open[j] + (index_shut[j] - open[j]) * idx;
++				for (int f = 2; f < 5; ++f) bodyExtra.curl[h][f][j] = open[j] + (shut[j] - open[j]) * grip;
++			}
++		}
++
++		if (vr_body_debug)
++		{
++			static int bodyLog = 0;
++			if (++bodyLog >= 30)
++			{
++				bodyLog = 0;
++				Printf("body: yaw %.0f  head (%.2f %.2f %.2f)  neck (%.2f %.2f %.2f)  hips y %.2f  hands L%s (%.2f %.2f %.2f) R%s (%.2f %.2f %.2f)  elbows L (%.2f %.2f %.2f) R (%.2f %.2f %.2f)%s%s  walk %.2f m/s amp %.2f phase %.2f  feet up L %.3f R %.3f\n",
++					bodyRig.body_yaw, in.head_pos.x, in.head_pos.y, in.head_pos.z, bodyRig.neck.x, bodyRig.neck.y, bodyRig.neck.z, bodyRig.hip_centre.y,
++					in.hand[0].valid ? "" : "(off)", in.hand[0].pos.x, in.hand[0].pos.y, in.hand[0].pos.z,
++					in.hand[1].valid ? "" : "(off)", in.hand[1].pos.x, in.hand[1].pos.y, in.hand[1].pos.z,
++					bodyRig.elbow[0].x, bodyRig.elbow[0].y, bodyRig.elbow[0].z, bodyRig.elbow[1].x, bodyRig.elbow[1].y, bodyRig.elbow[1].z,
++					bodyRig.arm_straight[0] ? " L-straight" : "", bodyRig.arm_straight[1] ? " R-straight" : "", in.speed, bodyRig.walk_amp,
++					bodyRig.walk_phase, bodyRig.foot_lift[0], bodyRig.foot_lift[1]);
++			}
++		}
++	}
++
++	// The whole body as one model with bones (actor->BodyPart 11). Called while the model is being drawn, just before
++	// its bones are calculated: the rig's joints for this frame become a place and a turn per bone (body_bones.h),
++	// written into the actor's bone table as "instead of the animation" (mode 2).
++	bool OpenVRMode::WriteBodyBones(AActor* actor, FModel* mdl, int modelIndex) const
++	{
++		if (!vr_body || actor == nullptr || mdl == nullptr || actor->boneComponentData == nullptr || !bodyRig.parts[brg::Torso].valid)
++			return false;
++		static std::map<FModel*, bbn::Skeleton*> skeletons;		// one per model, for the session (models are never unloaded)
++		bbn::Skeleton* sk = nullptr;
++		auto found = skeletons.find(mdl);
++		if (found != skeletons.end()) sk = found->second;
++		else
++		{
++			sk = new bbn::Skeleton;
++			const int n = mdl->NumJoints();
++			std::vector<int> parent(n);
++			std::vector<double> t(n * 3), q(n * 4);
++			bool read = n > 0;
++			for (int i = 0; i < n && read; ++i)
++			{
++				FVector3 jt; FVector4 jq;
++				read = mdl->GetJointRest(i, parent[i], jt, jq);
++				t[i * 3] = jt.X; t[i * 3 + 1] = jt.Y; t[i * 3 + 2] = jt.Z;
++				q[i * 4] = jq.X; q[i * 4 + 1] = jq.Y; q[i * 4 + 2] = jq.Z; q[i * 4 + 3] = jq.W;
++			}
++			if (read) bbn::prepare(*sk, n, parent.data(), t.data(), q.data(), [mdl](const char* name) { return mdl->FindJoint(FName(name)); }, 1.0);
++			else sk->why = "the model has no bones";
++			if (!sk->ok) Printf("body: this model cannot be the player's body: %s (%d bones)\n", sk->why, n);
++			else Printf("body: the player's body has %d bones; the rig drives its trunk, arms, legs, hands and fingers\n", n);
++			skeletons[mdl] = sk;
++		}
++		if (!sk->ok) return false;
++		static std::vector<bbn::BoneOut> out;
++		bbn::solve(*sk, bodyRig, bodyFloorY, bodyExtra, out);
++		DBoneComponents* table = actor->boneComponentData;
++		for (int i = 0; i < sk->count; ++i)
++		{
++			if (out[i].set_q) table->SetTurn(modelIndex, i, 2, FVector4((float)out[i].q.x, (float)out[i].q.y, (float)out[i].q.z, (float)out[i].q.w));
++			if (out[i].set_t) table->SetMove(modelIndex, i, 2, FVector3((float)out[i].t.x, (float)out[i].t.y, (float)out[i].t.z));
++		}
++		return true;
++	}
++
++	bool OpenVRMode::GetBodyPartTransform(int part, VSMatrix* out) const
++	{
++		if (!vr_body || part <= 0)
++			return false;
++		brg::Pose p;
++		if (part == 11)
++		{
++			// The whole body as one model: its own frame is on the floor under the hips, turned to the body's
++			// facing (x right, y up, z back); the bones carry everything else (body_bones.h).
++			if (!bodyRig.parts[brg::Torso].valid) return false;
++			p.valid = true;
++			p.pos = brg::vec(bodyRig.hip_centre.x, bodyFloorY, bodyRig.hip_centre.z);
++			p.b.x = bodyRig.body_right; p.b.y = brg::vec(0, 1, 0); p.b.z = bodyRig.body_forward * -1.0;
++		}
++		else if (part >= brg::kPartCount || !bodyRig.parts[part].valid)
++			return false;
++		else
++			p = bodyRig.parts[part];
++		if (vr_body_preview > 0)
++		{
++			// Move the whole body `vr_body_preview` metres ahead and turn it about its own neck by
++			// `vr_body_preview_angle` (180: facing you, its left on your right -- a person, not a mirror; 90: its side).
++			const brg::Vec target = bodyRig.neck + bodyRig.body_forward * (double)vr_body_preview;
++			const double a = (double)vr_body_preview_angle * brg::kPi / 180.0, ca = cos(a), sa = sin(a);
++			auto turn = [ca, sa](brg::Vec v) { return brg::vec(ca * v.x + sa * v.z, v.y, -sa * v.x + ca * v.z); };
++			p.pos = target + turn(p.pos - bodyRig.neck);
++			p.b.x = turn(p.b.x); p.b.y = turn(p.b.y); p.b.z = turn(p.b.z);
++		}
++		// The part's frame as a device pose, so it goes through exactly the chain a real controller does.
++		HmdMatrix34_t pose;
++		pose.m[0][0] = (float)p.b.x.x; pose.m[1][0] = (float)p.b.x.y; pose.m[2][0] = (float)p.b.x.z;
++		pose.m[0][1] = (float)p.b.y.x; pose.m[1][1] = (float)p.b.y.y; pose.m[2][1] = (float)p.b.y.z;
++		pose.m[0][2] = (float)p.b.z.x; pose.m[1][2] = (float)p.b.z.y; pose.m[2][2] = (float)p.b.z.z;
++		pose.m[0][3] = (float)p.pos.x; pose.m[1][3] = (float)p.pos.y; pose.m[2][3] = (float)p.pos.z;
++		if (!GetPoseTransform(pose, out))
++			return false;
++		if (vr_body_mirror)
++			out->scale(-1.0f, 1.0f, 1.0f);
++		return true;
++	}
++
+ 	static DVector3 MapAttackDir(AActor* actor, DAngle yaw, DAngle pitch)
+ 	{
+ 		LSMatrix44 mat;
+@@ -1795,6 +2027,9 @@ namespace s3d
+ 				}
+ 			}
+ 
++			// The player's body for this frame, from the head and controller poses just read (body_rig.h).
++			UpdateBodyRig(hmdPose);
++
+ 			LSMatrix44 mat;
+ 			if (player)
+ 			{
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.h b/src/rendering/gl/stereo3d/gl_openvr.h
+index e0b65fe..5985cdd 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.h
++++ b/src/rendering/gl/stereo3d/gl_openvr.h
+@@ -29,6 +29,8 @@
+ 
+ #include "r_utility.h" // viewpitch
+ #include "hwrenderer/data/hw_vrmodes.h"
++#include "body_bones.h"	// the same joints written into the bones of one skinned model
++#include "body_rig.h"	// the player's body: torso, arms and legs from the head and the two controllers
+ 
+ namespace openvr {
+ 	// forward declarations
+@@ -124,6 +126,8 @@ public:
+ 	virtual bool GetWeaponTransform(VSMatrix* out) const override;
+ 	virtual bool GetWeaponTransformRaw(VSMatrix* out) const override;
+ 	bool TwoHandedWeaponTransform(VSMatrix* out) const;
++	virtual bool GetBodyPartTransform(int part, VSMatrix* out) const override;
++	virtual bool WriteBodyBones(AActor* actor, FModel* mdl, int modelIndex) const override;
+ 	virtual bool RenderPlayerSpritesCrossed() const { return true; }
+ 	virtual bool RenderPlayerSpritesInScene() const { return true; }
+ 	virtual bool IsInitialized() const { return hmdWasFound; }
+@@ -137,6 +141,17 @@ protected:
+ 	OpenVRMode();
+ 	// void updateDoomViewDirection() const;
+ 	void updateHmdPose(FRenderViewpoint& vp, double hmdYawRadians, double hmdPitchRadians, double hmdRollRadians) const;
++	// The body rig, worked out once per rendered frame from this frame's head and controller poses (body_rig.h).
++	void UpdateBodyRig(const openvr::HmdMatrix34_t& hmdPose) const;
++	mutable brg::State bodyState;
++	mutable brg::Rig bodyRig;
++	mutable uint64_t bodyLastMs = 0;
++	mutable DVector3 bodyLastPos;		// the player's position at the last drawn frame, for the walking speed
++	mutable bool bodyHavePos = false;
++	mutable double bodySpeed = 0;		// smoothed, m/s
++	mutable double bodyMoveRel = 0;		// direction of travel relative to the facing, degrees
++	mutable bbn::Extra bodyExtra;		// what the bones need beside the rig: the hands' frames, the head's turn, finger curls
++	mutable double bodyFloorY = 0;
+ 
+ 	OpenVREyePose* leftEyeView;
+ 	OpenVREyePose* rightEyeView;
+diff --git a/src/rendering/hwrenderer/scene/hw_sprites.cpp b/src/rendering/hwrenderer/scene/hw_sprites.cpp
+index 52949d5..eb99efb 100644
+--- a/src/rendering/hwrenderer/scene/hw_sprites.cpp
++++ b/src/rendering/hwrenderer/scene/hw_sprites.cpp
+@@ -814,6 +814,17 @@ void HWSprite::Process(HWDrawInfo *di, AActor* thing, sector_t * sector, area_t
+ 		double hx, hy, hz, hyaw;
+ 		if (VRMode::GetVRMode(true)->GetOffhandRenderPos(&hx, &hy, &hz, &hyaw)) thingpos = DVector3(hx, hy, hz);
+ 	}
++	if (thing->BodyPart > 0)
++	{
++		// VR: a part of the player's body. Its place this frame comes from the body rig (body_rig.h), not from
++		// the actor, so lighting and the sector are looked up where it is actually drawn.
++		VSMatrix bm;
++		if (VRMode::GetVRMode(true)->GetBodyPartTransform(thing->BodyPart, &bm))
++		{
++			auto f = bm.get();
++			thingpos = DVector3(f[12], f[14], f[13]);
++		}
++	}
+ 	if (thruportal == 1) thingpos += di->Level->Displacements.getOffset(thing->Sector->PortalGroup, sector->PortalGroup);
+ 
+ 	AActor *viewmaster = thing;
+diff --git a/src/scripting/vmthunks_actors.cpp b/src/scripting/vmthunks_actors.cpp
+index adedd20..f1abe4b 100644
+--- a/src/scripting/vmthunks_actors.cpp
++++ b/src/scripting/vmthunks_actors.cpp
+@@ -2140,6 +2140,7 @@ DEFINE_FIELD(AActor, AttackPitch)
+ DEFINE_FIELD(AActor, AttackRoll)
+ DEFINE_FIELD(AActor, AttackAngle)
+ DEFINE_FIELD(AActor, FollowOffhand)
++DEFINE_FIELD(AActor, BodyPart)
+ DEFINE_FIELD(AActor, TwoHandedAim)
+ DEFINE_FIELD(AActor, OffhandValid)
+ DEFINE_FIELD(AActor, OffhandPos)
+diff --git a/wadsrc/static/zscript/actors/actor.zs b/wadsrc/static/zscript/actors/actor.zs
+index 006a6a1..fb9ff5b 100644
+--- a/wadsrc/static/zscript/actors/actor.zs
++++ b/wadsrc/static/zscript/actors/actor.zs
+@@ -873,6 +873,7 @@ class Actor : Thinker native
+ 	native readonly double AttackAngle;
+ 	native readonly bool OverrideAttackPosDir;
+ 	native bool FollowOffhand;
++	native int BodyPart;	// 1 torso, 2 hips, 3 upper arm L, 4 forearm L, 5 upper arm R, 6 forearm R, 7 thigh L, 8 shin L, 9 thigh R, 10 shin R
+ 	native bool TwoHandedAim;
+ 	native readonly bool OffhandValid;
+ 	native readonly vector3 OffhandPos;
+-- 
+2.56.1.windows.1
+

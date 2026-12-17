@@ -1,0 +1,33 @@
+{
+ "mode": "own",
+ "pictures": {
+  "1-ahead-hands-up": true,
+  "2-look-down": true,
+  "3-look-down-fists": true,
+  "4-look-at-left-hand": true
+ },
+ "perf": {
+  "delivered_fps": 60.72,
+  "frames": 729,
+  "one_percent_low_fps": 24.54,
+  "headroom_p50_ms": 0.0,
+  "error": null,
+  "frame_time_ms": {
+   "mean": 16.468,
+   "p50": 15.512,
+   "p90": 18.497,
+   "p99": 34.523,
+   "p999": 51.197,
+   "max": 51.197
+  },
+  "gpu": {
+   "api": "OpenGL",
+   "frames": 729,
+   "over_budget": 2,
+   "p50_ms": 1.726,
+   "p99_ms": 3.387,
+   "max_ms": 17.258
+  }
+ },
+ "exit": 3221225477
+}

@@ -14,10 +14,13 @@ class BodyViewHandler : EventHandler
 			p.player.cheats |= CF_NOTARGET | CF_GODMODE;
 			p.angle += 90;
 			viewAngle = p.angle;
-			statue = Actor.Spawn("TefaBodyBonesStatue", p.pos + (Actor.AngleToVector(p.angle, 110), 0));
-			if (statue) statue.angle = p.angle + 180;     // facing the player
 		}
-		if (t > 2) { p.pitch = 0; p.angle = viewAngle; }
+		if (t == 40)                                       // the player has landed by now: the statue stands on his floor
+		{
+			statue = Actor.Spawn("TefaBodyBonesStatue", p.pos + (Actor.AngleToVector(viewAngle, 85), 0));
+			if (statue) { statue.SetOrigin((statue.pos.xy, statue.floorz), false); statue.angle = viewAngle + 180; }
+		}
+		if (t > 2) { p.pitch = -4; p.angle = viewAngle; }
 		if (statue && t == 60) Console.Printf("bodyview: statue at %d %d %d floor %d ceiling %d, player %d %d %d, bones %d, L_Hand %d", statue.pos.x, statue.pos.y, statue.pos.z, statue.floorz, statue.ceilingz, p.pos.x, p.pos.y, p.pos.z, statue.GetBoneCount(), statue.GetBoneIndex("L_Hand"));
 		if (t >= 70 && (t - 70) % 12 == 0 && (t - 70) / 12 < 12)
 		{

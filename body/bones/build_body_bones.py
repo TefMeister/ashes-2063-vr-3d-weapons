@@ -271,7 +271,7 @@ ZSCRIPT = '''version "4.12"
 // (BodyPart on actors). The engine draws a BodyPart 11 actor as the whole body and writes its bones each drawn frame.
 class TefaBodyBones : Actor
 {
-	Default { +NOGRAVITY; +NOBLOCKMAP; +NOINTERACTION; +DONTSPLASH; +NOTONAUTOMAP; Radius 8; Height 8; }
+	Default { +NOGRAVITY; +NOBLOCKMAP; +NOINTERACTION; +DONTSPLASH; +NOTONAUTOMAP; Radius 64; Height 8; }   // a big radius: culling is done against the actor, the rig draws the body up to a metre away
 	States { Spawn: BOX1 A -1; Stop; }
 }
 class TefaBodyBonesStatue : Actor

@@ -89,9 +89,38 @@ skeleton and weights carried over; exported with the new export tool, which chec
   fingertips, a neck and no head, the hood lump, the backpack, a red mark on the LEFT upper arm and a blue one on the
   right), 756 triangles; `build/body_bones.pk3` with its MODELDEF and a script that expects `BodyPart = 11` (the whole
   body). It has NOT been seen in the game yet: the engine does not have `BodyPart` on this PC's tree until part 4.
-- Still to do: part 4 (the rig in this PC's engine, writing the bones once per drawn frame; the plan for it is that
+- (done later the same day, see below) part 4 (the rig in this PC's engine, writing the bones once per drawn frame; the plan for it is that
   every driven bone gets its PLACE and TURN from the rig's joints, mode 2, so arm length needs no sizing) and part 5
   (the simulator run with pictures).
+
+**Later the same day: parts 4 and 5 done. The stand-in body runs on the pretend headset.**
+- `engine/body_bones.h` (pure, tested by `engine/run_body_bones_test.bat`, 17 checks over 2,000 random poses
+  `[verified-numerically 2026-12-17, n=17]`): the rig's joints become a PLACE and a TURN per bone, relative to its
+  parent, mode 2. The turn is "the rig's frame now against the rig's frame of the model's REST pose, laid over the
+  bone's rest turn", so a model's own bone axes do not matter, only the names and the rest pose. Hands take the
+  controller's own frame; the neck half-follows the head; fingers curl about their own X (the index finger with the
+  trigger, the others with the grip, relaxed otherwise; pose files come after).
+- Engine commit `769c544` (branch `bones`; patch `engine/gzdoomvr-body-bones-rig.patch`, which replaces the old
+  `gzdoomvr-body-rig.patch` for this PC's tree): `BodyPart` on actors, the rig run once per drawn frame, **BodyPart 11
+  = the whole body as one model**, drawn at a frame on the floor under the hips, its bones written just before they
+  are calculated. New settings: `vr_body_hand_pitch` (how the hand sits on the controller), `vr_body_fingers`.
+- Flat (`run_bones_test.py body`): the model loads, stands upright, 53 bones found by name, its blue (right) arm on
+  the right side of a figure facing you: not mirrored `[verified-live 2026-12-17, n=2 runs, flat]`
+  (`evidence-2026-12-17/statue-flat-four-sides.png`).
+- Pretend headset (`run_body_sim.py front|side|own`: OpenComposite + the OpenXR Simulator, VR Bench as head and
+  hands) `[verified-live 2026-12-17, n=2 runs, pretend headset]`: the log line "the player's body has 53 bones";
+  seen from the front (`pretend-headset-front-five-poses.jpg`: hands forward, left arm up and right arm down, fists,
+  crouching with the knees bent and the boots on the floor, arms wide) and from the player's own eyes
+  (`pretend-headset-own-eyes.jpg`: sleeves running from the body to the hands, bare fingertips, the red mark on the
+  left, the pistol in the right hand's place). Frame times with the body: graphics card 1.7 ms median, 61 pictures a
+  second delivered by the simulator's own pacing.
+- NOT established: nothing worn on a real headset (how the hand sits on a real controller is a guess,
+  `vr_body_hand_pitch 0`); walking legs were not exercised (the pretend player stood still); the side view was not
+  run; looking down from the simulator's head shows the chest from the inside, as on 2026-10-29 (the simulator turns
+  the head about the lenses, not the neck).
+- To wear: `Play Ashes 2063 VR (body with bones test).bat` in the game folder (the bones engine beside the usual
+  one, the plain game plus the body pack from `D:/Ashes 2063/3D blender/body bones 2026-12-17/`), shortcut
+  "Ashes 2063 VR - body with bones test" in the ashes tests folder.
 
 **presidentkoopa's player body (Tefa, 2026-12-17: its author allows us to build on it for our mod).** presidentkoopa
 has a finished player body for Doom in VR (arms and legs solved live, a fit mode, hand poses on guns, holsters,
