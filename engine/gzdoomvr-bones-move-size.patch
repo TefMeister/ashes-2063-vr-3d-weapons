@@ -1,0 +1,145 @@
+From 845ba281b23442f26f67ed12430ccbe74439fb19 Mon Sep 17 00:00:00 2001
+From: TefMeister <313988079+TefMeister@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 10:09:33 +0200
+Subject: [PATCH] Bones can be moved and sized from script and C++:
+ SetBoneOffset, SetBoneScale (IQM)
+
+The table SetBoneRotation writes now also carries a place (in the parent's frame) and a size per bone,
+mode 1 = added / multiplied into the animation's, 2 = instead of it. Read at the same spot in
+IQMModel::CalculateBonesIQM.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016CDnvUDv9hzPtwBcXPyHZr
+---
+ src/common/models/bonecomponents.h    | 24 +++++++++++++++++
+ src/common/models/models_iqm.cpp      |  5 ++++
+ src/playsim/p_actionfunctions.cpp     | 37 +++++++++++++++++++++++++++
+ wadsrc/static/zscript/actors/actor.zs |  6 ++++-
+ 4 files changed, 71 insertions(+), 1 deletion(-)
+
+diff --git a/src/common/models/bonecomponents.h b/src/common/models/bonecomponents.h
+index 99e0c41..eec16c1 100644
+--- a/src/common/models/bonecomponents.h
++++ b/src/common/models/bonecomponents.h
+@@ -20,6 +20,12 @@ public:
+ 	{
+ 		int mode = 0;
+ 		FVector4 rotation = FVector4(0, 0, 0, 1);
++		// [Tefa] the same for the bone's place (in its parent's frame, file units) and its size:
++		// 0 = none, 1 = added to the animation's place / multiplied into its size, 2 = instead of it.
++		int moveMode = 0;
++		FVector3 move = FVector3(0, 0, 0);
++		int sizeMode = 0;
++		FVector3 size = FVector3(1, 1, 1);
+ 	};
+ 	TArray<TArray<BoneTurn>>	turns;
+ 
+@@ -32,6 +38,24 @@ public:
+ 		turns[model][bone].rotation = q;
+ 	}
+ 
++	BoneTurn* TurnSlot(int model, int bone)
++	{
++		if (model < 0 || bone < 0 || model > 64 || bone > 4096) return nullptr;
++		if (turns.SSize() <= model) turns.Resize(model + 1);
++		if (turns[model].SSize() <= bone) turns[model].Resize(bone + 1);
++		return &turns[model][bone];
++	}
++
++	void SetMove(int model, int bone, int mode, const FVector3& v)
++	{
++		if (auto t = TurnSlot(model, bone)) { t->moveMode = mode; t->move = v; }
++	}
++
++	void SetSize(int model, int bone, int mode, const FVector3& v)
++	{
++		if (auto t = TurnSlot(model, bone)) { t->sizeMode = mode; t->size = v; }
++	}
++
+ 	DBoneComponents() = default;
+ };
+ 
+diff --git a/src/common/models/models_iqm.cpp b/src/common/models/models_iqm.cpp
+index 99749a2..9491898 100644
+--- a/src/common/models/models_iqm.cpp
++++ b/src/common/models/models_iqm.cpp
+@@ -752,6 +752,11 @@ const TArray<VSMatrix> IQMModel::CalculateBonesIQM(int frame1, int frame2, float
+ 						a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z);
+ 					bone.rotation.MakeUnit();
+ 				}
++				// [Tefa] the bone's place and size (SetBoneOffset, SetBoneScale)
++				if (turn.moveMode == 2) bone.translation = turn.move;
++				else if (turn.moveMode == 1) bone.translation += turn.move;
++				if (turn.sizeMode == 2) bone.scaling = turn.size;
++				else if (turn.sizeMode == 1) bone.scaling = FVector3(bone.scaling.X * turn.size.X, bone.scaling.Y * turn.size.Y, bone.scaling.Z * turn.size.Z);
+ 			}
+ 
+ 			if (Joints[i].Parent >= 0 && modifiedBone[Joints[i].Parent])
+diff --git a/src/playsim/p_actionfunctions.cpp b/src/playsim/p_actionfunctions.cpp
+index afca09b..d90aff6 100644
+--- a/src/playsim/p_actionfunctions.cpp
++++ b/src/playsim/p_actionfunctions.cpp
+@@ -5581,6 +5581,43 @@ DEFINE_ACTION_FUNCTION(AActor, SetBoneRotation)
+ 	return 0;
+ }
+ 
++static DBoneComponents* BoneTableOf(AActor* self)
++{
++	if (self->boneComponentData == nullptr)
++	{
++		auto ptr = Create<DBoneComponents>();
++		self->boneComponentData = ptr;
++		GC::WriteBarrier(self, ptr);
++	}
++	return self->boneComponentData;
++}
++
++DEFINE_ACTION_FUNCTION(AActor, SetBoneOffset)
++{
++	PARAM_SELF_PROLOGUE(AActor);
++	PARAM_INT(bone);
++	PARAM_FLOAT(x);
++	PARAM_FLOAT(y);
++	PARAM_FLOAT(z);
++	PARAM_INT(mode);
++	PARAM_INT(modelIndex);
++	BoneTableOf(self)->SetMove(modelIndex, bone, mode, FVector3((float)x, (float)y, (float)z));
++	return 0;
++}
++
++DEFINE_ACTION_FUNCTION(AActor, SetBoneScale)
++{
++	PARAM_SELF_PROLOGUE(AActor);
++	PARAM_INT(bone);
++	PARAM_FLOAT(x);
++	PARAM_FLOAT(y);
++	PARAM_FLOAT(z);
++	PARAM_INT(mode);
++	PARAM_INT(modelIndex);
++	BoneTableOf(self)->SetSize(modelIndex, bone, mode, FVector3((float)x, (float)y, (float)z));
++	return 0;
++}
++
+ DEFINE_ACTION_FUNCTION(AActor, ClearBoneRotations)
+ {
+ 	PARAM_SELF_PROLOGUE(AActor);
+diff --git a/wadsrc/static/zscript/actors/actor.zs b/wadsrc/static/zscript/actors/actor.zs
+index 1eccf25..006a6a1 100644
+--- a/wadsrc/static/zscript/actors/actor.zs
++++ b/wadsrc/static/zscript/actors/actor.zs
+@@ -1345,7 +1345,11 @@ class Actor : Thinker native
+ 	native int GetBoneIndex(Name boneName, int modelIndex = 0);
+ 	native int GetBoneCount(int modelIndex = 0);
+ 	native void SetBoneRotation(int bone, double qx, double qy, double qz, double qw, int mode = 1, int modelIndex = 0);
+-	native void ClearBoneRotations();
++	native void ClearBoneRotations();	// clears turns, places and sizes
++	// [Tefa] move a bone (in its parent's frame, the model file's units) and size it. mode 1 = added to the
++	// animation's place / multiplied into its size, 2 = instead of it, 0 = off. A size passes down the chain.
++	native void SetBoneOffset(int bone, double x, double y, double z, int mode = 1, int modelIndex = 0);
++	native void SetBoneScale(int bone, double x, double y, double z, int mode = 1, int modelIndex = 0);
+ 	void SetBoneTurn(int bone, Vector3 axis, double degrees, int mode = 1, int modelIndex = 0)
+ 	{
+ 		Quat q = Quat.AxisAngle(axis, degrees);
+-- 
+2.56.1.windows.1
+

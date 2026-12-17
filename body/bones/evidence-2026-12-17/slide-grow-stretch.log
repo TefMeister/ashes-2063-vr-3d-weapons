@@ -1,0 +1,57 @@
+bonetest: spawned BoneFingerStraight at -43 -42 246, player 32 -32 192, sprite 921 frame 0
+bonetest: spawned BoneFingerSlide at -43 -12 246, player 32 -32 192, sprite 921 frame 0
+bonetest: spawned BoneFingerGrow at -43 18 246, player 32 -32 192, sprite 921 frame 0
+bonetest: spawned BoneFingerStretch at -43 48 246, player 32 -32 192, sprite 921 frame 0
+bonetest: spawned BoneFingerScripted at -43 78 246, player 32 -32 192, sprite 921 frame 0
+bonetest: scripted finger has 3 bones; prox=0 mid=1 dist=2 nosuch=-1
+bonetest: slide offset 3.93
+bonetest: grow size 1.48
+bonetest: slide offset 5.43
+bonetest: grow size 0.71
+bonetest: slide offset 0.57
+bonetest: grow size 0.71
+bonetest: slide offset 2.07
+bonetest: grow size 1.48
+bonetest: BoneFingerStraight now at -43 -42 184 (floor 72 ceiling 192)
+bonetest: BoneFingerSlide now at -43 -12 184 (floor 72 ceiling 192)
+bonetest: slide offset 6.00
+bonetest: BoneFingerGrow now at -43 18 184 (floor 72 ceiling 192)
+bonetest: grow size 1.00
+bonetest: BoneFingerStretch now at -43 48 184 (floor 74 ceiling 192)
+bonetest: BoneFingerScripted now at -43 78 184 (floor 74 ceiling 192)
+boneview: 0
+bonetest: slide offset 2.07
+bonetest: grow size 0.52
+boneview: 1
+bonetest: slide offset 0.57
+bonetest: grow size 1.29
+boneview: 2
+bonetest: slide offset 5.43
+bonetest: grow size 1.29
+boneview: 3
+bonetest: slide offset 3.93
+bonetest: grow size 0.52
+boneview: 4
+bonetest: slide offset 0.00
+bonetest: grow size 1.00
+boneview: 5
+bonetest: slide offset 3.93
+bonetest: grow size 1.48
+boneview: 6
+bonetest: slide offset 5.43
+bonetest: grow size 0.71
+boneview: 7
+bonetest: slide offset 0.57
+bonetest: grow size 0.71
+boneview: 8
+bonetest: slide offset 2.07
+bonetest: grow size 1.48
+boneview: 9
+bonetest: slide offset 6.00
+bonetest: grow size 1.00
+boneview: 10
+bonetest: slide offset 2.07
+bonetest: grow size 0.52
+boneview: 11
+bonetest: slide offset 0.57
+bonetest: grow size 1.29

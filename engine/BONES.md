@@ -75,6 +75,33 @@ void ClearBoneRotations();
 `mode` 1 = on top of the animation, 2 = instead of the animation's turn, 0 = off. The turn is in the bone's own frame,
 as stored in the model file. From C++ the same table is `actor->boneComponentData->SetTurn(model, bone, mode, quat)`.
 
+## Moving and sizing a bone (added 2026-12-17, engine commit `845ba28`, patch `gzdoomvr-bones-move-size.patch`)
+
+The same table now carries a place and a size per bone, read at the same spot in `CalculateBonesIQM`:
+
+```
+void SetBoneOffset(int bone, double x, double y, double z, int mode = 1, int modelIndex = 0);   // in the parent's frame, file units
+void SetBoneScale(int bone, double x, double y, double z, int mode = 1, int modelIndex = 0);
+```
+`mode` 1 = added to the animation's place / multiplied into its size, 2 = instead of it, 0 = off. From C++:
+`boneComponentData->SetMove(...)` / `SetSize(...)`. `ClearBoneRotations()` clears all three.
+
+Proven flat with three more test fingers (`evidence-2026-12-17/slide-grow-stretch.png`, six moments top to bottom,
+fingers left to right: straight, sliding, growing, stretching, wriggling) `[verified-live 2026-12-17, n=1 run, flat]`:
+- *Sliding*: the middle bone moved 0 to 6 units along the finger: the green and blue segments slide out and back,
+  the red one stays (a gun's slide or pump).
+- *Growing*: the first bone sized 0.5 to 1.5: the whole finger grows from its root, because **a size passes down
+  the chain**.
+- *Stretching*: the first bone sized along the finger only, the middle bone given the opposite size: only the red
+  segment gets longer, the others keep their shape and thickness (one arm bone fitted to the player). This only
+  cancels cleanly while the next bone is not turned; with a bent joint a one-way size shears what hangs below it, so
+  for arm length the body rig moves the joints instead (mode 2 places) and sizes nothing.
+
+Two things met on the way: (1) test things spawned above each other were drawn on top of each other, because the
+level squeezed them under a low ceiling (`floorz`/`ceilingz` in the log); the test row is one row now. (2) The
+runner took its pictures by bringing the game to the front, which put Tefa's typing into the game's chat line;
+`world/look.py shot_bg` now takes them without the keyboard (PrintWindow), and the runner hands the focus back.
+
 ## What is NOT established
 
 1. **Nothing here has run in VR or on the simulator.** The bone calculation is the same code in VR, so it should
@@ -82,7 +109,7 @@ as stored in the model file. From C++ the same table is `actor->boneComponentDat
 2. **Smoothness.** A script runs 35 times a second; the headset draws 72 to 90. A bone turned from script alone will
    step. Hands and arms must be written from C++ once per drawn frame (the way the old box body's parts were placed);
    scripts are fine for slow things (a pose change, a reload key).
-3. **Only turns so far.** Moving a bone (a gun's slide travelling) and sizing a bone (arm length per player) need the
+3. ~~Only turns so far~~ (done 2026-12-17, see above). Moving a bone (a gun's slide travelling) and sizing a bone (arm length per player) need the
    same table to carry a place and a size too: the same spot in the code, a small addition, to be made and proven with
    the first gun part. Enhanced VR Presence needs both ("the part's joint writable each frame", "bone lengths writable
    before the arm solve").

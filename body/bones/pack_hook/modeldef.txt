@@ -15,3 +15,27 @@ Model BoneFingerLayered
 	Scale 1 1 1
 	BaseFrame
 }
+Model BoneFingerSlide
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	FrameIndex BOX1 A 0 0
+}
+Model BoneFingerGrow
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	FrameIndex BOX1 A 0 0
+}
+Model BoneFingerStretch
+{
+	Path "models/bonetest"
+	Model 0 "finger.iqm"
+	Skin 0 "finger.png"
+	Scale 1 1 1
+	FrameIndex BOX1 A 0 0
+}

@@ -6,6 +6,11 @@ version "4.12"
 class BoneFingerBase : Actor
 {
 	Default { +NOGRAVITY; +BRIGHT; Radius 8; Height 8; }
+	override void Tick()
+	{
+		Super.Tick();
+		if (Level.maptime == 60) Console.Printf("bonetest: %s now at %d %d %d (floor %d ceiling %d)", GetClassName(), pos.x, pos.y, pos.z, floorz, ceilingz);
+	}
 }
 class BoneFingerStraight : BoneFingerBase { States { Spawn: BOX1 A -1; Stop; } }
 class BoneFingerCurled : BoneFingerBase { States { Spawn: BOX1 B -1; Stop; } }
@@ -23,6 +28,7 @@ class BoneFingerPlayed : BoneFingerBase
 
 class BoneTestView : EventHandler
 {
+	double viewAngle;
 	override void WorldTick()
 	{
 		PlayerPawn p = players[consoleplayer].mo;
@@ -32,17 +38,28 @@ class BoneTestView : EventHandler
 		{
 			p.player.cheats |= CF_NOTARGET | CF_GODMODE;
 			p.pitch = -35;
-			p.angle += 90;                                    // the start faces a wall; the corridor is to the left
-			static const Name things[] = { "BoneFingerStraight", "BoneFingerCurled", "BoneFingerFlip", "BoneFingerPlayed", "BoneFingerScripted", "BoneFingerLayered" };
+			p.angle += 90;
+			viewAngle = p.angle;                                    // the start faces a wall; the corridor is to the left
+			// with the bones engine's pack loaded: the straight finger and the three place-and-size fingers, in one row
+			// (2026-12-17); without it the four fingers of the unchanged engine. Rows above each other came out
+			// drawn on top of each other, so everything is one row now.
+			Array<Name> things;
+			Name probe = "BoneFingerSlide";
+			class<Actor> hasBonesPack = probe;
+			if (hasBonesPack)
+			{ things.Push("BoneFingerStraight"); things.Push("BoneFingerSlide"); things.Push("BoneFingerGrow"); things.Push("BoneFingerStretch"); things.Push("BoneFingerScripted"); }
+			else
+			{ things.Push("BoneFingerStraight"); things.Push("BoneFingerCurled"); things.Push("BoneFingerFlip"); things.Push("BoneFingerPlayed"); }
 			for (int i = 0; i < things.Size(); i++)
 			{
 				class<Actor> c = (class<Actor>)(things[i]);
 				if (!c) { Console.Printf("bonetest: no class %s (the unchanged engine has no scripted finger)", things[i]); continue; }
-				Vector3 at = p.pos + (Actor.AngleToVector(p.angle, 75), 0) + (Actor.AngleToVector(p.angle - 90, (i % 3) * 32), 0) + (0, 0, 54 - (i / 3) * 26);   // two rows of three, to the right: the left wall is close
+				Vector3 at = p.pos + (Actor.AngleToVector(p.angle, 75), 0) + (Actor.AngleToVector(p.angle - 90, (i - 2) * 30 + 50), 0) + (0, 0, 54);
 				let a = Actor.Spawn(c, at);
 				if (a) { a.angle = p.angle + 90; Console.Printf("bonetest: spawned %s at %d %d %d, player %d %d %d, sprite %d frame %d", things[i], a.pos.x, a.pos.y, a.pos.z, p.pos.x, p.pos.y, p.pos.z, a.sprite, a.frame); }
 			}
 		}
+		if (t > 2) { p.pitch = -35; p.angle = viewAngle; }      // hold the view: a mouse or a key must not turn it
 		if (t >= 70 && (t - 70) % 12 == 0 && (t - 70) / 12 < 12)
 			Console.Printf("boneview: %d", (t - 70) / 12);
 	}

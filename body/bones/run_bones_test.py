@@ -40,12 +40,17 @@ def main():
     if os.environ.get("BONES_WITH_PROPS"):
         files.insert(0, os.path.join(HERE, "..", "..", "world", "build", "cubeprops_test.pk3"))
     engine = "gzdoomvr-tefa"
+    if mode == "body":                      # the stand-in body as a statue (build_body_bones.py first)
+        files = [os.path.join(HERE, "build", "body_bones.pk3"), pack("bodyview.pk3", "pack_bodyview", models=False)]
+        engine = "gzdoomvr-bones"
     if mode == "hook":
         files.append(pack("bones_hook.pk3", "pack_hook", models=False))
         engine = "gzdoomvr-bones"
+    u32 = ctypes.windll.user32
+    front_before = u32.GetForegroundWindow()
     proc = G.launch(extra_files=files, engine=engine,
                     extra_args=("+snd_musicvolume", "0", "+logfile", log, "+i_pauseinbackground", "0",
-                                "+vid_activeinbackground", "1"))
+                                "+vid_activeinbackground", "1", "+use_mouse", "0"))
     h = None
     for _ in range(90):
         time.sleep(1)
@@ -57,7 +62,10 @@ def main():
         G.quit(proc)
         return 1
     print("window:", title)
+    if front_before and u32.GetForegroundWindow() == h:      # the new window took the keyboard: hand it back
+        G.fg(front_before)
     seen = set()
+    how = set()
     t0 = time.time()
     while time.time() - t0 < 60 and len(seen) < 12:
         time.sleep(0.05)
@@ -65,14 +73,14 @@ def main():
         for n in range(12):
             if n not in seen and f"boneview: {n}\n" in text:
                 p = os.path.join(out, f"view{n:02d}.png")
-                L.shot(h, p)
+                how.add(L.shot_bg(h, p))
                 seen.add(n)
-    print("pictures:", len(seen))
+    print("pictures:", len(seen), "taken", "/".join(sorted(how)))
     rc = G.quit(proc)
     print("closed, exit code", rc)
     for line in open(log, encoding="latin-1", errors="replace").read().splitlines():
         low = line.lower()
-        if "bonetest" in low or "error" in low or "warning" in low or "bones" in low or "iqm" in low:
+        if "bonetest" in low or "bodyview" in low or "error" in low or "warning" in low or "bones" in low or "iqm" in low:
             print("log:", line[:200])
 
 

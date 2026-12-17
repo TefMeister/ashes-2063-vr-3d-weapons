@@ -1,0 +1,28 @@
+version "4.12"
+// A TEST helper, never shipped: the stand-in body as a statue in front of the player, turned a quarter each picture.
+class BodyViewHandler : EventHandler
+{
+	double viewAngle;
+	Actor statue;
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		int t = Level.maptime;
+		if (t == 2)
+		{
+			p.player.cheats |= CF_NOTARGET | CF_GODMODE;
+			p.angle += 90;
+			viewAngle = p.angle;
+			statue = Actor.Spawn("TefaBodyBonesStatue", p.pos + (Actor.AngleToVector(p.angle, 110), 0));
+			if (statue) statue.angle = p.angle + 180;     // facing the player
+		}
+		if (t > 2) { p.pitch = 0; p.angle = viewAngle; }
+		if (statue && t == 60) Console.Printf("bodyview: statue at %d %d %d floor %d ceiling %d, player %d %d %d, bones %d, L_Hand %d", statue.pos.x, statue.pos.y, statue.pos.z, statue.floorz, statue.ceilingz, p.pos.x, p.pos.y, p.pos.z, statue.GetBoneCount(), statue.GetBoneIndex("L_Hand"));
+		if (t >= 70 && (t - 70) % 12 == 0 && (t - 70) / 12 < 12)
+		{
+			if (statue) statue.angle = viewAngle + 180 + 45 * ((t - 70) / 12);
+			Console.Printf("boneview: %d", (t - 70) / 12);
+		}
+	}
+}

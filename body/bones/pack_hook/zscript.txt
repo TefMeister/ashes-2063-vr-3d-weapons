@@ -30,3 +30,45 @@ class BoneFingerLayered : BoneFingerBase
 		SetBoneTurn(GetBoneIndex("prox"), (0, 0, 1), 35, 1);
 	}
 }
+
+// Sliding: no turn at all; the script MOVES the middle bone along the finger (SetBoneOffset, mode 1 = added to its
+// place): the green and blue segments slide out and back, the red one stays. A gun's slide or pump is this.
+class BoneFingerSlide : BoneFingerBase
+{
+	States { Spawn: BOX1 A -1; Stop; }
+	override void Tick()
+	{
+		Super.Tick();
+		double s = 0.5 - 0.5 * cos(Level.maptime * 9);
+		SetBoneOffset(GetBoneIndex("mid"), 6 * s, 0, 0);
+		if (Level.maptime % 12 == 0) Console.Printf("bonetest: slide offset %.2f", 6 * s);
+	}
+}
+
+// Growing: the script SIZES the first bone (SetBoneScale, mode 1 = multiplied in): the whole finger grows and
+// shrinks from its root, because a size passes down the chain. An arm fitted to the player's arm length is this.
+class BoneFingerGrow : BoneFingerBase
+{
+	States { Spawn: BOX1 A -1; Stop; }
+	override void Tick()
+	{
+		Super.Tick();
+		double k = 1.0 + 0.5 * sin(Level.maptime * 9);
+		SetBoneScale(GetBoneIndex("prox"), k, k, k);
+		if (Level.maptime % 12 == 0) Console.Printf("bonetest: grow size %.2f", k);
+	}
+}
+
+// Long but not fat: the first bone is sized along the finger only, and the middle bone is given the opposite size,
+// so only the red segment gets longer and the rest keeps its shape (the way one arm bone is fitted).
+class BoneFingerStretch : BoneFingerBase
+{
+	States { Spawn: BOX1 A -1; Stop; }
+	override void Tick()
+	{
+		Super.Tick();
+		double k = 1.0 + 0.5 * sin(Level.maptime * 9);
+		SetBoneScale(GetBoneIndex("prox"), k, 1, 1);
+		SetBoneScale(GetBoneIndex("mid"), 1.0 / k, 1, 1);
+	}
+}

@@ -78,3 +78,40 @@ skeleton and weights carried over; exported with the new export tool, which chec
 - The old box body's engine patch (`engine/gzdoomvr-body-rig.patch`) was made on the other PC's `quest-compat`
   branch; this PC's tree is on the weapon branch. Step 0 carries the rig over to here rather than re-applying that
   patch blind.
+
+## 2026-12-17: step 0 so far, and presidentkoopa's RS_Avatar
+
+**Done today (step 0, parts 1 to 3 of five):**
+- The engine moves and sizes bones as well as turning them (`engine/BONES.md`, the 2026-12-17 section).
+- `tools/iqm_write.py`: the one IQM writer (plain lists in, a valid file out). The Blender half
+  (`tools/iqm_export.py`, gathering those lists from a scene and checking STANDARDS.md) is NOT written yet.
+- `body/bones/build_body_bones.py`: the stand-in body, 53 bones with the agreed names, 126 boxes (box fingers, bare
+  fingertips, a neck and no head, the hood lump, the backpack, a red mark on the LEFT upper arm and a blue one on the
+  right), 756 triangles; `build/body_bones.pk3` with its MODELDEF and a script that expects `BodyPart = 11` (the whole
+  body). It has NOT been seen in the game yet: the engine does not have `BodyPart` on this PC's tree until part 4.
+- Still to do: part 4 (the rig in this PC's engine, writing the bones once per drawn frame; the plan for it is that
+  every driven bone gets its PLACE and TURN from the rig's joints, mode 2, so arm length needs no sizing) and part 5
+  (the simulator run with pictures).
+
+**RS_Avatar (Tefa, 2026-12-17: its author said a fork for our mod is fine).** `presidentkoopa/RS_Avatar` is a
+finished player body for Doom in VR: arms and legs solved live, a fit mode, hand poses on guns, six holsters, an ammo
+pouch, pulling things to the hand, a mirror. Read 2026-12-17 (commit `b6216da`) `[inferred-static]`:
+- Its repository is the DATA and SCRIPT side (about 5,800 lines of ZScript, the tables, the hand-pose files, five
+  Doom bodies that are not ours to use). **The rig itself lives in his own engine, UZDXREMA** (`VRRigRole`,
+  `VRAvatarTable`, `vr_rig`, the torso and gear cores, the pose bench, the Quake VR finger solver), and that engine is
+  not public on GitHub as of today. On our GZDoomVR none of it runs as it is.
+- Two ways on: (A) his engine, if he shares it (source or a Windows build): Ashes would run on it with the Scavenger
+  as one more body ("a mod ships its own VRAVATAR lump beside its model"); our own engine additions (two-handed
+  drawing and aim, the lantern on the off hand, the framey gun, darkness on the gun) would have to be looked for
+  there or carried over. (B) our engine: keep building step 0 and take from RS_Avatar what is script and data (the
+  holster rules, the grab gestures, the hand-pose files, the lessons in its notes).
+- Lessons from its notes that apply to our body whatever the route: an actor on the `TNT1` no-sprite frame is skipped
+  before the renderer looks for a model; the body actor needs a BIG radius (64) because culling is done against the
+  actor while the rig draws the model up to a metre away, and a tight one flickers at some angles; the bone
+  calculation's Y/Z swap mirrors a body if the root is stood up carelessly; an arm solver's "right" must be
+  forward x up.
+- A reading copy (scripts and notes only, no models) is on this PC at `D:/Ashes 2063/reference/RS_Avatar-read`.
+- Also sent by Tefa the same morning, purpose not yet said: `presidentkoopa/RSQ_UBQSeries` folder `Gore` (Brutal
+  Doom's gore replayed cheaply), `presidentkoopa/RSQ_EngineSurvey` folder `QZD_17.3` (what a mod can build on
+  QuestZDoom 17.3: its reports 06 grab, 21 input, 27 VR layer and 28 gameplay classes bear on the hand rules
+  ASH-054 to ASH-059), and the pack `RSQ_GlowInTheDark.pk3` (darker levels, a flashlight, glowing surfaces).

@@ -45,6 +45,34 @@ def shot(h, path):
         G.fg(before)
 
 
+def shot_bg(h, path):
+    """A picture of the game window WITHOUT bringing it to the front (PrintWindow, full content), so whoever is
+    typing keeps their keyboard (2026-12-17: the front-and-back way put Tefa's typing into the game's chat line).
+    Falls back to shot() when the picture comes back black. Returns "bg" or "front"."""
+    from PIL import Image
+    g32 = ctypes.windll.gdi32
+    r = ctypes.wintypes.RECT()
+    u32.GetWindowRect(h, ctypes.byref(r))
+    wd, ht = r.right - r.left, r.bottom - r.top
+    hdc = u32.GetWindowDC(h)
+    mdc = g32.CreateCompatibleDC(hdc)
+    bmp = g32.CreateCompatibleBitmap(hdc, wd, ht)
+    g32.SelectObject(mdc, bmp)
+    ok = u32.PrintWindow(h, mdc, 2)                    # 2 = PW_RENDERFULLCONTENT
+    buf = ctypes.create_string_buffer(wd * ht * 4)
+    hdr = ctypes.create_string_buffer(40)
+    import struct as _s
+    hdr.raw = _s.pack("<IiiHHIIiiII", 40, wd, -ht, 1, 32, 0, 0, 0, 0, 0, 0)
+    g32.GetDIBits(mdc, bmp, 0, ht, buf, hdr, 0)
+    g32.DeleteObject(bmp); g32.DeleteDC(mdc); u32.ReleaseDC(h, hdc)
+    im = Image.frombuffer("RGBA", (wd, ht), buf, "raw", "BGRA", 0, 1).convert("RGB")
+    if ok and im.resize((32, 18)).getextrema() != ((0, 0), (0, 0), (0, 0)):
+        im.save(path)
+        return "bg"
+    shot(h, path)
+    return "front"
+
+
 def main():
     import ctypes.wintypes  # noqa: F401
     mode = sys.argv[1] if len(sys.argv) > 1 else "cubes"
