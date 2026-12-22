@@ -30,9 +30,18 @@ used in three places only, all of them the picture: the eye's shift from the pla
 (then `SetViewAngle`), and the view's pitch and roll. `GetViewShift` takes the flight's turn out again before it
 works out how the room is turned against the map, or the room would swing with the camera.
 
+## The first run (2026-12-22 afternoon, the pretend headset) `[verified-live 2026-12-22, simulator, n=1]`
+
+`python body/quest-avatar/run_evp_sim.py`: the state file (weapon "revolver", head, gun, both hands, four a
+second, none before the window was there); FLY with the head 60 cm away and turned 40 degrees: the body's yaw and
+the right arm's angles the same to the degree, the picture from beside the body with every wall in place, and with
+FLY off the same head move turns the body (the control); 82 settings on the pipe (52 `vr`, 30 `rsqav`), the body
+pack's `rsqav_grip_fwd` set, read back and put back; the real window's status line "Ashes 2063, in play,
+revolver". Pictures and the log stay local (`body/quest-avatar/build/sim-evp/`).
+
 ## Not established
 
-- Nothing of this has run in the game: the first run on the pretend headset waits for Tefa's word.
-- Whether the view's turn, set where it is set, reaches the level's hidden-surface cut (walls missing at the edge of
-  a flown picture would be the sign).
-- The window's other tabs: only Freeze is answered. Next: the engine's settings on the Game tab, then zone spheres.
+- Tefa has not tried any of it; nothing on a real headset.
+- The window's own FLY button and camera helpers, and the Game tab's rows in its window, were not pressed or read.
+- The body pack hides pieces by the kept head: the run had `rsqav_cull 0`. Not handled in the engine yet.
+- The window's other tabs: Freeze and Game are answered. Next: zone spheres, grip zones.

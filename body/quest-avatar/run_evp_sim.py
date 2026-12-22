@@ -1,0 +1,296 @@
+"""The first run of the Enhanced VR Presence link in Ashes (ASH-066), on the pretend headset.
+
+    python run_evp_sim.py            -> the engine's half alone (this script plays the window's part), then the real window
+    python run_evp_sim.py noapp      -> without starting the real window
+What it checks, in order:
+  1. the state file: nothing written before the window's file is there, then four a second, with the weapon's name
+  2. the fly camera: with FLY on the head is moved 50 cm and turned 40 degrees; the body pack's own debug line (the arm's
+     angles, the body's yaw) must not change, and the picture must show the body from beside it; then the same head move
+     with FLY off as the control (the line must change, or the measure proves nothing)
+  3. the Game tab's pipe: how many settings are listed, one changed and read back from the console's own log, put back
+  4. the real window: its status line names Ashes and the weapon
+Pictures, the console log and result.json go to body/quest-avatar/build/sim-evp/. Same engine folder and pack as
+run_avatar_sim.py body. The game is closed by its window at the end.
+"""
+import ctypes
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "bones"))
+import run_body_sim as B  # noqa: E402
+import run_avatar_sim as A  # noqa: E402
+
+EVP_REPO = os.path.join(HERE, "..", "..", "..", "enhanced-vr-presence")
+EYE = B.EYE
+HANDS = ((0.20, 1.20, -0.40), (-0.20, 1.20, -0.40))
+
+
+class Window(threading.Thread):
+    """Plays the window's part: evp.json rewritten three times a second with the fly switch as it stands."""
+    def __init__(self, folder):
+        super().__init__(daemon=True)
+        self.path = os.path.join(folder, "evp.json")
+        self.fly = False
+        self.on = False
+        self.stop = False
+
+    def run(self):
+        while not self.stop:
+            if self.on:
+                try:
+                    with open(self.path, "w") as f:
+                        f.write('{"puppet":false,"fly":%s,"lg":false,"move":"","zone":"","step":0}' % ("true" if self.fly else "false"))
+                except OSError:
+                    pass
+            time.sleep(0.3)
+
+
+def pipe_ask(pid, commands):
+    """One visit to the game's bridge pipe; returns each command's answer lines."""
+    name = r"\\.\pipe\mcp-game-bridge-%d" % pid
+    out = []
+    for _ in range(20):
+        try:
+            f = open(name, "r+b", buffering=0)
+            break
+        except OSError:
+            time.sleep(0.2)
+    else:
+        return None
+    with f:
+        for n, c in enumerate(commands):
+            f.write(("%d %s\n" % (n + 1, c)).encode("utf-8"))
+            lines, buf = [], b""
+            while True:
+                ch = f.read(1)
+                if not ch:
+                    break
+                if ch == b"\n":
+                    line = buf.decode("utf-8", "replace").rstrip("\r")
+                    buf = b""
+                    lines.append(line)
+                    if re.match(r"^%d \. " % (n + 1), line):
+                        break
+                else:
+                    buf += ch
+            out.append(lines)
+    return out
+
+
+def last_lines(path, key, n=2):
+    try:
+        got = [l.rstrip() for l in open(path, encoding="utf-8", errors="replace") if key in l]
+    except OSError:
+        return []
+    return got[-n:]
+
+
+def body_line(path):
+    """The body pack's own once-a-second line, cut to the part that says where the body and the right arm are."""
+    got = last_lines(path, "RSQ_Avatar: pieces", 1)
+    if not got:
+        return None
+    m = re.search(r"yaw (-?\d+) \| arm r upper \(([^)]*)\) fore \(([^)]*)\)", got[0])
+    return m.group(0) if m else got[0]
+
+
+def main():
+    with_app = not (len(sys.argv) > 1 and sys.argv[1] == "noapp")
+    out = os.path.join(HERE, "build", "sim-evp")
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):
+        if f.endswith(".png"):
+            os.remove(os.path.join(out, f))
+    engine = A.ENGINE
+    if not os.path.isdir(engine):
+        shutil.copytree(os.path.join(B.DEV, "engine-oc"), engine)
+    shutil.copy(os.path.join(B.BUILD_OUT, "gzdoom.exe"), os.path.join(engine, "gzdoomvr.exe"))
+    shutil.copy(os.path.join(B.BUILD_OUT, "gzdoom.pk3"), os.path.join(engine, "gzdoom.pk3"))
+    exe = os.path.join(engine, "gzdoomvr.exe")
+    evp_dir = os.path.join(engine, "evp")
+    shutil.rmtree(evp_dir, ignore_errors=True)          # so "the engine makes the folder" is part of the check
+    simpack = os.path.join(HERE, "build", "avatarsim.pk3")
+    with zipfile.ZipFile(simpack, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("zscript.txt", A.SIM_PACK_ZS)
+        z.writestr("mapinfo.txt", 'GameInfo\n{\n\tAddEventHandlers = "AvatarSimHandler"\n}\n')
+    files = [os.path.join(B.RES, n) for n in ("AshesSAMenu.pk3", "lightmodepatch.pk3", "Ashes2063Enriched2_23.pk3",
+                                                "Ashes2063EnrichedFDPatch.pk3")]
+    files += [os.path.join(A.FIT, "QuestAvatar_body_fit.pk3"), simpack]
+    cfg = os.path.join(B.DEV, "ashes-sim-questavatar.ini")
+    console = os.path.join(out, "console.log")
+    if os.path.exists(console):
+        os.remove(console)
+
+    print("bench start:", subprocess.run(B.VRBENCH + ["start", exe], capture_output=True, text=True).stdout.strip()[-120:])
+    B.hands(*HANDS)
+    B.head(EYE, 0, -30)
+    args = ["-iwad", os.path.join(B.RES, "freedoom-0.12.1", "freedoom2.wad"), "-file", *files, "-config", cfg,
+            "+vr_mode", "10", "+vid_fullscreen", "0", "+win_w", "1280", "+win_h", "720", "+set", "language", "enu",
+            "-skill", "3", "+map", "MAP01", "+snd_musicvolume", "0", "+i_pauseinbackground", "0",
+            "+vid_activeinbackground", "1", "+use_mouse", "0", "+set", "rsqav_debug", "1", "+set", "rsqav_cull", "0",
+            "+vr_evp", "1", "+vr_evp_debug", "1", "+logfile", console]
+    env = dict(os.environ, XR_RUNTIME_JSON=os.path.join(B.SIM, "openxr_simulator.json"))
+    log = open(os.path.join(out, "game.log"), "w")
+    front_before = ctypes.windll.user32.GetForegroundWindow()
+    proc = subprocess.Popen([exe, *args], cwd=engine, stdout=log, stderr=subprocess.STDOUT, env=env)
+    res = {}
+    win = Window(evp_dir)
+    app = None
+    try:
+        t0 = time.time()
+        h = None
+        while time.time() - t0 < 180 and proc.poll() is None:
+            lv = [w for w in B.windows_of(proc.pid) if " - " in w[1] and not w[1].startswith("OpenXR Simulator")]
+            if lv:
+                h = lv[0][0]
+                break
+            time.sleep(0.5)
+        if not h:
+            print("no level window; exited:", proc.poll())
+            return
+        if front_before and ctypes.windll.user32.GetForegroundWindow() != front_before:
+            B.g.fg(front_before)
+        time.sleep(12)
+        state = os.path.join(evp_dir, "evp_state.json")
+
+        # 1. the state file
+        res["folder_made"] = os.path.isdir(evp_dir)
+        res["state_before_window"] = os.path.exists(state)
+        win.start()
+        win.on = True
+        time.sleep(2.5)
+        try:
+            st = json.load(open(state))
+        except (OSError, ValueError) as e:
+            st = {"error": str(e)}
+        res["state"] = {k: st.get(k) for k in ("game", "tabs", "gun", "gunname", "fly", "error")}
+        res["state_has"] = [k for k in ("cam_w", "hmd_room", "fly_w", "gun_w", "rhand_w", "lhand_w") if k in st]
+        m1 = os.path.getmtime(state) if os.path.exists(state) else 0
+        time.sleep(1.0)
+        m2 = os.path.getmtime(state) if os.path.exists(state) else 0
+        res["state_rewritten"] = m2 > m1
+        print("1. state:", json.dumps(res["state"]), res["state_has"], "rewritten", res["state_rewritten"],
+              "| folder made by the engine:", res["folder_made"], "| written before the window:", res["state_before_window"])
+
+        # 2. the fly camera
+        time.sleep(1.5)
+        before = body_line(console)
+        B.mirror_shot(h, os.path.join(out, "1-before.png"))
+        win.fly = True
+        time.sleep(1.5)
+        x, y, z = B.turned((0.55, EYE, 0.25))
+        B.vb_sim.head(x, y, z, 40 + B.FACE, -30)         # half a metre to the side, a little back, turned 40 degrees
+        time.sleep(3.0)
+        flown = body_line(console)
+        B.mirror_shot(h, os.path.join(out, "2-fly-moved.png"))
+        try:
+            st = json.load(open(state))
+        except (OSError, ValueError):
+            st = {}
+        cam, flyw = st.get("cam_w"), st.get("fly_w")
+        res["fly"] = {"state_fly": st.get("fly"), "body_before": before, "body_flown": flown, "same": before == flown and before is not None,
+                      "kept_head": cam[:3] if cam else None, "real_head": flyw[:3] if flyw else None}
+        if cam and flyw:
+            res["fly"]["flown_cm"] = round(100 * sum((a - b) ** 2 for a, b in zip(cam[:3], flyw[:3])) ** 0.5, 1)
+        print("2. fly:", json.dumps(res["fly"]))
+        print("   ", (last_lines(console, "EVP: fly", 1) or ["(no EVP line)"])[0][:230])
+        win.fly = False                                   # the control: the same head, FLY off: the body must follow now
+        time.sleep(3.5)
+        moved = body_line(console)
+        B.mirror_shot(h, os.path.join(out, "3-nofly-moved.png"))
+        res["control"] = {"body_moved_head_no_fly": moved, "differs_from_before": moved != before}
+        print("   control (FLY off, head still moved):", moved, "| differs:", moved != before)
+        B.head(EYE, 0, -30)
+        time.sleep(2.5)
+        B.mirror_shot(h, os.path.join(out, "4-back.png"))
+        res["back"] = body_line(console)
+        print("   back:", res["back"])
+
+        # 3. the Game tab's pipe
+        ans = pipe_ask(proc.pid, ["list"])
+        if ans is None:
+            res["pipe"] = "could not open"
+            print("3. pipe: could not open")
+        else:
+            vars_ = [l.split(" ", 2)[2] for l in ans[0] if " + var " in l or l.split(" ", 2)[1:2] == ["+"] and "var " in l]
+            names = {}
+            for l in ans[0]:
+                m = re.match(r"^\d+ \+ var (\S+) (\S+) (\S+) (.*?) \| (.*)$", l)
+                if m:
+                    names[m.group(1)] = (m.group(2), m.group(4), m.group(5))
+            groups = {}
+            for n in names:
+                groups[n.split(".")[0]] = groups.get(n.split(".")[0], 0) + 1
+            res["pipe"] = {"listed": len(names), "groups": groups}
+            key = "rsqav.grip_fwd" if "rsqav.grip_fwd" in names else next((n for n in names if names[n][0] == "f32"), None)
+            print("3. pipe: %d settings listed, groups %s; trying %s = %s" % (len(names), groups, key, names.get(key)))
+            if key:
+                pipe_ask(proc.pid, ["set %s 3.5" % key])
+                time.sleep(1.5)
+                a2 = pipe_ask(proc.pid, ["get %s" % key]) or [[]]
+                res["pipe"]["set_3.5_reads"] = a2[0]
+                cv = key.replace(".", "_", 1)
+                print("   after set 3.5:", a2[0], "| console:", last_lines(console, cv, 1))
+                pipe_ask(proc.pid, ["set %s %s" % (key, names[key][1])])
+                time.sleep(1.5)
+                a3 = pipe_ask(proc.pid, ["get %s" % key]) or [[]]
+                res["pipe"]["put_back_reads"] = a3[0]
+                print("   put back:", a3[0])
+            print("   ", (last_lines(console, "EVP: fly", 1) or ["(no EVP line)"])[0][:230])
+        for l in last_lines(console, "EVP: ", 40):
+            if "EVP: fly" not in l:
+                print("   LOG:", l[:200])
+
+        # 4. the real window
+        win.stop = True
+        if with_app:
+            time.sleep(2.5)                                # the engine takes the play window for gone
+            appexe = os.path.join(EVP_REPO, "dist", "EnhancedVRPresence.exe")
+            si = subprocess.STARTUPINFO()
+            si.dwFlags = 1
+            si.wShowWindow = 7                             # minimised, not activated
+            app = subprocess.Popen([appexe, "--game", engine], startupinfo=si)
+            time.sleep(8)
+            if front_before and ctypes.windll.user32.GetForegroundWindow() != front_before:
+                B.g.fg(front_before)
+            t = subprocess.run([sys.executable, os.path.join(EVP_REPO, "tools", "texts.py"), "Ashes"], capture_output=True, text=True)
+            res["app_status"] = (t.stdout.strip() or t.stderr.strip())[:400]
+            print("4. the window says:", res["app_status"])
+            try:
+                res["evp_json_by_app"] = open(os.path.join(evp_dir, "evp.json")).read()[:200]
+            except OSError:
+                res["evp_json_by_app"] = None
+            print("   its evp.json:", res["evp_json_by_app"])
+    finally:
+        win.stop = True
+        if app is not None and app.poll() is None:
+            for hw, t in B.g.all_windows():
+                p = ctypes.wintypes.DWORD()
+                ctypes.windll.user32.GetWindowThreadProcessId(hw, ctypes.byref(p))
+                if p.value == app.pid:
+                    ctypes.windll.user32.PostMessageW(hw, 0x0010, 0, 0)     # WM_CLOSE: its own way out
+            try:
+                app.wait(10)
+            except subprocess.TimeoutExpired:
+                print("the window did not close by itself")
+        if proc.poll() is None:
+            B.g.quit(proc, timeout=40)
+        log.close()
+        subprocess.run(B.VRBENCH + ["stop"], capture_output=True, text=True)
+        res["exit"] = proc.returncode
+        json.dump(res, open(os.path.join(out, "result.json"), "w"), indent=1)
+        print("exit", proc.returncode)
+        for l in last_lines(console, "cript error", 5) + last_lines(console, "rror:", 5):
+            print("  LOG:", l[:240])
+
+
+if __name__ == "__main__":
+    main()
