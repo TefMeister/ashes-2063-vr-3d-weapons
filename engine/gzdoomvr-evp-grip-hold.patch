@@ -1,0 +1,176 @@
+diff --git a/src/playsim/actor.h b/src/playsim/actor.h
+index 8892d96..e19c829 100644
+--- a/src/playsim/actor.h
++++ b/src/playsim/actor.h
+@@ -1660,6 +1660,7 @@ public:
+ 	bool FollowOffhand;	// set by a mod on any actor: draw it rigidly at the off hand, every rendered frame
+ 	int BodyPart;		// set by a mod on any actor: draw it as that part of the player's body (body_rig.h: 1 torso .. 10 shin R), every rendered frame
+ 	bool TwoHandedAim;	// set by a mod on the PLAYER: aim shots from the weapon hand THROUGH the off hand
++	bool OffhandOnWeapon = false;	// set by the engine: the off hand holds the weapon (vr_grip_hold; its grip button lets go)
+ 	bool OffhandValid;
+ 	DVector3 HmdPosition;	// QuestZDoom compatibility: the headset in metres in the play space (x, y = up from the floor, z)
+ 	DVector3 OffhandPos;
+diff --git a/src/rendering/gl/stereo3d/evp_zones.h b/src/rendering/gl/stereo3d/evp_zones.h
+index 0b9f460..29fe87f 100644
+--- a/src/rendering/gl/stereo3d/evp_zones.h
++++ b/src/rendering/gl/stereo3d/evp_zones.h
+@@ -220,4 +220,13 @@ namespace evpz
+ 
+ 	// ---- in a zone or not, with a little give so a hand on the edge does not flicker in and out ----
+ 	inline bool Inside(bool was, double dist, double r) { return dist <= (was ? r * 1.15 : r); }
++
++	// ---- is the off hand holding the weapon? (Ashes, Tefa 2026-12-17: both hands on every weapon, the off hand's
++	// grip button LETS GO.) The button held: never. `always`: on whenever the button is up. Otherwise the hold starts
++	// with the hand in the weapon's grip zone and then stays, wherever the hand goes, until the button lets go. ----
++	inline bool GripHold(bool held, bool inZone, bool letGoButton, bool always)
++	{
++		if (letGoButton) return false;
++		return always || held || inZone;
++	}
+ }
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
+index 64015e5..10492c6 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.cpp
++++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
+@@ -84,6 +84,16 @@ CVAR(Float, vr_hip_slack, 35.0f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)				// how far
+ CVAR(Float, vr_grip_zone_fwd, 0.25f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// the weapon's grip zone when the window names none: forward of the hand, metres
+ CVAR(Float, vr_grip_zone_up, 0.02f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)				// and up
+ CVAR(Float, vr_grip_zone_size, 0.10f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// and its size
++// The off hand's hold on the weapon (2026-12-22; Ashes hand rules, Tefa 2026-12-17: both hands on every weapon, the
++// off hand's grip button lets go). While it is on: a long gun (the mod's TwoHandedAim) points along the hand line as
++// before, and with any other weapon the off hand is REPORTED and drawn on the weapon's grip zone. While it is off: a
++// long gun is one-handed and the off hand is where the controller is.
++CVAR(Bool, vr_grip_hold, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)
++CVAR(Bool, vr_grip_hold_always, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// true: on whenever the button is up (Tefa's rule). false: starts only with the hand in the grip zone
++static bool evpGripRuns = false;			// the zones block ran this frame, so evpGripHeld means something
++static bool evpGripHeld = false;
++static double evpGripDock[3] = { 0, 0, 0 };	// the grip zone's middle, in the room
++static double evpGripDockGap = 0;			// how far the reported off hand is from the real one, metres
+ static int evpHipSwaps = 0;
+ CVAR(Bool, vr_evp_debug, false, 0)												// print the link's state once a second
+ CVAR(Bool, vr_body_debug, false, 0)												// print the rig's joints to the console, throttled
+@@ -1229,6 +1239,7 @@ namespace s3d
+ 		else if (!player->mo->TwoHandedAim)								refused = "the mod has not asked for two-handed on this weapon";
+ 		else if (!controllers[rearHand].active)							refused = "the weapon hand is not tracked";
+ 		else if (!controllers[frontHand].active)						refused = "the OFF HAND is not tracked";
++		else if (vr_grip_hold && evpGripRuns && !evpGripHeld)			refused = "the off hand is not on the weapon";
+ 
+ 		thp::Result r;
+ 		r.used = false;
+@@ -1335,6 +1346,13 @@ namespace s3d
+ 			in.hand[h].pos = brg::vec(m.m[0][3], m.m[1][3], m.m[2][3]);
+ 			in.hand[h].b = basisFromPose(m);
+ 		}
++		// the off hand on a weapon that is not a long gun: drawn on the grip zone (last frame's, a ninetieth of a second old)
++		{
++			auto pl = (r_viewpoint.camera != nullptr) ? r_viewpoint.camera->player : nullptr;
++			const int off = openvr_rightHanded ? 0 : 1;
++			if (vr_grip_hold && evpGripRuns && evpGripHeld && pl != nullptr && pl->mo != nullptr && !pl->mo->TwoHandedAim && in.hand[off].valid)
++				in.hand[off].pos = brg::vec(evpGripDock[0], evpGripDock[1], evpGripDock[2]);
++		}
+ 		in.floor_y = vr_floor_offset;
+ 		in.speed = 0;
+ 		in.move_dir = brg::vec(0, 0, -1);
+@@ -2132,6 +2150,7 @@ namespace s3d
+ 			// window's zones.json, told back in the state file. A zone's sphere is drawn while the window has its row
+ 			// open, or all of them with vr_evp_spheres.
+ 			std::string evpZonesJson, evpSpotsJson;
++			evpGripRuns = false;
+ 			if (player != nullptr && player->mo != nullptr && gamestate == GS_LEVEL)
+ 			{
+ 				const double zNow = I_msTimeF() / 1000.0;
+@@ -2254,10 +2273,25 @@ namespace s3d
+ 						inGrip = evpz::Inside(inGrip, handM, z.r);
+ 					}
+ 					else inGrip = false;
++
++					// the hold: the off hand's own grip button lets go
++					const VRControllerState_t& os = offHand == 1 ? rightTrackedRemoteStateNew : leftTrackedRemoteStateNew;
++					const bool letGo = (os.ulButtonPressed & ButtonMaskFromId(openvr::vr::k_EButton_Grip)) != 0;
++					const bool heldWas = evpGripHeld;
++					evpGripHeld = vr_grip_hold && controllers[offHand].active && evpz::GripHold(evpGripHeld, inGrip, letGo, vr_grip_hold_always);
++					evpGripRuns = true;
++					evpGripDock[0] = c[0]; evpGripDock[1] = c[1]; evpGripDock[2] = c[2];
++					if (evpGripHeld != heldWas)
++					{
++						if (evpGripHeld && vrSystem != nullptr)
++							vrSystem->TriggerHapticPulse(vrSystem->GetTrackedDeviceIndexForControllerRole(offHand == 1 ? ETrackedControllerRole::ETrackedControllerRole_TrackedControllerRole_RightHand : ETrackedControllerRole::ETrackedControllerRole_TrackedControllerRole_LeftHand), 0, 2500);
++						Printf("Grip hold: %s (%s)\n", evpGripHeld ? "ON" : "off", letGo ? "the button lets go" : vr_grip_hold_always ? "the button is up" : inGrip ? "the hand is in the grip zone" : "switched off");
++					}
+ 					evpZonesJson = row("grip", c, z.r, handM);
+ 					if (vr_evp_spheres || openRow == "grip")
+ 						sphere(c, z.r, inGrip ? PalEntry(255, 220, 255, 220) : PalEntry(255, 64, 255, 96));
+ 				}
++				else evpGripHeld = false;		// no weapon, or the weapon hand is not tracked: nothing to hold
+ 			}
+ 
+ 			// What the Enhanced VR Presence window is told, four times a second and only while it is there.
+@@ -2283,6 +2317,7 @@ namespace s3d
+ 					Printf("EVP: fly %s, weapon '%s' (%u), state files %d (%d failed), settings offered %d (changed from the window %d), hip swaps %d, fly turn %.1f deg, head kept (%.2f %.2f %.2f) real (%.2f %.2f %.2f)\n",
+ 						evpFlying ? "ON" : "off", st.gunname.c_str(), evp::GunNumber(st.gunname), evpLink.Writes(), evpLink.WriteFails(), EVP_BridgeOffered(), EVP_BridgeCarriedIn(), evpHipSwaps, evpFlyYawDeg,
+ 						st.head_kept.p[0], st.head_kept.p[1], st.head_kept.p[2], st.head_real.p[0], st.head_real.p[1], st.head_real.p[2]);
++					Printf("EVP grip: hold %s, long gun %s, off hand reported %.2f m from the controller\n", evpGripHeld ? "ON" : "off", player->mo->TwoHandedAim ? "yes" : "no", evpGripDockGap);
+ 				}
+ 			}
+ 
+@@ -2334,7 +2369,26 @@ namespace s3d
+ 						player->mo->OffhandPitch = -DAngle::fromRad(asin(clamp(dir.Z, -1.0, 1.0)));
+ 						HmdVector3d_t e = eulerAnglesFromMatrix(controllers[offhand].pose.mDeviceToAbsoluteTracking);
+ 						player->mo->OffhandRoll = DAngle::fromDeg(normalizeAngle(-RAD2DEG(e.v[2]) + 180.));
++
++						// The off hand's hold on the weapon, for mods (OffhandOnWeapon). With a weapon that is not a
++						// long gun the hand is reported ON the grip zone, so whatever draws the hand draws it there.
++						const bool onWeapon = vr_grip_hold && evpGripRuns && evpGripHeld;
++						player->mo->OffhandOnWeapon = onWeapon;
++						evpGripDockGap = 0;
++						if (onWeapon && !player->mo->TwoHandedAim)
++						{
++							HmdMatrix34_t dock = controllers[offhand].pose.mDeviceToAbsoluteTracking;
++							for (int i = 0; i < 3; i++) dock.m[i][3] = (float)evpGripDock[i];
++							LSMatrix44 dm;
++							if (GetPoseTransform(dock, &dm))
++							{
++								const DVector3 docked(dm[3][0], dm[3][2], dm[3][1]);
++								evpGripDockGap = (docked - player->mo->OffhandPos).Length() / vr_vunits_per_meter;
++								player->mo->OffhandPos = docked;
++							}
++						}
+ 					}
++					else player->mo->OffhandOnWeapon = false;
+ 				}
+ 
+ 				// Two-handed long guns (2026-09-19). When a mod asks for it, the shot follows the
+@@ -2357,7 +2411,8 @@ namespace s3d
+ 					// above and as p_map.cpp's { pc*cos(yaw), pc*sin(yaw), -sin(pitch) }.
+ 					player->mo->AttackPitch = -DAngle::fromRad(asin(clamp(fwd.Z, -1.0, 1.0)));
+ 				}
+-				else if (player->mo->TwoHandedAim && player->mo->OffhandValid && player->mo->OverrideAttackPosDir)
++				else if (player->mo->TwoHandedAim && player->mo->OffhandValid && player->mo->OverrideAttackPosDir
++					&& !(vr_grip_hold && evpGripRuns && !evpGripHeld))
+ 				{
+ 					tha::Hands hh;
+ 					hh.rear_x  = player->mo->AttackPos.X;  hh.rear_y  = player->mo->AttackPos.Y;  hh.rear_z  = player->mo->AttackPos.Z;
+diff --git a/src/scripting/vmthunks_actors.cpp b/src/scripting/vmthunks_actors.cpp
+index aa91940..dbe2561 100644
+--- a/src/scripting/vmthunks_actors.cpp
++++ b/src/scripting/vmthunks_actors.cpp
+@@ -2142,6 +2142,7 @@ DEFINE_FIELD(AActor, AttackAngle)
+ DEFINE_FIELD(AActor, FollowOffhand)
+ DEFINE_FIELD(AActor, BodyPart)
+ DEFINE_FIELD(AActor, TwoHandedAim)
++DEFINE_FIELD(AActor, OffhandOnWeapon)
+ DEFINE_FIELD(AActor, OffhandValid)
+ DEFINE_FIELD(AActor, HmdPosition)
+ DEFINE_FIELD(AActor, OffhandPos)
+diff --git a/wadsrc/static/zscript/actors/actor.zs b/wadsrc/static/zscript/actors/actor.zs
+index fd133f7..fdca1ce 100644
+--- a/wadsrc/static/zscript/actors/actor.zs
++++ b/wadsrc/static/zscript/actors/actor.zs
+@@ -875,6 +875,7 @@ class Actor : Thinker native
+ 	native bool FollowOffhand;
+ 	native int BodyPart;	// 1 torso, 2 hips, 3 upper arm L, 4 forearm L, 5 upper arm R, 6 forearm R, 7 thigh L, 8 shin L, 9 thigh R, 10 shin R
+ 	native bool TwoHandedAim;
++	native readonly bool OffhandOnWeapon;
+ 	native readonly bool OffhandValid;
+ 	native readonly vector3 HmdPosition;	// QuestZDoom's: the headset in metres, y up from the floor
+ 	native readonly vector3 OffhandPos;

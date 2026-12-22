@@ -3,6 +3,8 @@
     python run_evp_sim.py            -> the engine's half alone (this script plays the window's part), then the real window
     python run_evp_sim.py noapp      -> without starting the real window
     python run_evp_sim.py zones      -> also the zone spheres, the grip zone and the right hip's weapon swap (ASH-065)
+    python run_evp_sim.py hold       -> also the off hand's hold on the weapon: starts in the grip zone, the left grip lets go,
+                                        the hand reported on the weapon, a long gun two-handed only while held (ASH-054, ASH-055)
 What it checks, in order:
   1. the state file: nothing written before the window's file is there, then four a second, with the weapon's name
   2. the fly camera: with FLY on the head is moved 50 cm and turned 40 degrees; the body pack's own debug line (the arm's
@@ -38,11 +40,16 @@ ZONES_ZS = '''version "4.12"
 // so the hip has a "weapon used before" to swap to.
 class AvatarSimHandler : EventHandler
 {
+	bool was;
 	override void WorldTick()
 	{
 		PlayerPawn p = players[consoleplayer].mo;
 		if (!p) return;
 		if (Level.maptime == 2) p.player.cheats |= CF_NOTARGET | CF_GODMODE;
+		// the "hold" run: sim_long 1 plays the weapons mod's part for a long gun, and the engine's word is printed when it changes
+		let lg = CVar.FindCVar('sim_long');
+		if (lg) p.TwoHandedAim = lg.GetBool();
+		if (p.OffhandOnWeapon != was) { was = p.OffhandOnWeapon; Console.Printf("SIM: OffhandOnWeapon %d", was); }
 		if (Level.maptime != 70) return;
 		Weapon other = null;
 		for (Inventory i = p.Inv; i; i = i.Inv) { let w = Weapon(i); if (w && w != p.player.ReadyWeapon) { other = w; break; } }
@@ -219,10 +226,117 @@ def zones_check(win, evp_dir, state, console, h, out, proc, res):
     res["zones"] = z
 
 
+def hands2(right, left, squeeze_r=0.0, squeeze_l=0.0):
+    """Both hands, each with its own grip squeeze (B.hands squeezes both)."""
+    inp = B.I.Input().mode(poses="set", buttons="set")
+    for hand, pos, sq in ((B.S.HAND_RIGHT, right, squeeze_r), (B.S.HAND_LEFT, left, squeeze_l)):
+        pose = B.I.pose_from_ypr(B.turned(pos), B.FACE, 0, 0)
+        inp.hand(hand, grip=pose, aim=pose, trigger=0.0, squeeze=sq)
+    B.I.write(inp)
+
+
+def hold_check(win, state, console, h, out, proc, res):
+    """6. the off hand's hold on the weapon."""
+    hd = {"steps": []}
+
+    def grip_line():
+        got = last_lines(console, "EVP grip:", 1)
+        return got[0].split("EVP grip:")[1].strip() if got else None
+
+    def step(name, want, wait=1.6):
+        time.sleep(wait)
+        line = grip_line()
+        ok = line is not None and all(w in line for w in want)
+        hd["steps"].append({"step": name, "line": line, "want": want, "ok": ok})
+        print("   %-58s %s  %s" % (name, "ok  " if ok else "FAIL", line))
+        return ok
+
+    def setv(key, val):
+        a = pipe_ask(proc.pid, ["set %s %s" % (key, val)])
+        time.sleep(1.2)
+        return a
+
+    print("6. the hold:")
+    away = HANDS[1]
+    B.head(EYE, 0, -30)
+    hands2(HANDS[0], away)
+    step("at the start (the rule: on whenever the left grip is up)", ["hold ON"])
+    setv("vr.grip_hold_always", 0)
+    hands2(HANDS[0], away, squeeze_l=1.0)
+    step("zone way; left grip held", ["hold off"])
+    hands2(HANDS[0], away)
+    step("left grip up again, hand away from the weapon", ["hold off", "reported 0.00"])
+    B.mirror_shot(h, os.path.join(out, "10-hold-off.png"))
+    zone = ((read_state(state).get("zones") or [{}])[0]).get("w")
+    hd["zone"] = zone
+    if zone:
+        at = B.turned(tuple(zone), -B.FACE)
+        hands2(HANDS[0], at)
+        time.sleep(1.2)
+        # the pretend controller reaches the engine about 10 cm from where it is put: measure that here and aim again
+        seen = read_state(state).get("lhand_w")
+        if seen:
+            err = B.turned(tuple(zone[i] - seen[i] for i in range(3)), -B.FACE)
+            hd["pretend_hand_off_by_m"] = round(sum(e * e for e in err) ** 0.5, 3)
+            at = tuple(at[i] + err[i] for i in range(3))
+            hands2(HANDS[0], at)
+        step("left hand into the grip zone", ["hold ON"])
+        hd["hand_m_in_zone"] = ((read_state(state).get("zones") or [{}])[0]).get("hand_m")
+        hands2(HANDS[0], away)
+        time.sleep(1.6)
+        line = grip_line() or ""
+        m = re.search(r"reported ([\d.]+) m", line)
+        gap = float(m.group(1)) if m else None
+        hd["docked_gap_m"] = gap
+        ok = "hold ON" in line and gap is not None and gap > 0.25
+        hd["steps"].append({"step": "hand moved away: still held, reported on the weapon", "line": line, "ok": ok})
+        print("   %-58s %s  %s" % ("hand moved away: still held, reported on the weapon", "ok  " if ok else "FAIL", line))
+        B.mirror_shot(h, os.path.join(out, "11-hold-on-hand-away.png"))
+    hands2(HANDS[0], away, squeeze_l=1.0)
+    step("left grip held: lets go", ["hold off", "reported 0.00"])
+    B.mirror_shot(h, os.path.join(out, "12-let-go.png"))
+    hands2(HANDS[0], away)
+    step("left grip up, hand away: stays off (zone way)", ["hold off"])
+    setv("vr.grip_hold_always", 1)
+    step("the rule again (always): back on by itself", ["hold ON"], wait=0.8)
+    hands2(HANDS[0], away, squeeze_l=1.0)
+    step("always; left grip held", ["hold off"])
+    hands2(HANDS[0], away)
+    step("always; left grip up", ["hold ON"])
+
+    # a long gun: the test script plays the weapons mod's part (TwoHandedAim)
+    setv("vr.two_handed_debug", 1)
+    hd["sim_long_set"] = setv("sim.long", 1)
+    step("long gun, held: no hand docking", ["hold ON", "long gun yes", "reported 0.00"], wait=2.5)
+    hd["draw_held"] = (last_lines(console, "two-handed DRAW:", 1) or [None])[0]
+    B.mirror_shot(h, os.path.join(out, "13-long-gun-held.png"))
+    hands2(HANDS[0], away, squeeze_l=1.0)
+    step("long gun, left grip held", ["hold off", "long gun yes"], wait=3.5)
+    hd["draw_let_go"] = (last_lines(console, "two-handed DRAW:", 1) or [None])[0]
+    B.mirror_shot(h, os.path.join(out, "14-long-gun-let-go.png"))
+    hands2(HANDS[0], away)
+    step("long gun, left grip up", ["hold ON", "long gun yes"], wait=3.5)
+    hd["draw_back"] = (last_lines(console, "two-handed DRAW:", 1) or [None])[0]
+    print("   the gun drawn along the hand line: held: %s | let go: %s | back: %s" % (hd["draw_held"], hd["draw_let_go"], hd["draw_back"]))
+    hd["draw_ok"] = bool(hd["draw_held"] and "DRAW: on" in hd["draw_held"] and hd["draw_let_go"] and "not on the weapon" in hd["draw_let_go"]
+                         and hd["draw_back"] and "DRAW: on" in hd["draw_back"])
+    setv("sim.long", 0)
+    setv("vr.two_handed_debug", 0)
+    hd["log"] = last_lines(console, "Grip hold:", 14)
+    hd["mod_field"] = last_lines(console, "SIM: OffhandOnWeapon", 14)
+    for l in hd["log"]:
+        print("   LOG:", l[:120])
+    print("   the mod's own read of the field:", [l.split("SIM: ")[1] for l in hd["mod_field"]])
+    hd["all_ok"] = all(s["ok"] for s in hd["steps"]) and hd["draw_ok"]
+    print("   THE HOLD:", "PASS" if hd["all_ok"] else "FAIL")
+    res["hold"] = hd
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     with_app = mode != "noapp"
     zones = mode == "zones"
+    hold = mode == "hold"
     out = os.path.join(HERE, "build", "sim-evp")
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
@@ -238,7 +352,8 @@ def main():
     shutil.rmtree(evp_dir, ignore_errors=True)          # so "the engine makes the folder" is part of the check
     simpack = os.path.join(HERE, "build", "avatarsim.pk3")
     with zipfile.ZipFile(simpack, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("zscript.txt", ZONES_ZS if zones else A.SIM_PACK_ZS)
+        z.writestr("zscript.txt", ZONES_ZS if (zones or hold) else A.SIM_PACK_ZS)
+        z.writestr("cvarinfo.txt", "server bool sim_long = false;\n")
         z.writestr("mapinfo.txt", 'GameInfo\n{\n\tAddEventHandlers = "AvatarSimHandler"\n}\n')
     files = [os.path.join(B.RES, n) for n in ("AshesSAMenu.pk3", "lightmodepatch.pk3", "Ashes2063Enriched2_23.pk3",
                                                 "Ashes2063EnrichedFDPatch.pk3")]
@@ -255,7 +370,8 @@ def main():
             "+vr_mode", "10", "+vid_fullscreen", "0", "+win_w", "1280", "+win_h", "720", "+set", "language", "enu",
             "-skill", "3", "+map", "MAP01", "+snd_musicvolume", "0", "+i_pauseinbackground", "0",
             "+vid_activeinbackground", "1", "+use_mouse", "0", "+set", "rsqav_debug", "1", "+set", "rsqav_cull", "0",
-            "+vr_evp", "1", "+vr_evp_debug", "1", "+logfile", console]
+            "+vr_evp", "1", "+vr_evp_debug", "1", "+vr_evp_groups", "vr rsqav sim", "+vr_grip_hold", "1", "+vr_grip_hold_always", "1",
+            "+logfile", console]
     env = dict(os.environ, XR_RUNTIME_JSON=os.path.join(B.SIM, "openxr_simulator.json"))
     log = open(os.path.join(out, "game.log"), "w")
     front_before = ctypes.windll.user32.GetForegroundWindow()
@@ -370,6 +486,8 @@ def main():
 
         if zones:
             zones_check(win, evp_dir, state, console, h, out, proc, res)
+        if hold:
+            hold_check(win, state, console, h, out, proc, res)
 
         # 4. the real window
         win.stop = True

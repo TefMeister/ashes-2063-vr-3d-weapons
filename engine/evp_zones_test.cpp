@@ -85,6 +85,15 @@ int main()
 	check(evpz::Inside(false, 0.14, 0.15) && !evpz::Inside(false, 0.16, 0.15), "outside: in at the size");
 	check(evpz::Inside(true, 0.16, 0.15) && !evpz::Inside(true, 0.18, 0.15), "inside: out only a little past the size");
 
+	// the off hand's hold on the weapon
+	check(!evpz::GripHold(false, false, false, false), "hand away, never held: no hold");
+	check(evpz::GripHold(false, true, false, false), "hand in the grip zone: the hold starts");
+	check(evpz::GripHold(true, false, false, false), "held, hand gone from the zone: the hold stays");
+	check(!evpz::GripHold(true, true, true, false), "the let-go button: no hold, even in the zone");
+	check(!evpz::GripHold(false, false, false, false), "button up again away from the zone: still no hold");
+	check(evpz::GripHold(false, false, false, true), "always: the hold is back the moment the button is up");
+	check(!evpz::GripHold(true, true, true, true), "always: the button still lets go");
+
 	if (fails) std::printf("%d of %d FAILED\n", fails, n); else std::printf("ALL PASS (%d checks)\n", n);
 	return fails ? 1 : 0;
 }

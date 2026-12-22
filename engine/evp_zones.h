@@ -220,4 +220,13 @@ namespace evpz
 
 	// ---- in a zone or not, with a little give so a hand on the edge does not flicker in and out ----
 	inline bool Inside(bool was, double dist, double r) { return dist <= (was ? r * 1.15 : r); }
+
+	// ---- is the off hand holding the weapon? (Ashes, Tefa 2026-12-17: both hands on every weapon, the off hand's
+	// grip button LETS GO.) The button held: never. `always`: on whenever the button is up. Otherwise the hold starts
+	// with the hand in the weapon's grip zone and then stays, wherever the hand goes, until the button lets go. ----
+	inline bool GripHold(bool held, bool inZone, bool letGoButton, bool always)
+	{
+		if (letGoButton) return false;
+		return always || held || inZone;
+	}
 }

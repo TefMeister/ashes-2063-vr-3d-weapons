@@ -56,6 +56,29 @@ and sized by `zones.json`, back when the file goes. Spheres: green by the gun ha
 with the hand in it, none with no row open. The window's Grip zones tab: one row, "Front Grip". 93 settings on
 the pipe. Not judged: the grip sphere's place against the drawn gun; the grip's own binding at the hip.
 
+## The hold (2026-12-22 night, engine 95b83d9) `[verified-live 2026-12-22, simulator, n=1]`
+
+The grip zone now decides something (ASH-054, ASH-055; Tefa's hand rules of 2026-12-17). Patch:
+`gzdoomvr-evp-grip-hold.patch` (f577531..95b83d9).
+
+- `vr_grip_hold` (on): the off hand holds the weapon. The off hand's own grip button LETS GO.
+- `vr_grip_hold_always` (on, Tefa's rule): held whenever that button is up. Off: the hold starts only with the off
+  hand in the weapon's grip zone, then stays wherever the hand goes until the button lets go.
+- While held, a long gun (the weapons mod's `TwoHandedAim`) aims and is drawn along the hand line as before; not
+  held, it is one-handed. Any other weapon: the off hand is reported on the grip zone's middle (`OffhandPos`, and the
+  body rig's hand input), so the loaded body draws the hand on the weapon.
+- `OffhandOnWeapon` (read-only, on the player) tells a mod. A short buzz in the off hand when the hold starts.
+- The rule itself is `evpz::GripHold` in `evp_zones.h` (`run_evp_zones_test.bat`: 32 checks).
+
+Run: `python body/quest-avatar/run_evp_sim.py hold` (13 steps; the first run failed one step because the pretend
+hand lands 10 cm off, the script now measures that and aims again; second run all pass). Both settings are on the
+window's Game tab by themselves (group vr).
+
+Not established: the feel; the hand's place per weapon (one built-in spot for all until zones are placed in the
+window); a real long gun from the weapons pk3 (the run set `TwoHandedAim` itself); the left grip is also "run" in
+Ashes VR, so running lets go of the weapon; ASH-058 (a long gun one-handed spreads) and ASH-060 (B reloads only with
+both hands on) can now read `OffhandOnWeapon` and are not written.
+
 ## Not established
 
 - Tefa has not tried any of it; nothing on a real headset.
