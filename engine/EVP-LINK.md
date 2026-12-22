@@ -15,6 +15,12 @@ THIS repo and how to check it.
   headset code the switches `vr_evp` (on by default) and `vr_evp_debug`, the kept head while flying, the flying
   head applied to the picture alone, the state file. `[compile-verified 2026-12-22]`
 
+- `evp_bridge.cpp` (the shipped copy) and, in the engine, `evpbridge/bridge.c` + `bridge.h` (the MCP Game Bridge's
+  in-game half, unchanged): the engine's settings on the window's Game tab. Every console setting whose name starts
+  with a word in `vr_evp_groups` (`vr rsqav`) is offered as `<word>.<rest>`; the window's changes go down the
+  console's own road on the game's thread. Patch: `gzdoomvr-evp-bridge.patch` (on top of the link's).
+  `[compile-verified 2026-12-22]`
+
 ## How the fly camera works here
 
 Every frame the engine asks the headset for all poses in one call. While `fly` is on, the head as it was when flying

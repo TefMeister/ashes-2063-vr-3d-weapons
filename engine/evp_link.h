@@ -123,7 +123,7 @@ namespace evp
 	{
 		char head[400];
 		std::snprintf(head, sizeof(head),
-			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
+			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
 			"\"hands\":true,\"lg\":false,\"mag\":0,\"dock\":0,\"zone\":\"\",",
 			GunNumber(st.gunname), Escaped(st.gunname).c_str(), st.fly ? "true" : "false");
 		std::string out = head;

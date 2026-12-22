@@ -73,7 +73,7 @@ int main()
 	check(link.Write(2.2, st), "the state file is written while the window is there");
 	const std::string text = get(dir / "evp_state.json");
 	check(text.find("\"game\":\"ashes-2063\"") != std::string::npos && text.find("\"fly\":true") != std::string::npos
-		&& text.find("\"gunname\":\"Rev\\\"olver\"") != std::string::npos && text.find("\"tabs\":[\"freeze\"]") != std::string::npos
+		&& text.find("\"gunname\":\"Rev\\\"olver\"") != std::string::npos && text.find("\"tabs\":[\"freeze\",\"game\"]") != std::string::npos
 		&& text.find("\"cam_w\":[0.1000,1.6000,-0.2000,") != std::string::npos && text.find("\"hmd_room\":[") != std::string::npos
 		&& text.find("\"rhand_w\":[") != std::string::npos && text.find("\"lhand_w\"") == std::string::npos
 		&& text.back() == '\n' && text[text.size() - 2] == '}',

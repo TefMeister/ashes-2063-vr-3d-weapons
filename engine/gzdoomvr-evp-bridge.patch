@@ -1,0 +1,827 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index cb0e901..a803887 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -970,6 +970,7 @@ set (PCH_SOURCES
+ 	g_statusbar/shared_sbar.cpp
+ 	rendering/2d/v_blend.cpp
+ 	rendering/gl/stereo3d/gl_openvr.cpp
++	rendering/gl/stereo3d/evp_bridge.cpp
+ 	rendering/hwrenderer/hw_entrypoint.cpp
+ 	rendering/hwrenderer/hw_vertexbuilder.cpp
+ 	rendering/hwrenderer/doom_aabbtree.cpp
+@@ -1264,6 +1265,7 @@ set( GAME_SOURCES
+ 	${OPENVR_SOURCES}
+ 	common/utility/x86.cpp
+ 	common/thirdparty/strnatcmp.c
++	rendering/gl/stereo3d/evpbridge/bridge.c
+ 	common/thirdparty/utf8proc/utf8proc.c
+ 	common/thirdparty/stb/stb_sprintf.c
+ 	common/utility/zstring.cpp
+diff --git a/src/rendering/gl/stereo3d/evp_bridge.cpp b/src/rendering/gl/stereo3d/evp_bridge.cpp
+new file mode 100644
+index 0000000..482d0df
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/evp_bridge.cpp
+@@ -0,0 +1,173 @@
++// evp_bridge.cpp -- the engine's settings on the Enhanced VR Presence window's Game tab.
++//
++// The window's Game tab lists whatever a game registers with the MCP Game Bridge (evpbridge/bridge.h: a named pipe,
++// \\.\pipe\mcp-game-bridge-<process id>, a line per value with its name, type and one plain sentence) and steps the
++// settable ones. Here every console setting whose name starts with one of the words in vr_evp_groups ("vr rsqav" at
++// first: the engine's VR settings and the whole-body pack's) is offered: vr_floor_offset becomes vr.floor_offset, so
++// the tab groups them by that first word.
++//
++// The pipe is answered on a thread of its own, and console settings belong to the game's thread. So each offered
++// setting has a small stand-in number the bridge reads and writes (32 bits, atomic), and EVP_BridgeFrame, on the
++// game's thread a few times a second, carries changes across: a stand-in the window changed goes to the console
++// ("name value", the same road as typing it), a setting the game changed goes to its stand-in.
++#include <string>
++#include <vector>
++#include <cstring>
++
++#include "c_cvars.h"
++#include "c_dispatch.h"
++#include "doomtype.h"
++#include "printf.h"
++#include "version.h"
++
++extern "C" {
++#include "evpbridge/bridge.h"
++}
++#undef max
++#undef min
++
++CVAR(String, vr_evp_groups, "vr rsqav", CVAR_ARCHIVE | CVAR_GLOBALCONFIG)	// which settings the window's Game tab is offered: the first words of their names
++
++namespace
++{
++	const int kMaxOffered = 240;			// the bridge holds 256 values
++	const double kCarrySec = 0.1;			// how often changes are carried across
++	const double kSettleSec = 0.5;			// the console takes a sent change at its next turn: wait this long before reading the setting back
++
++	struct Offered
++	{
++		FBaseCVar* cv;
++		ECVarType type;
++		std::string name;					// the bridge's name: the first '_' turned into '.'
++		std::string help;
++		union { long i; float f; } stand;	// what the bridge reads and writes
++		union { long i; float f; } last;	// what was last agreed with the setting
++		double holdUntil = 0;				// a change just sent to the console: the setting is not read back before this
++	};
++
++	std::vector<Offered>* offered = nullptr;	// never freed: the bridge keeps pointers into it for the program's life
++	bool started = false;
++	double lastCarry = -1e9;
++	int carriedIn = 0;
++
++	bool Wanted(const char* name, const std::vector<std::string>& groups)
++	{
++		for (const auto& g : groups)
++		{
++			if (strnicmp(name, g.c_str(), g.size()) == 0 && name[g.size()] == '_') return true;
++		}
++		return false;
++	}
++
++	void ReadSetting(Offered& o, long* i, float* f)
++	{
++		UCVarValue v;
++		if (o.type == CVAR_Float) { v = o.cv->GetGenericRep(CVAR_Float); *f = v.Float; }
++		else if (o.type == CVAR_Bool) { v = o.cv->GetGenericRep(CVAR_Bool); *i = v.Bool ? 1 : 0; }
++		else { v = o.cv->GetGenericRep(CVAR_Int); *i = v.Int; }
++	}
++
++	void Start()
++	{
++		started = true;
++		std::vector<std::string> groups;
++		{
++			std::string all = *vr_evp_groups, one;
++			for (char c : all + " ")
++			{
++				if (c == ' ' || c == ',' || c == '\t') { if (!one.empty()) groups.push_back(one); one.clear(); }
++				else one += c;
++			}
++		}
++		offered = new std::vector<Offered>();
++		offered->reserve(kMaxOffered);
++		decltype(cvarMap)::Iterator it(cvarMap);
++		decltype(cvarMap)::Pair* pair;
++		int skipped = 0;
++		while (it.NextPair(pair))
++		{
++			FBaseCVar* cv = pair->Value;
++			if (cv == nullptr || !Wanted(cv->GetName(), groups)) continue;
++			if (cv->GetFlags() & (CVAR_NOSET | CVAR_IGNORE)) continue;
++			const ECVarType t = cv->GetRealType();
++			if (t != CVAR_Bool && t != CVAR_Int && t != CVAR_Float) continue;
++			if ((int)offered->size() >= kMaxOffered) { skipped++; continue; }
++			Offered o;
++			o.cv = cv;
++			o.type = t;
++			o.name = cv->GetName();
++			const size_t us = o.name.find('_');
++			if (us != std::string::npos) o.name[us] = '.';
++			const char* said = cv->GetDescription().GetChars();
++			o.help = (said && *said) ? said : (std::string("console setting ") + cv->GetName());
++			if (o.help.find('|') != std::string::npos) o.help = std::string("console setting ") + cv->GetName();
++			if (t == CVAR_Bool) o.help += " [switch]";
++			o.stand.i = 0; o.last.i = 0;
++			long i = 0; float f = 0;
++			ReadSetting(o, &i, &f);
++			if (t == CVAR_Float) { o.stand.f = f; o.last.f = f; } else { o.stand.i = i; o.last.i = i; }
++			offered->push_back(o);
++		}
++		if (!bridge_start("gzdoomvr", GetVersionString()))
++		{
++			Printf("EVP: the bridge's pipe could not be opened; the Game tab stays empty\n");
++			return;
++		}
++		bridge_set_api("opengl");
++		for (auto& o : *offered)
++		{
++			const bridge_type bt = o.type == CVAR_Float ? BRIDGE_F32 : o.type == CVAR_Bool ? BRIDGE_BOOL : BRIDGE_I32;
++			bridge_var(o.name.c_str(), bt, &o.stand, 1, o.help.c_str());
++		}
++		Printf("EVP: %d settings offered to the Game tab (groups: %s)%s\n", (int)offered->size(), *vr_evp_groups,
++			skipped ? ", some left out: the list is full" : "");
++	}
++}
++
++// Once per drawn frame, on the game's thread, while the window is there. `inLevel`: the packs' settings exist only once
++// the game is loaded, so the list is made at the first frame of play.
++void EVP_BridgeFrame(double now, bool inLevel)
++{
++	if (!started)
++	{
++		if (!inLevel) return;
++		Start();
++	}
++	if (offered == nullptr || now - lastCarry < kCarrySec) return;
++	lastCarry = now;
++	bridge_frame_mark();
++	for (auto& o : *offered)
++	{
++		long i = 0; float f = 0;
++		ReadSetting(o, &i, &f);
++		if (o.type == CVAR_Float)
++		{
++			const float stand = o.stand.f;
++			if (stand != o.last.f)				// the window changed it
++			{
++				FStringf cmd("%s %.6g", o.cv->GetName(), (double)stand);
++				AddCommandString(cmd.GetChars());
++				o.last.f = stand;
++				o.holdUntil = now + kSettleSec;
++				carriedIn++;
++			}
++			else if (now >= o.holdUntil && f != o.last.f) { o.stand.f = f; o.last.f = f; }	// the game changed it
++		}
++		else
++		{
++			const long stand = o.stand.i;
++			if (stand != o.last.i)
++			{
++				FStringf cmd("%s %ld", o.cv->GetName(), stand);
++				AddCommandString(cmd.GetChars());
++				o.last.i = stand;
++				o.holdUntil = now + kSettleSec;
++				carriedIn++;
++			}
++			else if (now >= o.holdUntil && i != o.last.i) { o.stand.i = i; o.last.i = i; }
++		}
++	}
++}
++
++int EVP_BridgeOffered() { return offered ? (int)offered->size() : 0; }
++int EVP_BridgeCarriedIn() { return carriedIn; }
+diff --git a/src/rendering/gl/stereo3d/evp_link.h b/src/rendering/gl/stereo3d/evp_link.h
+index fac4838..11cdbc5 100644
+--- a/src/rendering/gl/stereo3d/evp_link.h
++++ b/src/rendering/gl/stereo3d/evp_link.h
+@@ -123,7 +123,7 @@ namespace evp
+ 	{
+ 		char head[400];
+ 		std::snprintf(head, sizeof(head),
+-			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
++			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
+ 			"\"hands\":true,\"lg\":false,\"mag\":0,\"dock\":0,\"zone\":\"\",",
+ 			GunNumber(st.gunname), Escaped(st.gunname).c_str(), st.fly ? "true" : "false");
+ 		std::string out = head;
+diff --git a/src/rendering/gl/stereo3d/evpbridge/bridge.c b/src/rendering/gl/stereo3d/evpbridge/bridge.c
+new file mode 100644
+index 0000000..3ad1d8e
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/evpbridge/bridge.c
+@@ -0,0 +1,508 @@
++/* bridge.c - see bridge.h. */
++#include <windows.h>
++#include <psapi.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include "bridge.h"
++
++/* ---- settings ------------------------------------------------------------------------------------------------ */
++#define MAX_VARS        256
++#define MAX_CMDS        128
++#define MAX_ARGS        32
++#define LINE_MAX        2048
++#define LOG_RING        256
++#define LOG_LINE        256
++#define SHOT_WAIT_MS    2500
++#define ONFRAME_WAIT_MS 3000
++#define MEM_MAX         4096
++#define PIPE_BUF_SIZE   65536
++#define LOG_DEFAULT_N   30      /* lines `log` returns when no count is given */
++#define STOP_WAIT_MS    2000    /* how long bridge_stop waits for the pipe thread */
++
++/* ---- state --------------------------------------------------------------------------------------------------- */
++typedef struct {
++    const char *name, *help;
++    bridge_type type;
++    void *ptr;
++    size_t room;
++    int writable;
++    bridge_get_fn get;
++    bridge_set_fn set;
++    void *ctx;
++} var_t;
++typedef struct { const char *name, *help; bridge_cmd_fn fn; void *ctx; unsigned flags; } cmd_t;
++
++struct bridge_reply { HANDLE pipe; char id[32]; int failed; int lines; };
++
++static var_t g_vars[MAX_VARS];
++static cmd_t g_cmds[MAX_CMDS];
++static volatile LONG g_nvars, g_ncmds;
++static CRITICAL_SECTION g_lock;                 /* the log ring and the registries' growth */
++static volatile LONG g_started, g_stop;
++static HANDLE g_thread;
++static char g_host[64] = "host", g_hostver[32] = "?", g_api[32] = "?";
++static HWND g_hwnd;
++static int (*g_input)(const char *, char *, size_t);
++static volatile LONG g_mem_ok;
++static void (*g_log)(const char *);
++static char g_ring[LOG_RING][LOG_LINE];
++static volatile LONG g_ring_next, g_ring_count;
++static volatile LONG g_frames, g_fps_x100, g_fps_frames, g_fps_tick;
++static volatile LONG g_requests, g_shots;
++
++/* the one pending picture */
++static volatile LONG g_shot_wanted;
++static HANDLE g_shot_event;
++static BYTE *g_shot_buf;
++static size_t g_shot_cap, g_shot_len;
++static unsigned g_shot_w, g_shot_h, g_shot_stride, g_shot_flags;
++
++/* the one pending on-frame job */
++static struct { volatile LONG pending; cmd_t *cmd; int argc; char *argv[MAX_ARGS]; bridge_reply *r; HANDLE done; } g_job;
++
++/* ---- logging ------------------------------------------------------------------------------------------------- */
++static volatile LONG g_init_done;
++static void ensure_init(void) {                 /* the lock may be needed before bridge_start (a host log line, a var) */
++    if (InterlockedCompareExchange(&g_started, 1, 0) == 0) { InitializeCriticalSection(&g_lock); InterlockedExchange(&g_init_done, 1); }
++    else while (!g_init_done) Sleep(0);
++}
++void bridge_log_line(const char *line) {
++    if (!line) return;
++    ensure_init();
++    EnterCriticalSection(&g_lock);
++    LONG i = g_ring_next;
++    _snprintf(g_ring[i], LOG_LINE - 1, "%s", line);
++    g_ring[i][LOG_LINE - 1] = 0;
++    g_ring_next = (i + 1) % LOG_RING;
++    if (g_ring_count < LOG_RING) g_ring_count++;
++    LeaveCriticalSection(&g_lock);
++}
++static void blog(const char *fmt, ...) {
++    char line[LOG_LINE];
++    va_list a;
++    va_start(a, fmt);
++    _vsnprintf(line, sizeof line - 1, fmt, a);
++    va_end(a);
++    line[sizeof line - 1] = 0;
++    if (g_log) g_log(line); else bridge_log_line(line);
++}
++void bridge_set_log(void (*fn)(const char *)) { g_log = fn; }
++
++/* ---- replies ------------------------------------------------------------------------------------------------- */
++static void pipe_write(HANDLE h, const void *p, size_t n) {
++    const BYTE *b = (const BYTE *)p;
++    while (n) {
++        DWORD w = 0;
++        if (!WriteFile(h, b, (DWORD)(n > 65536 ? 65536 : n), &w, NULL) || !w) return;
++        b += w; n -= w;
++    }
++}
++void bridge_reply_line(bridge_reply *r, const char *fmt, ...) {
++    char text[LINE_MAX];
++    va_list a;
++    va_start(a, fmt);
++    _vsnprintf(text, sizeof text - 1, fmt, a);
++    va_end(a);
++    text[sizeof text - 1] = 0;
++    for (char *p = text; *p; ++p) if (*p == '\n' || *p == '\r') *p = ' ';
++    char head[48];
++    _snprintf(head, sizeof head, "%s + ", r->id);
++    pipe_write(r->pipe, head, strlen(head));
++    pipe_write(r->pipe, text, strlen(text));
++    pipe_write(r->pipe, "\n", 1);
++    r->lines++;
++}
++void bridge_reply_bytes(bridge_reply *r, const void *data, size_t n, const char *meta) {
++    char head[LINE_MAX];
++    _snprintf(head, sizeof head - 1, "%s # %lu %s\n", r->id, (unsigned long)n, meta ? meta : "");
++    head[sizeof head - 1] = 0;
++    pipe_write(r->pipe, head, strlen(head));
++    pipe_write(r->pipe, data, n);
++}
++void bridge_reply_err(bridge_reply *r, const char *fmt, ...) {
++    char text[LINE_MAX];
++    va_list a;
++    va_start(a, fmt);
++    _vsnprintf(text, sizeof text - 1, fmt, a);
++    va_end(a);
++    text[sizeof text - 1] = 0;
++    for (char *p = text; *p; ++p) if (*p == '\n' || *p == '\r') *p = ' ';
++    char head[LINE_MAX + 48];
++    _snprintf(head, sizeof head - 1, "%s . err %s\n", r->id, text);
++    head[sizeof head - 1] = 0;
++    pipe_write(r->pipe, head, strlen(head));
++    r->failed = 1;
++}
++static void reply_ok(bridge_reply *r) {
++    if (r->failed) return;
++    char head[48];
++    _snprintf(head, sizeof head, "%s . ok\n", r->id);
++    pipe_write(r->pipe, head, strlen(head));
++}
++
++/* ---- registries ---------------------------------------------------------------------------------------------- */
++static var_t *find_var(const char *name) {
++    for (LONG i = 0; i < g_nvars; ++i) if (!_stricmp(g_vars[i].name, name)) return &g_vars[i];
++    return NULL;
++}
++static cmd_t *find_cmd(const char *name) {
++    for (LONG i = 0; i < g_ncmds; ++i) if (!_stricmp(g_cmds[i].name, name)) return &g_cmds[i];
++    return NULL;
++}
++static int add_var(var_t v) {
++    ensure_init();   /* registering before start is fine */
++    EnterCriticalSection(&g_lock);
++    int ok = 0;
++    if (g_nvars < MAX_VARS && v.name && !find_var(v.name)) { g_vars[g_nvars] = v; InterlockedIncrement(&g_nvars); ok = 1; }
++    LeaveCriticalSection(&g_lock);
++    return ok;
++}
++int bridge_var(const char *name, bridge_type t, void *ptr, int writable, const char *help) {
++    var_t v = { name, help ? help : "", t, ptr, 0, writable, NULL, NULL, NULL };
++    return (t == BRIDGE_STR || t == BRIDGE_FN || !ptr) ? 0 : add_var(v);
++}
++int bridge_var_str(const char *name, char *buf, size_t room, int writable, const char *help) {
++    var_t v = { name, help ? help : "", BRIDGE_STR, buf, room, writable, NULL, NULL, NULL };
++    return (buf && room) ? add_var(v) : 0;
++}
++int bridge_var_fn(const char *name, bridge_get_fn get, bridge_set_fn set, void *ctx, const char *help) {
++    var_t v = { name, help ? help : "", BRIDGE_FN, NULL, 0, set != NULL, get, set, ctx };
++    return get ? add_var(v) : 0;
++}
++int bridge_cmd(const char *name, bridge_cmd_fn fn, void *ctx, unsigned flags, const char *help) {
++    ensure_init();
++    EnterCriticalSection(&g_lock);
++    int ok = 0;
++    if (g_ncmds < MAX_CMDS && name && fn && !find_cmd(name)) {
++        cmd_t c = { name, help ? help : "", fn, ctx, flags };
++        g_cmds[g_ncmds] = c;
++        InterlockedIncrement(&g_ncmds);
++        ok = 1;
++    }
++    LeaveCriticalSection(&g_lock);
++    return ok;
++}
++
++static void var_text(const var_t *v, char *out, size_t room) {
++    switch (v->type) {
++    case BRIDGE_I32: _snprintf(out, room, "%ld", (long)*(volatile LONG *)v->ptr); break;
++    case BRIDGE_U32: _snprintf(out, room, "%lu", (unsigned long)*(volatile ULONG *)v->ptr); break;
++    case BRIDGE_F32: _snprintf(out, room, "%.6g", (double)*(volatile float *)v->ptr); break;
++    case BRIDGE_F64: _snprintf(out, room, "%.10g", *(volatile double *)v->ptr); break;
++    case BRIDGE_BOOL: _snprintf(out, room, "%s", *(volatile LONG *)v->ptr ? "1" : "0"); break;
++    case BRIDGE_STR: _snprintf(out, room, "%s", (const char *)v->ptr); break;
++    case BRIDGE_FN: out[0] = 0; v->get(out, room, v->ctx); break;
++    }
++    out[room - 1] = 0;
++}
++static int var_set(var_t *v, const char *text) {
++    if (!v->writable) return -1;
++    char *end;
++    switch (v->type) {
++    case BRIDGE_I32: { long x = strtol(text, &end, 0); if (end == text) return -1; InterlockedExchange((volatile LONG *)v->ptr, (LONG)x); return 0; }
++    case BRIDGE_U32: { unsigned long x = strtoul(text, &end, 0); if (end == text) return -1; InterlockedExchange((volatile LONG *)v->ptr, (LONG)x); return 0; }
++    case BRIDGE_F32: { float x = (float)strtod(text, &end); if (end == text) return -1; LONG bits; memcpy(&bits, &x, 4); InterlockedExchange((volatile LONG *)v->ptr, bits); return 0; }
++    case BRIDGE_F64: { double x = strtod(text, &end); if (end == text) return -1; *(volatile double *)v->ptr = x; return 0; }
++    case BRIDGE_BOOL: { int on = !_stricmp(text, "1") || !_stricmp(text, "on") || !_stricmp(text, "true") || !_stricmp(text, "yes");
++                        int off = !_stricmp(text, "0") || !_stricmp(text, "off") || !_stricmp(text, "false") || !_stricmp(text, "no");
++                        if (!on && !off) return -1; InterlockedExchange((volatile LONG *)v->ptr, on); return 0; }
++    case BRIDGE_STR: _snprintf((char *)v->ptr, v->room - 1, "%s", text); ((char *)v->ptr)[v->room - 1] = 0; return 0;
++    case BRIDGE_FN: return v->set ? v->set(text, v->ctx) : -1;
++    }
++    return -1;
++}
++static const char *type_name(bridge_type t) {
++    static const char *n[] = { "i32", "u32", "f32", "f64", "bool", "str", "fn" };
++    return n[t];
++}
++/* name=value, the value quoted when it is text (so a reader's name=value parser keeps its spaces) */
++static void reply_var(bridge_reply *r, const var_t *v) {
++    char val[LINE_MAX];
++    var_text(v, val, sizeof val);
++    if (v->type == BRIDGE_STR || v->type == BRIDGE_FN) bridge_reply_line(r, "%s=\"%s\"", v->name, val);
++    else bridge_reply_line(r, "%s=%s", v->name, val);
++}
++
++/* ---- frames and pictures ------------------------------------------------------------------------------------- */
++void bridge_frame_mark(void) {
++    InterlockedIncrement(&g_frames);
++    LONG f = InterlockedIncrement(&g_fps_frames);
++    DWORD now = GetTickCount();
++    DWORD since = now - (DWORD)g_fps_tick;
++    if (since >= 1000) {
++        InterlockedExchange(&g_fps_x100, (LONG)(f * 100000 / since));
++        InterlockedExchange(&g_fps_frames, 0);
++        InterlockedExchange(&g_fps_tick, (LONG)now);
++    }
++    if (g_job.pending && InterlockedCompareExchange(&g_job.pending, 2, 1) == 1) {
++        g_job.cmd->fn(g_job.argc, (const char **)g_job.argv, g_job.r, g_job.cmd->ctx);
++        SetEvent(g_job.done);
++    }
++}
++unsigned bridge_frames(void) { return (unsigned)g_frames; }
++float bridge_fps(void) { return g_fps_x100 / 100.0f; }
++int bridge_shot_wanted(void) { return g_shot_wanted == 1; }
++void bridge_shot_submit(unsigned w, unsigned h, unsigned stride, const void *bgra, unsigned flags) {
++    if (InterlockedCompareExchange(&g_shot_wanted, 2, 1) != 1) return;   /* nobody is waiting */
++    size_t need = (size_t)stride * h;
++    if (need > g_shot_cap) { free(g_shot_buf); g_shot_buf = (BYTE *)malloc(need); g_shot_cap = g_shot_buf ? need : 0; }
++    if (g_shot_buf) { memcpy(g_shot_buf, bgra, need); g_shot_len = need; }
++    g_shot_w = w; g_shot_h = h; g_shot_stride = stride; g_shot_flags = flags;
++    SetEvent(g_shot_event);
++}
++
++/* ---- built-in commands --------------------------------------------------------------------------------------- */
++static void cmd_ping(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)argc; (void)argv; (void)ctx;
++    bridge_reply_line(r, "pong %lu", (unsigned long)GetTickCount());
++}
++static void cmd_info(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)argc; (void)argv; (void)ctx;
++    char exe[MAX_PATH] = "?", title[256] = "";
++    GetModuleFileNameA(NULL, exe, MAX_PATH);
++    const char *base = strrchr(exe, '\\');
++    if (g_hwnd) GetWindowTextA(g_hwnd, title, sizeof title);
++    bridge_reply_line(r, "bridge=%s host=%s host_version=%s api=%s", BRIDGE_VERSION, g_host, g_hostver, g_api);
++    bridge_reply_line(r, "pid=%lu exe=%s bits=%d", GetCurrentProcessId(), base ? base + 1 : exe, (int)(sizeof(void *) * 8));
++    bridge_reply_line(r, "hwnd=0x%p title=\"%s\"", (void *)g_hwnd, title);
++    bridge_reply_line(r, "frames=%ld fps=%.2f vars=%ld cmds=%ld input=%d mem=%d requests=%ld shots=%ld",
++                      g_frames, bridge_fps(), g_nvars, g_ncmds, g_input != NULL, g_mem_ok != 0, g_requests, g_shots);
++}
++static void cmd_list(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)argc; (void)argv; (void)ctx;
++    char val[LINE_MAX];
++    for (LONG i = 0; i < g_nvars; ++i) {
++        var_text(&g_vars[i], val, sizeof val);
++        bridge_reply_line(r, "var %s %s %s %s | %s", g_vars[i].name, type_name(g_vars[i].type), g_vars[i].writable ? "rw" : "ro", val, g_vars[i].help);
++    }
++    for (LONG i = 0; i < g_ncmds; ++i) bridge_reply_line(r, "cmd %s%s | %s", g_cmds[i].name, (g_cmds[i].flags & BRIDGE_CMD_ON_FRAME) ? " (on frame)" : "", g_cmds[i].help);
++}
++static void cmd_get(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)ctx;
++    if (argc < 2) { bridge_reply_err(r, "get <name> [<name>...]"); return; }
++    for (int i = 1; i < argc; ++i) {
++        var_t *v = find_var(argv[i]);
++        if (!v) { bridge_reply_err(r, "no var called %s", argv[i]); return; }
++        reply_var(r, v);
++    }
++}
++static void cmd_set(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)ctx;
++    if (argc < 3) { bridge_reply_err(r, "set <name> <value>"); return; }
++    var_t *v = find_var(argv[1]);
++    if (!v) { bridge_reply_err(r, "no var called %s", argv[1]); return; }
++    if (!v->writable) { bridge_reply_err(r, "%s is read-only", v->name); return; }
++    if (var_set(v, argv[2]) != 0) { bridge_reply_err(r, "%s refused the value %s", v->name, argv[2]); return; }
++    reply_var(r, v);
++}
++static void cmd_log(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)ctx;
++    int n = argc > 1 ? atoi(argv[1]) : LOG_DEFAULT_N;
++    if (n < 1) n = 1;
++    EnterCriticalSection(&g_lock);
++    if (n > g_ring_count) n = g_ring_count;
++    LONG start = (g_ring_next - n + LOG_RING) % LOG_RING;
++    for (int i = 0; i < n; ++i) bridge_reply_line(r, "%s", g_ring[(start + i) % LOG_RING]);
++    LeaveCriticalSection(&g_lock);
++}
++static void cmd_stats(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)argc; (void)argv; (void)ctx;
++    bridge_reply_line(r, "frames=%ld fps=%.2f requests=%ld shots=%ld log_lines=%ld", g_frames, bridge_fps(), g_requests, g_shots, g_ring_count);
++}
++static void cmd_window(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)argc; (void)argv; (void)ctx;
++    if (!g_hwnd) { bridge_reply_err(r, "the host has not told the bridge its window yet"); return; }
++    RECT wr = { 0 }, cr = { 0 };
++    POINT o = { 0, 0 };
++    char title[256] = "";
++    GetWindowRect(g_hwnd, &wr);
++    GetClientRect(g_hwnd, &cr);
++    ClientToScreen(g_hwnd, &o);
++    GetWindowTextA(g_hwnd, title, sizeof title);
++    HWND fg = GetForegroundWindow();
++    bridge_reply_line(r, "hwnd=0x%p title=\"%s\" visible=%d minimized=%d in_front=%d", (void *)g_hwnd, title,
++                      IsWindowVisible(g_hwnd), IsIconic(g_hwnd), fg == g_hwnd);
++    bridge_reply_line(r, "window=%ld,%ld %ldx%ld client=%ld,%ld %ldx%ld screen=%dx%d", wr.left, wr.top,
++                      wr.right - wr.left, wr.bottom - wr.top, o.x, o.y, cr.right - cr.left, cr.bottom - cr.top,
++                      GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
++}
++static void cmd_modules(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)argc; (void)argv; (void)ctx;
++    HMODULE mods[512];
++    DWORD need = 0;
++    if (!EnumProcessModules(GetCurrentProcess(), mods, sizeof mods, &need)) { bridge_reply_err(r, "EnumProcessModules failed"); return; }
++    DWORD n = need / sizeof(HMODULE);
++    if (n > 512) n = 512;
++    for (DWORD i = 0; i < n; ++i) {
++        char name[MAX_PATH] = "?";
++        MODULEINFO mi = { 0 };
++        GetModuleBaseNameA(GetCurrentProcess(), mods[i], name, MAX_PATH);
++        GetModuleInformation(GetCurrentProcess(), mods[i], &mi, sizeof mi);
++        bridge_reply_line(r, "%s base=0x%p size=0x%lx", name, (void *)mods[i], (unsigned long)mi.SizeOfImage);
++    }
++}
++static void cmd_mem(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)ctx;
++    if (!g_mem_ok) { bridge_reply_err(r, "memory reads are not allowed by this host (bridge_allow_mem)"); return; }
++    if (argc < 2) { bridge_reply_err(r, "mem <hex address> [bytes<=4096]"); return; }
++    ULONG_PTR addr = (ULONG_PTR)_strtoui64(argv[1], NULL, 16);
++    unsigned n = argc > 2 ? (unsigned)strtoul(argv[2], NULL, 0) : 64;
++    if (n > MEM_MAX) n = MEM_MAX;
++    MEMORY_BASIC_INFORMATION mbi;
++    if (!VirtualQuery((void *)addr, &mbi, sizeof mbi) || mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) {
++        bridge_reply_err(r, "0x%p is not readable", (void *)addr); return;
++    }
++    ULONG_PTR region_end = (ULONG_PTR)mbi.BaseAddress + mbi.RegionSize;
++    if (addr + n > region_end) n = (unsigned)(region_end - addr);
++    const BYTE *p = (const BYTE *)addr;
++    char line[LINE_MAX];
++    for (unsigned off = 0; off < n; off += 16) {
++        int k = _snprintf(line, sizeof line, "%p ", (void *)(addr + off));
++        for (unsigned j = 0; j < 16 && off + j < n; ++j) k += _snprintf(line + k, sizeof line - k, "%02x ", p[off + j]);
++        bridge_reply_line(r, "%s", line);
++    }
++}
++static void cmd_in(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)ctx;
++    if (!g_input) { bridge_reply_err(r, "this host has no input feed (bridge_set_input)"); return; }
++    if (argc < 2) { bridge_reply_err(r, "in <ooff command...>"); return; }
++    char line[LINE_MAX] = "", reply[LINE_MAX];
++    for (int i = 1; i < argc; ++i) { if (i > 1) strncat(line, " ", sizeof line - strlen(line) - 1); strncat(line, argv[i], sizeof line - strlen(line) - 1); }
++    if (g_input(line, reply, sizeof reply) != 0) { bridge_reply_err(r, "%s", reply[0] ? reply : "input refused"); return; }
++    if (reply[0]) bridge_reply_line(r, "%s", reply);
++}
++static void cmd_shot(int argc, const char **argv, bridge_reply *r, void *ctx) {
++    (void)argc; (void)argv; (void)ctx;
++    if (InterlockedCompareExchange(&g_shot_wanted, 1, 0) != 0) { bridge_reply_err(r, "a picture is already being taken"); return; }
++    ResetEvent(g_shot_event);
++    DWORD w = WaitForSingleObject(g_shot_event, SHOT_WAIT_MS);
++    if (w != WAIT_OBJECT_0 || !g_shot_len) {
++        InterlockedExchange(&g_shot_wanted, 0);
++        bridge_reply_err(r, "no frame arrived in %d ms (is the game presenting, and does the host call bridge_shot_submit?)", SHOT_WAIT_MS);
++        return;
++    }
++    char meta[128];
++    _snprintf(meta, sizeof meta, "w=%u h=%u stride=%u fmt=bgra eyes=%d", g_shot_w, g_shot_h, g_shot_stride, (g_shot_flags & BRIDGE_SHOT_SBS) ? 2 : 1);
++    bridge_reply_bytes(r, g_shot_buf, g_shot_len, meta);
++    InterlockedIncrement(&g_shots);
++    InterlockedExchange(&g_shot_wanted, 0);
++}
++
++/* ---- the pipe ------------------------------------------------------------------------------------------------ */
++static int split_args(char *s, char **argv, int max) {
++    int n = 0;
++    while (*s && n < max) {
++        while (*s == ' ' || *s == '\t' || *s == '\r' || *s == '\n') *s++ = 0;
++        if (!*s) break;
++        if (*s == '"') {
++            argv[n++] = ++s;
++            while (*s && *s != '"') ++s;
++            if (*s) *s++ = 0;
++        } else {
++            argv[n++] = s;
++            while (*s && *s != ' ' && *s != '\t' && *s != '\r' && *s != '\n') ++s;
++        }
++    }
++    return n;
++}
++static void serve_line(HANDLE pipe, char *line) {
++    char *argv[MAX_ARGS + 1];
++    int argc = split_args(line, argv, MAX_ARGS + 1);
++    if (argc < 2) return;                                   /* no id, or no command: nothing to answer to */
++    bridge_reply r = { pipe, "", 0, 0 };
++    _snprintf(r.id, sizeof r.id - 1, "%s", argv[0]);
++    InterlockedIncrement(&g_requests);
++    cmd_t *c = find_cmd(argv[1]);
++    if (!c) { bridge_reply_err(&r, "unknown command %s (try list)", argv[1]); return; }
++    if (c->flags & BRIDGE_CMD_ON_FRAME) {
++        if (InterlockedCompareExchange(&g_job.pending, 1, 0) != 0) { bridge_reply_err(&r, "another on-frame command is still running"); return; }
++        g_job.cmd = c; g_job.argc = argc - 1; g_job.r = &r;
++        for (int i = 0; i < argc - 1; ++i) g_job.argv[i] = argv[i + 1];
++        ResetEvent(g_job.done);
++        if (WaitForSingleObject(g_job.done, ONFRAME_WAIT_MS) != WAIT_OBJECT_0) {
++            if (InterlockedCompareExchange(&g_job.pending, 0, 1) == 1) { bridge_reply_err(&r, "no frame came in %d ms to run %s on", ONFRAME_WAIT_MS, c->name); return; }
++            WaitForSingleObject(g_job.done, INFINITE);     /* it started late: let it finish before we leave */
++        }
++        InterlockedExchange(&g_job.pending, 0);
++    } else {
++        c->fn(argc - 1, (const char **)argv + 1, &r, c->ctx);
++    }
++    reply_ok(&r);
++}
++static DWORD WINAPI pipe_thread(LPVOID arg) {
++    (void)arg;
++    WCHAR name[128];
++    _snwprintf(name, 128, L"\\\\.\\pipe\\mcp-game-bridge-%lu", GetCurrentProcessId());
++    blog("bridge %s listening on pipe mcp-game-bridge-%lu (host %s %s)", BRIDGE_VERSION, GetCurrentProcessId(), g_host, g_hostver);
++    char *buf = (char *)malloc(LINE_MAX * 4);
++    while (!g_stop) {
++        HANDLE h = CreateNamedPipeW(name, PIPE_ACCESS_DUPLEX, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT, 1,
++                                    PIPE_BUF_SIZE, PIPE_BUF_SIZE, 0, NULL);
++        if (h == INVALID_HANDLE_VALUE) { blog("bridge: the pipe could not be made (error %lu)", GetLastError()); break; }
++        if (ConnectNamedPipe(h, NULL) || GetLastError() == ERROR_PIPE_CONNECTED) {
++            size_t have = 0;
++            DWORD n;
++            while (!g_stop && ReadFile(h, buf + have, (DWORD)(LINE_MAX * 4 - have - 1), &n, NULL) && n) {
++                have += n;
++                buf[have] = 0;
++                char *start = buf, *nl;
++                while ((nl = strchr(start, '\n')) != NULL) {
++                    *nl = 0;
++                    serve_line(h, start);
++                    start = nl + 1;
++                }
++                have = strlen(start);
++                memmove(buf, start, have + 1);
++                if (have >= LINE_MAX * 4 - 2) have = 0;      /* a line that never ends: drop it */
++            }
++            FlushFileBuffers(h);
++        }
++        DisconnectNamedPipe(h);
++        CloseHandle(h);
++    }
++    free(buf);
++    return 0;
++}
++
++/* ---- life ---------------------------------------------------------------------------------------------------- */
++int bridge_start(const char *host_name, const char *host_version) {
++    ensure_init();
++    if (g_thread) return 1;
++    if (host_name) _snprintf(g_host, sizeof g_host - 1, "%s", host_name);
++    if (host_version) _snprintf(g_hostver, sizeof g_hostver - 1, "%s", host_version);
++    g_shot_event = CreateEventA(NULL, TRUE, FALSE, NULL);
++    g_job.done = CreateEventA(NULL, TRUE, FALSE, NULL);
++    g_fps_tick = (LONG)GetTickCount();
++    bridge_cmd("ping", cmd_ping, NULL, 0, "are you there -> pong <tick>");
++    bridge_cmd("info", cmd_info, NULL, 0, "who and what this game is");
++    bridge_cmd("list", cmd_list, NULL, 0, "every var and command this game answers");
++    bridge_cmd("get", cmd_get, NULL, 0, "get <name>... -> name=value");
++    bridge_cmd("set", cmd_set, NULL, 0, "set <name> <value>");
++    bridge_cmd("shot", cmd_shot, NULL, 0, "the current frame as raw BGRA (binary reply)");
++    bridge_cmd("log", cmd_log, NULL, 0, "log [n] -> the last n host log lines");
++    bridge_cmd("stats", cmd_stats, NULL, 0, "frames, fps, requests");
++    bridge_cmd("window", cmd_window, NULL, 0, "the game window: title, place, size, in front");
++    bridge_cmd("modules", cmd_modules, NULL, 0, "loaded modules with base and size");
++    bridge_cmd("mem", cmd_mem, NULL, 0, "mem <hex addr> [n]: hex dump (host must allow it)");
++    bridge_cmd("in", cmd_in, NULL, 0, "in <key w 1 | tap enter | text .. | move dx dy | click | pad ..>: feed input");
++    g_thread = CreateThread(NULL, 0, pipe_thread, NULL, 0, NULL);
++    return g_thread != NULL;
++}
++void bridge_stop(void) {
++    InterlockedExchange(&g_stop, 1);
++    if (g_thread) {
++        WCHAR name[128];                                    /* wake ConnectNamedPipe by connecting once */
++        _snwprintf(name, 128, L"\\\\.\\pipe\\mcp-game-bridge-%lu", GetCurrentProcessId());
++        HANDLE h = CreateFileW(name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
++        if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
++        WaitForSingleObject(g_thread, STOP_WAIT_MS);
++        CloseHandle(g_thread);
++        g_thread = NULL;
++    }
++}
++int bridge_running(void) { return g_thread != NULL && !g_stop; }
++void bridge_set_api(const char *api) { if (api) _snprintf(g_api, sizeof g_api - 1, "%s", api); }
++void bridge_set_window(HWND hwnd) { g_hwnd = hwnd; }
++void bridge_set_input(int (*command)(const char *, char *, size_t)) { g_input = command; }
++void bridge_allow_mem(int on) { InterlockedExchange(&g_mem_ok, on != 0); }
+diff --git a/src/rendering/gl/stereo3d/evpbridge/bridge.h b/src/rendering/gl/stereo3d/evpbridge/bridge.h
+new file mode 100644
+index 0000000..cf81939
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/evpbridge/bridge.h
+@@ -0,0 +1,65 @@
++#pragma once
++/* MCP Game Bridge³ - the in-game half.
++ *
++ * Compiled into a mod (a proxy DLL, a plugin, anything that runs inside the game), it opens a named pipe
++ * \\.\pipe\mcp-game-bridge-<pid> and answers a small text protocol, so a program on the PC (the MCP server in
++ * server/) can ask the running game what it is doing, read and set the values the mod chose to expose, run the mod's
++ * commands, take a picture of the frame, read the mod's log, and feed keys, mouse and pad (through 0ut-0f-f0cus).
++ *
++ * Nothing in here knows any one game. What a game can answer is whatever its mod registers:
++ *     bridge_var("head.yaw", BRIDGE_F32, &g_yaw, 0, "headset yaw, degrees");
++ *     bridge_cmd("console", console_cmd, NULL, 0, "run a console command: console <text>");
++ * so the bridge grows with every mod, one registration at a time. A few things every host gets for free: ping,
++ * info, list, get, set, call, shot, log, stats, window, modules, mem (opt-in), in (input).
++ *
++ * Threads: the pipe is served on its own thread. Vars are read and written in place (32-bit values are atomic; a
++ * 64-bit value may tear: make it a BRIDGE_FN var if that matters). A command flagged BRIDGE_CMD_ON_FRAME is run from
++ * bridge_frame_mark(), i.e. on the thread that presents frames, and the pipe thread waits for it.
++ *
++ * Protocol (one request per line, UTF-8):  <id> <command> [args...]      quotes "..." keep spaces together
++ *   replies:  <id> + <text line>            zero or more
++ *             <id> # <nbytes> <meta words>  then exactly nbytes of binary (a picture: w= h= stride= fmt=bgra eyes=)
++ *             <id> . ok | <id> . err <why>  always last */
++#include <windows.h>
++#include <stddef.h>
++
++#define BRIDGE_VERSION "0.1.0"
++
++typedef enum { BRIDGE_I32, BRIDGE_U32, BRIDGE_F32, BRIDGE_F64, BRIDGE_BOOL, BRIDGE_STR, BRIDGE_FN } bridge_type;
++
++typedef struct bridge_reply bridge_reply;       /* where a command's answer goes */
++typedef void (*bridge_cmd_fn)(int argc, const char **argv, bridge_reply *r, void *ctx);
++typedef void (*bridge_get_fn)(char *out, size_t room, void *ctx);          /* text of the value */
++typedef int (*bridge_set_fn)(const char *text, void *ctx);                 /* 0 ok, -1 refused */
++
++enum { BRIDGE_CMD_ON_FRAME = 1 };               /* run the command from bridge_frame_mark() */
++enum { BRIDGE_SHOT_SBS = 1 };                   /* the picture holds two eyes side by side */
++
++/* ---- life ---- */
++int bridge_start(const char *host_name, const char *host_version);   /* opens the pipe thread; 1 = running */
++void bridge_stop(void);
++int bridge_running(void);
++void bridge_set_api(const char *api);           /* "d3d9", "d3d11", "vulkan" ... shown by info */
++void bridge_set_window(HWND hwnd);              /* the game's window (info, window) */
++void bridge_set_input(int (*command)(const char *line, char *reply, size_t room));  /* ooff_command, or your own */
++void bridge_allow_mem(int on);                  /* lets `mem <addr> <n>` read this process's memory */
++void bridge_set_log(void (*fn)(const char *line));   /* the bridge's own lines (default: the ring only) */
++void bridge_log_line(const char *line);         /* mirror a host log line into the ring `log` answers from */
++
++/* ---- what the game can answer ---- */
++int bridge_var(const char *name, bridge_type t, void *ptr, int writable, const char *help);
++int bridge_var_str(const char *name, char *buf, size_t room, int writable, const char *help);
++int bridge_var_fn(const char *name, bridge_get_fn get, bridge_set_fn set, void *ctx, const char *help);
++int bridge_cmd(const char *name, bridge_cmd_fn fn, void *ctx, unsigned flags, const char *help);
++
++/* ---- frames and pictures (call from the thread that presents) ---- */
++void bridge_frame_mark(void);                   /* once per presented frame: fps, on-frame commands */
++int bridge_shot_wanted(void);                   /* 1 while a `shot` is waiting for bridge_shot_submit */
++void bridge_shot_submit(unsigned w, unsigned h, unsigned stride, const void *bgra, unsigned flags);
++unsigned bridge_frames(void);
++float bridge_fps(void);
++
++/* ---- answering, inside a command ---- */
++void bridge_reply_line(bridge_reply *r, const char *fmt, ...);
++void bridge_reply_bytes(bridge_reply *r, const void *data, size_t n, const char *meta);
++void bridge_reply_err(bridge_reply *r, const char *fmt, ...);   /* the command's status becomes err */
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
+index 5e1ae2f..3b98789 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.cpp
++++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
+@@ -68,6 +68,9 @@ CVAR(Float, vr_body_stride, 0.65f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)		// metres
+ CVAR(Float, vr_body_step_height, 0.08f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)	// how high a swinging foot lifts
+ CVAR(Bool, vr_body_mirror, false, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// flip every part left-for-right, if the first wear shows them mirrored
+ CVAR(Bool, vr_evp, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)						// answer the Enhanced VR Presence window when its folder (evp, beside the program) is there
++void EVP_BridgeFrame(double now, bool inLevel);	// evp_bridge.cpp: the engine's settings on the window's Game tab
++int EVP_BridgeOffered();
++int EVP_BridgeCarriedIn();
+ CVAR(Bool, vr_evp_debug, false, 0)												// print the link's state once a second
+ CVAR(Bool, vr_body_debug, false, 0)												// print the rig's joints to the console, throttled
+ CVAR(Float, vr_body_preview, 0.f, 0)											// > 0: draw the body this many metres ahead, turned to face you (a look at yourself)
+@@ -2123,12 +2126,13 @@ namespace s3d
+ 				st.gun = openvr_rightHanded ? st.rhand : st.lhand;
+ 				const double evpNow = I_msTimeF() / 1000.0;
+ 				evpLink.Write(evpNow, st);
++				EVP_BridgeFrame(evpNow, gamestate == GS_LEVEL);
+ 				static double evpSaid = 0;
+ 				if (vr_evp_debug && evpNow - evpSaid >= 1.0)
+ 				{
+ 					evpSaid = evpNow;
+-					Printf("EVP: fly %s, weapon '%s' (%u), state files %d (%d failed), fly turn %.1f deg, head kept (%.2f %.2f %.2f) real (%.2f %.2f %.2f)\n",
+-						evpFlying ? "ON" : "off", st.gunname.c_str(), evp::GunNumber(st.gunname), evpLink.Writes(), evpLink.WriteFails(), evpFlyYawDeg,
++					Printf("EVP: fly %s, weapon '%s' (%u), state files %d (%d failed), settings offered %d (changed from the window %d), fly turn %.1f deg, head kept (%.2f %.2f %.2f) real (%.2f %.2f %.2f)\n",
++						evpFlying ? "ON" : "off", st.gunname.c_str(), evp::GunNumber(st.gunname), evpLink.Writes(), evpLink.WriteFails(), EVP_BridgeOffered(), EVP_BridgeCarriedIn(), evpFlyYawDeg,
+ 						st.head_kept.p[0], st.head_kept.p[1], st.head_kept.p[2], st.head_real.p[0], st.head_real.p[1], st.head_real.p[2]);
+ 				}
+ 			}
