@@ -47,6 +47,15 @@ FLY off the same head move turns the body (the control); 82 settings on the pipe
 pack's `rsqav_grip_fwd` set, read back and put back; the real window's status line "Ashes 2063, in play,
 revolver". Pictures and the log stay local (`body/quest-avatar/build/sim-evp/`).
 
+## The zones' run (2026-12-22 evening, the pretend headset) `[verified-live 2026-12-22, simulator]`
+
+`python body/quest-avatar/run_evp_sim.py zones`, twice. The first run had the hip on the LEFT (a sign; fixed in
+f577531, the script now says the side by numbers: 0.20 m to the head's right, 0.70 m below). Hip swap: Crowbar to
+revolver and back on two grip presses at the hip, none with the hands in front. Grip zone: built-in numbers, moved
+and sized by `zones.json`, back when the file goes. Spheres: green by the gun hand, amber at the right hip, white
+with the hand in it, none with no row open. The window's Grip zones tab: one row, "Front Grip". 93 settings on
+the pipe. Not judged: the grip sphere's place against the drawn gun; the grip's own binding at the hip.
+
 ## Not established
 
 - Tefa has not tried any of it; nothing on a real headset.
