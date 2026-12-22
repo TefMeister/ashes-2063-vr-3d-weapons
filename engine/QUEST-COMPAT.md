@@ -91,3 +91,28 @@ the mirror-only flag, angle gliding, the model switches, the protected options m
 - **Not known until it runs:** whether any script line needs 4.14; whether the hands' turns match (his rules were
   checked on QuestZDoom; our OFF hand's angles are our own code); the low-health and armour looks on Ashes's player.
 - Our own body rig (ASH-053) is untouched and off in this test (no pack of ours with body parts is loaded).
+
+## 2026-12-22 midday (Build PC): the first runs on the pretend headset, and what the engine learned from them
+
+Tefa's yes to the first run: *"yes please, but only once Village, SH2 and Fallout sessions have finished"*, then
+*"go, all three are done"*. Run with `body/quest-avatar/run_avatar_sim.py body|full` (our engine through OpenComposite
+in the OpenXR Simulator, VR Bench as head and hands, eight poses pictured from the game's own mirror).
+
+- **Body alone, first run:** one script error, `Too many arguments in call to Init`: QuestZDoom's
+  `OptionMenuItemStaticText.Init` / `InitDirect` take a third value, `bool center = true`. Added to ours as it is
+  there. Second run: no script error; his debug line reads 15 pieces, `vr 1`, `tracked 1`, about 40 to 70 millionths
+  of a second a tic; arms, hands and boots are in the looking-down pictures, the chest fades as he designed it
+  `[verified-live 2026-12-22, n=1]`.
+- **Body with his holster rig, first run:** 24 script errors, five missing things behind them: the off hand's weapon
+  layer `PSP_OFFHANDWEAPON` (1000000), a fourth value on `SetPsprite` (`Actor newcaller`), the weapon flag under the
+  name `NoAutoReverse` (ours had it as `No_Auto_Reverse`, October's spelling), and `PickNextWeapon(int hand)` /
+  `PickPrevWeapon(int hand)`. All five added (engine `quest-avatar` fcf7bbc): the layer exists and belongs to
+  `player.OffhandWeapon`; `SetPsprite` hands the layer to the new caller; both flag names set the same bit; the
+  hand value is taken and NOT used yet. Second run: no script error (one harmless warning in his file), `rig 1`,
+  a holster ring visible in the looking-down picture `[verified-live 2026-12-22, n=1]`.
+- **Not done, said plainly:** this is not step 2b. Nothing in our engine draws or fires a weapon from the off hand's
+  layer yet (a state set on it would be drawn like any other overlay, on the main hand). The rig's two-gun side is
+  therefore unproven; one gun in the main hand is what the check covered.
+- **Not judged on the pretend headset:** the hands' fine turns on the controllers, where Ashes's own guns sit in his
+  hand, his hurt and armour looks. Those are Tefa's wear (board row ASH-064, checks a to f).
+- Frame rate in the simulator is not a headset number; the tic cost above is his own counter.

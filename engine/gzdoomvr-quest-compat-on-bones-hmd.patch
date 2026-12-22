@@ -24,6 +24,34 @@ index 409dcb6..543af79 100644
  
  	BT_RUN			= 1<<25,
  } buttoncode_t;
+diff --git a/src/g_game.cpp b/src/g_game.cpp
+index f5738ea..220a70c 100644
+--- a/src/g_game.cpp
++++ b/src/g_game.cpp
+@@ -369,9 +369,9 @@ CCMD (weapnext)
+ 		// Needs to be redone
+ 		IFVIRTUALPTRNAME(mo, NAME_PlayerPawn, PickNextWeapon)
+ 		{
+-			VMValue param[] = { mo };
++			VMValue param[] = { mo, 0 };
+ 			VMReturn ret((void**)&SendItemUse);
+-			VMCall(func, param, 1, &ret, 1);
++			VMCall(func, param, 2, &ret, 1);
+ 		}
+ 	}
+ 
+@@ -396,9 +396,9 @@ CCMD (weapprev)
+ 		// Needs to be redone
+ 		IFVIRTUALPTRNAME(mo, NAME_PlayerPawn, PickPrevWeapon)
+ 		{
+-			VMValue param[] = { mo };
++			VMValue param[] = { mo, 0 };
+ 			VMReturn ret((void**)&SendItemUse);
+-			VMCall(func, param, 1, &ret, 1);
++			VMCall(func, param, 2, &ret, 1);
+ 		}
+ 	}
+ 
 diff --git a/src/gamedata/a_weapons.h b/src/gamedata/a_weapons.h
 index 3de18cf..3a6cb79 100644
 --- a/src/gamedata/a_weapons.h
@@ -145,6 +173,47 @@ index d90aff6..f820b55 100644
 +	DVector3 dir = self->OffhandDir(source, yaw, pitch);
 +	ACTION_RETURN_VEC3(DVector3(dir.Angle().Degrees(), dir.Pitch().Degrees(), 0.));
 +}
+diff --git a/src/playsim/p_pspr.cpp b/src/playsim/p_pspr.cpp
+index 9239234..ac463e0 100644
+--- a/src/playsim/p_pspr.cpp
++++ b/src/playsim/p_pspr.cpp
+@@ -291,7 +291,13 @@ DEFINE_ACTION_FUNCTION(_PlayerInfo, SetPSprite)	// the underscore is needed to g
+ 	PARAM_INT(id);
+ 	PARAM_POINTER(state, FState);
+ 	PARAM_BOOL(pending);
++	PARAM_OBJECT(newcaller, AActor);	// QuestZDoom compatibility: who the layer belongs to from now on
+ 	P_SetPsprite(self, (PSPLayers)id, state, pending);
++	if (newcaller != nullptr)
++	{
++		DPSprite *pspr = self->FindPSprite((PSPLayers)id);
++		if (pspr != nullptr) pspr->Caller = newcaller;
++	}
+ 	return 0;
+ }
+ 
+@@ -311,6 +317,10 @@ DPSprite *player_t::GetPSprite(PSPLayers layer)
+ 	{
+ 		newcaller = mo;
+ 	}
++	else if (layer == PSP_OFFHANDWEAPON)
++	{
++		newcaller = OffhandWeapon;	// QuestZDoom compatibility
++	}
+ 	else
+ 	{
+ 		newcaller = ReadyWeapon;
+diff --git a/src/playsim/p_pspr.h b/src/playsim/p_pspr.h
+index de019e6..18677fd 100644
+--- a/src/playsim/p_pspr.h
++++ b/src/playsim/p_pspr.h
+@@ -55,6 +55,7 @@ enum PSPLayers
+ 	PSP_CALLERID = 0,
+ 	PSP_WEAPON = 1,
+ 	PSP_FLASH = 1000,
++	PSP_OFFHANDWEAPON = 1000000,	// QuestZDoom compatibility: the off hand's weapon layer
+ 	PSP_TARGETCENTER = INT_MAX - 2,
+ 	PSP_TARGETLEFT,
+ 	PSP_TARGETRIGHT,
 diff --git a/src/playsim/p_user.cpp b/src/playsim/p_user.cpp
 index a326620..f50b98b 100644
 --- a/src/playsim/p_user.cpp
@@ -335,10 +404,10 @@ index fb9ff5b..fd133f7 100644
  	clearscope double PitchTo(Actor target, double zOfs = 0, double targZOfs = 0, bool absolute = false) const
  	{
 diff --git a/wadsrc/static/zscript/actors/inventory/weapons.zs b/wadsrc/static/zscript/actors/inventory/weapons.zs
-index 66a7f89..1812d27 100644
+index 66a7f89..14986d3 100644
 --- a/wadsrc/static/zscript/actors/inventory/weapons.zs
 +++ b/wadsrc/static/zscript/actors/inventory/weapons.zs
-@@ -93,6 +93,11 @@ class Weapon : StateProvider
+@@ -93,6 +93,12 @@ class Weapon : StateProvider
  	flagdef NoDeathInput: WeaponFlags, 17;		// The weapon cannot be fired/reloaded/whatever when the player is dead
  	flagdef CheatNotWeapon: WeaponFlags, 18;	// Give cheat considers this not a weapon (used by Sigil)
  	flagdef NoAutoSwitchTo : WeaponFlags, 19;	// do not auto switch to this weapon ever!
@@ -346,14 +415,33 @@ index 66a7f89..1812d27 100644
 +	flagdef OffhandWeapon: WeaponFlags, 20;		// weapon is an offhand weapon
 +	flagdef NoHandSwitch: WeaponFlags, 21;		// weapon cannot be moved from one hand to another
 +	flagdef TwoHanded: WeaponFlags, 22;			// two handed weapon
++	flagdef NoAutoReverse: WeaponFlags, 23;		// the same bit under QuestZDoom's newer name
 +	flagdef No_Auto_Reverse: WeaponFlags, 23;	// no auto reverse of model and sprite in the offhand
  
  	// no-op flags
  	flagdef NoLMS: none, 0;
 diff --git a/wadsrc/static/zscript/actors/player/player.zs b/wadsrc/static/zscript/actors/player/player.zs
-index 2bc06d8..b151673 100644
+index 2bc06d8..24fec36 100644
 --- a/wadsrc/static/zscript/actors/player/player.zs
 +++ b/wadsrc/static/zscript/actors/player/player.zs
+@@ -2312,7 +2312,7 @@ class PlayerPawn : Actor
+ 	//===========================================================================
+ 	const NUM_WEAPON_SLOTS = 10;
+ 
+-	virtual Weapon PickNextWeapon()
++	virtual Weapon PickNextWeapon(int hand = 0)	// QuestZDoom compatibility: hand is taken and not used yet
+ 	{
+ 		let player = self.player;
+ 		bool found;
+@@ -2366,7 +2366,7 @@ class PlayerPawn : Actor
+ 	//
+ 	//===========================================================================
+ 
+-	virtual Weapon PickPrevWeapon()
++	virtual Weapon PickPrevWeapon(int hand = 0)
+ 	{
+ 		let player = self.player;
+ 		int startslot, startindex;
 @@ -2800,6 +2800,7 @@ struct PlayerInfo native play	// self is what internally is known as player_t
  	native bool centering;
  	native uint8 turnticks;
@@ -389,11 +477,28 @@ index 2bc06d8..b151673 100644
  	native int8 crouchdir;
  	native Bot bot;
  	native float BlendR;
+@@ -2873,7 +2877,7 @@ struct PlayerInfo native play	// self is what internally is known as player_t
+ 
+ 	native bool PoisonPlayer(Actor poisoner, Actor source, int poison);
+ 	native void PoisonDamage(Actor source, int damage, bool playPainSound);
+-	native void SetPsprite(int id, State stat, bool pending = false);
++	native void SetPsprite(int id, State stat, bool pending = false, Actor newcaller = null);
+ 	native void SetSafeFlash(Weapon weap, State flashstate, int index);
+ 	native PSprite GetPSprite(int id) const;
+ 	native PSprite FindPSprite(int id) const;
 diff --git a/wadsrc/static/zscript/constants.zs b/wadsrc/static/zscript/constants.zs
-index 5fcebf6..56b4a1b 100644
+index 5fcebf6..01bd9ed 100644
 --- a/wadsrc/static/zscript/constants.zs
 +++ b/wadsrc/static/zscript/constants.zs
-@@ -853,6 +853,9 @@ enum EButtons
+@@ -791,6 +791,7 @@ enum EPSPLayers
+ 	PSP_STRIFEHANDS = -1,
+ 	PSP_WEAPON = 1,
+ 	PSP_FLASH = 1000,
++	PSP_OFFHANDWEAPON = 1000000,	// QuestZDoom compatibility: the off hand's weapon layer
+ 	PSP_TARGETCENTER = int.max - 2,
+ 	PSP_TARGETLEFT,
+ 	PSP_TARGETRIGHT
+@@ -853,6 +854,9 @@ enum EButtons
  	BT_USER2		= 1<<22,
  	BT_USER3		= 1<<23,
  	BT_USER4		= 1<<24,
@@ -403,7 +508,7 @@ index 5fcebf6..56b4a1b 100644
  
  	BT_RUN			= 1<<25,
  };
-@@ -1204,6 +1207,20 @@ enum EWeaponState
+@@ -1204,6 +1208,20 @@ enum EWeaponState
  	WF_USER2OK			= 1 << 9,
  	WF_USER3OK			= 1 << 10,
  	WF_USER4OK			= 1 << 11,
@@ -436,3 +541,30 @@ index 18fe1b3..a164c67 100644
  	CHAN_6 = 6,
  	CHAN_7 = 7,
  	
+diff --git a/wadsrc/static/zscript/engine/ui/menu/optionmenuitems.zs b/wadsrc/static/zscript/engine/ui/menu/optionmenuitems.zs
+index 9fc0d66..56d6415 100644
+--- a/wadsrc/static/zscript/engine/ui/menu/optionmenuitems.zs
++++ b/wadsrc/static/zscript/engine/ui/menu/optionmenuitems.zs
+@@ -589,18 +589,18 @@ class OptionMenuItemStaticText : OptionMenuItem
+ 	int mColor;
+ 
+ 	// this function is only for use from MENUDEF, it needs to do some strange things with the color for backwards compatibility.
+-	OptionMenuItemStaticText Init(String label, int cr = -1)
++	OptionMenuItemStaticText Init(String label, int cr = -1, bool center = true)
+ 	{
+-		Super.Init(label, 'None', true);
++		Super.Init(label, 'None', center);
+ 		mColor = OptionMenuSettings.mFontColor;
+ 		if ((cr & 0xffff0000) == 0x12340000) mColor = cr & 0xffff;
+ 		else if (cr > 0) mColor = OptionMenuSettings.mFontColorHeader;
+ 		return self;
+ 	}
+ 
+-	OptionMenuItemStaticText InitDirect(String label, int cr)
++	OptionMenuItemStaticText InitDirect(String label, int cr, bool center = true)
+ 	{
+-		Super.Init(label, 'None', true);
++		Super.Init(label, 'None', center);
+ 		mColor = cr;
+ 		return self;
+ 	}

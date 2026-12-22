@@ -14,3 +14,4 @@ enemies/**/out/
 *.pk3.tmp
 world/build/
 body/bones/build/
+body/quest-avatar/build/
