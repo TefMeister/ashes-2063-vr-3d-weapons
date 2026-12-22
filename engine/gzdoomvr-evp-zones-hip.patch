@@ -1,0 +1,452 @@
+diff --git a/src/rendering/gl/stereo3d/evp_link.h b/src/rendering/gl/stereo3d/evp_link.h
+index 11cdbc5..53fb802 100644
+--- a/src/rendering/gl/stereo3d/evp_link.h
++++ b/src/rendering/gl/stereo3d/evp_link.h
+@@ -107,6 +107,8 @@ namespace evp
+ 		Pose head_kept;					// the head the game uses (while flying: as it was when fly came on)
+ 		Pose head_real;					// the head as the headset says (the flying camera)
+ 		Pose gun, rhand, lhand;			// the weapon hand's controller, the right and the left controller
++		std::string zones;				// the weapon's zones, ready as json rows ({"id":..,"w":[..],"r":..}, comma between), "" = none
++		std::string spots;				// the body's spots (the right hip), the same shape
+ 	};
+ 
+ 	inline std::string PoseJson(const char* key, const Pose& p)
+@@ -123,7 +125,7 @@ namespace evp
+ 	{
+ 		char head[400];
+ 		std::snprintf(head, sizeof(head),
+-			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
++			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\",\"zones\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
+ 			"\"hands\":true,\"lg\":false,\"mag\":0,\"dock\":0,\"zone\":\"\",",
+ 			GunNumber(st.gunname), Escaped(st.gunname).c_str(), st.fly ? "true" : "false");
+ 		std::string out = head;
+@@ -133,7 +135,7 @@ namespace evp
+ 		out += PoseJson("gun_w", st.gun);
+ 		out += PoseJson("rhand_w", st.rhand);
+ 		out += PoseJson("lhand_w", st.lhand);
+-		out += "\"zones\":[]}\n";
++		out += "\"spots\":[" + st.spots + "],\"zones\":[" + st.zones + "]}\n";
+ 		return out;
+ 	}
+ 
+diff --git a/src/rendering/gl/stereo3d/evp_zones.h b/src/rendering/gl/stereo3d/evp_zones.h
+new file mode 100644
+index 0000000..0b9f460
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/evp_zones.h
+@@ -0,0 +1,223 @@
++// evp_zones.h -- the zone files of the Enhanced VR Presence window, the game's half, and the small maths of a zone.
++//
++// Plain C++17, no engine types (tested on its own: engine/run_evp_zones_test.bat in the Ashes repo).
++//   zones.json       WRITTEN BY THE WINDOW: per weapon number ("1672933526") over "default": each zone's place in the
++//                    weapon's own axes and its size:  "grip": { "x": .., "y": .., "z": .., "r": .. }   metres;
++//                    +x = to the weapon's LEFT, y = up, z = forward. A weapon's own x / y / z win over "default" (all
++//                    three together), r likewise by itself. No entry at all = the built-in numbers handed in.
++//   zones_open.json  WRITTEN BY THE WINDOW: { "key": "<row>", "t": <unix seconds> }: the row that is open, whose sphere
++//                    the game draws. Rewritten once a second while one is open; a file older than three seconds, or an
++//                    empty key, = none.
++#pragma once
++
++#include <chrono>
++#include <cmath>
++#include <cstdlib>
++#include <filesystem>
++#include <fstream>
++#include <map>
++#include <memory>
++#include <sstream>
++#include <string>
++#include <system_error>
++
++namespace evpz
++{
++	// ---- a very small reader for the window's json: objects, numbers and texts are kept; the rest is stepped over ----
++	struct Node
++	{
++		bool isNum = false, isObj = false, isStr = false;
++		double num = 0;
++		std::string str;
++		std::map<std::string, std::unique_ptr<Node>> kids;
++		const Node* Kid(const std::string& k) const
++		{
++			auto it = kids.find(k);
++			return it == kids.end() ? nullptr : it->second.get();
++		}
++	};
++
++	class Reader
++	{
++	public:
++		explicit Reader(const std::string& t) : s(t) {}
++		bool ok = true;
++		std::unique_ptr<Node> Value(int depth = 0)
++		{
++			auto n = std::make_unique<Node>();
++			Space();
++			if (at >= s.size() || depth > 16) { ok = false; return n; }
++			const char c = s[at];
++			if (c == '{')
++			{
++				n->isObj = true;
++				at++;
++				Space();
++				if (at < s.size() && s[at] == '}') { at++; return n; }
++				while (ok)
++				{
++					Space();
++					std::string key;
++					if (!Text(&key)) { ok = false; break; }
++					Space();
++					if (at >= s.size() || s[at] != ':') { ok = false; break; }
++					at++;
++					n->kids[key] = Value(depth + 1);
++					Space();
++					if (at < s.size() && s[at] == ',') { at++; continue; }
++					if (at < s.size() && s[at] == '}') { at++; break; }
++					ok = false;
++				}
++			}
++			else if (c == '[')
++			{
++				at++;
++				Space();
++				if (at < s.size() && s[at] == ']') { at++; return n; }
++				while (ok)
++				{
++					Value(depth + 1);
++					Space();
++					if (at < s.size() && s[at] == ',') { at++; continue; }
++					if (at < s.size() && s[at] == ']') { at++; break; }
++					ok = false;
++				}
++			}
++			else if (c == '"') { n->isStr = Text(&n->str); if (!n->isStr) ok = false; }
++			else
++			{
++				const size_t from = at;
++				while (at < s.size() && s[at] != ',' && s[at] != '}' && s[at] != ']' && s[at] != ' ' && s[at] != '\n' && s[at] != '\r' && s[at] != '\t') at++;
++				const std::string word = s.substr(from, at - from);
++				if (word.empty()) { ok = false; return n; }
++				char* end = nullptr;
++				const double v = std::strtod(word.c_str(), &end);
++				if (end != word.c_str() && *end == 0) { n->isNum = true; n->num = v; }
++				else if (word != "true" && word != "false" && word != "null") ok = false;
++			}
++			return n;
++		}
++
++	private:
++		const std::string& s;
++		size_t at = 0;
++		void Space() { while (at < s.size() && (s[at] == ' ' || s[at] == '\n' || s[at] == '\r' || s[at] == '\t')) at++; }
++		bool Text(std::string* out)
++		{
++			if (at >= s.size() || s[at] != '"') return false;
++			at++;
++			while (at < s.size() && s[at] != '"')
++			{
++				if (s[at] == '\\' && at + 1 < s.size()) at++;
++				*out += s[at++];
++			}
++			if (at >= s.size()) return false;
++			at++;
++			return true;
++		}
++	};
++
++	inline std::unique_ptr<Node> Parse(const std::string& text)
++	{
++		Reader r(text);
++		auto n = r.Value();
++		if (!r.ok || !n->isObj) return nullptr;
++		return n;
++	}
++
++	// ---- a zone ----
++	struct Zone
++	{
++		double x = 0, y = 0, z = 0;		// metres in the weapon's axes as the window means them: +x left, y up, z forward
++		double r = 0.10;				// its size
++		bool fromFile = false;			// any of it came from zones.json
++	};
++
++	// The zone `key` for weapon `gun`, starting from the built-in numbers.
++	inline Zone Lookup(const Node* all, unsigned gun, const std::string& key, Zone builtIn)
++	{
++		Zone z = builtIn;
++		if (all == nullptr) return z;
++		const Node* layers[2] = { all->Kid("default"), all->Kid(std::to_string(gun)) };
++		for (const Node* layer : layers)
++		{
++			const Node* e = layer ? layer->Kid(key) : nullptr;
++			if (e == nullptr) continue;
++			const Node* x = e->Kid("x"); const Node* y = e->Kid("y"); const Node* zz = e->Kid("z"); const Node* r = e->Kid("r");
++			if (x && y && zz && x->isNum && y->isNum && zz->isNum) { z.x = x->num; z.y = y->num; z.z = zz->num; z.fromFile = true; }
++			if (r && r->isNum && r->num > 0) { z.r = r->num; z.fromFile = true; }
++		}
++		return z;
++	}
++
++	// ---- the two files, looked at no more often than every 50 ms ----
++	class Files
++	{
++	public:
++		void SetFolder(const std::filesystem::path& evpFolder) { dir_ = evpFolder; }
++
++		// Returns true when zones.json was read anew.
++		bool Poll(double now)
++		{
++			if (dir_.empty() || now - last_ < 0.05) return false;
++			last_ = now;
++			bool anew = false;
++			std::error_code ec;
++			const auto zf = dir_ / "zones.json";
++			const auto when = std::filesystem::last_write_time(zf, ec);
++			if (ec) { if (zones_) { zones_.reset(); anew = true; } haveWhen_ = false; }
++			else if (!haveWhen_ || when != when_)
++			{
++				auto n = Parse(Slurp(zf));
++				if (n) { zones_ = std::move(n); when_ = when; haveWhen_ = true; reads_++; anew = true; }		// half-written: keep the old, look again
++			}
++			open_.clear();
++			const auto of = dir_ / "zones_open.json";
++			const auto owhen = std::filesystem::last_write_time(of, ec);
++			if (!ec)
++			{
++				const double age = std::chrono::duration<double>(std::filesystem::file_time_type::clock::now() - owhen).count();
++				if (age <= 3.0)
++				{
++					auto n = Parse(Slurp(of));
++					const Node* k = n ? n->Kid("key") : nullptr;
++					if (k && k->isStr) open_ = k->str; else open_ = lastOpen_;		// half-written: the last word stands
++				}
++			}
++			lastOpen_ = open_;
++			return anew;
++		}
++
++		const Node* Zones() const { return zones_.get(); }
++		const std::string& Open() const { return open_; }
++		int Reads() const { return reads_; }
++
++	private:
++		static std::string Slurp(const std::filesystem::path& f)
++		{
++			std::ifstream i(f, std::ios::binary);
++			std::stringstream ss;
++			ss << i.rdbuf();
++			return ss.str();
++		}
++		std::filesystem::path dir_;
++		double last_ = -1e9;
++		std::unique_ptr<Node> zones_;
++		std::filesystem::file_time_type when_;
++		bool haveWhen_ = false;
++		std::string open_, lastOpen_;
++		int reads_ = 0;
++	};
++
++	// ---- the body's turn: follows the head only once the head has turned further than `slack` degrees from it ----
++	inline double FollowYaw(double bodyDeg, double headDeg, double slackDeg)
++	{
++		double d = std::fmod(headDeg - bodyDeg + 540.0, 360.0) - 180.0;
++		if (d > slackDeg) bodyDeg += d - slackDeg;
++		else if (d < -slackDeg) bodyDeg += d + slackDeg;
++		return std::fmod(bodyDeg + 540.0, 360.0) - 180.0;
++	}
++
++	// ---- in a zone or not, with a little give so a hand on the edge does not flicker in and out ----
++	inline bool Inside(bool was, double dist, double r) { return dist <= (was ? r * 1.15 : r); }
++}
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
+index 3b98789..4bae14e 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.cpp
++++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
+@@ -54,6 +54,8 @@
+ #include "two_handed_pose.h"	// two-handed long guns: which way is the gun DRAWN
+ #include "bonecomponents.h"	// the bone table the body rig writes
+ #include "evp_link.h"		// the link to the Enhanced VR Presence window: its state file and the fly camera
++#include "evp_zones.h"		// its zone files, the body's turn, in a zone or not
++#include "p_effect.h"		// the zone spheres are drawn with the map's own particles
+ #include <map>
+ #include <vector>
+ 
+@@ -71,6 +73,18 @@ CVAR(Bool, vr_evp, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)						// answer the En
+ void EVP_BridgeFrame(double now, bool inLevel);	// evp_bridge.cpp: the engine's settings on the window's Game tab
+ int EVP_BridgeOffered();
+ int EVP_BridgeCarriedIn();
++CVAR(Bool, vr_evp_spheres, false, 0)											// draw every zone's sphere, not only the one the window has open
++CVAR(Float, vr_evp_sphere_dot, 0.6f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// the size of a sphere's dots, in map units
++CVAR(Bool, vr_hip_swap, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)					// the right hip: a grip press there swaps to the weapon used before this one
++CVAR(Float, vr_hip_right, 0.20f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)				// the hip spot from the head, metres: to the right,
++CVAR(Float, vr_hip_down, 0.70f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)					// down,
++CVAR(Float, vr_hip_fwd, 0.0f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)					// forward
++CVAR(Float, vr_hip_reach, 0.15f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)				// how near the hand must be, metres
++CVAR(Float, vr_hip_slack, 35.0f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)				// how far the head may turn before the hip turns with it, degrees
++CVAR(Float, vr_grip_zone_fwd, 0.25f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// the weapon's grip zone when the window names none: forward of the hand, metres
++CVAR(Float, vr_grip_zone_up, 0.02f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)				// and up
++CVAR(Float, vr_grip_zone_size, 0.10f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// and its size
++static int evpHipSwaps = 0;
+ CVAR(Bool, vr_evp_debug, false, 0)												// print the link's state once a second
+ CVAR(Bool, vr_body_debug, false, 0)												// print the rig's joints to the console, throttled
+ CVAR(Float, vr_body_preview, 0.f, 0)											// > 0: draw the body this many metres ahead, turned to face you (a look at yourself)
+@@ -2113,6 +2127,139 @@ namespace s3d
+ 			// The player's body for this frame, from the head and controller poses just read (body_rig.h).
+ 			UpdateBodyRig(hmdPose);
+ 
++			// The zones (evp_zones.h). The right hip: the weapon hand in it with a grip press swaps to the weapon used
++			// before this one (works with or without the window). The grip zone on the weapon: its place and size from the
++			// window's zones.json, told back in the state file. A zone's sphere is drawn while the window has its row
++			// open, or all of them with vr_evp_spheres.
++			std::string evpZonesJson, evpSpotsJson;
++			if (player != nullptr && player->mo != nullptr && gamestate == GS_LEVEL)
++			{
++				const double zNow = I_msTimeF() / 1000.0;
++				static evpz::Files zoneFiles;
++				static bool zoneFolderSet = false;
++				if (!zoneFolderSet) { zoneFiles.SetFolder(std::filesystem::u8path(progdir.GetChars()) / "evp"); zoneFolderSet = true; }
++				const bool windowHere = vr_evp && evpLink.AppHere();
++				if (windowHere && zoneFiles.Poll(zNow)) Printf("EVP: zones.json read (%d)\n", zoneFiles.Reads());
++				const std::string openRow = windowHere ? zoneFiles.Open() : std::string();
++				const int gunHand = openvr_rightHanded ? 1 : 0, offHand = 1 - gunHand;
++				static int sphereTic = -1;
++				const bool sphereTurn = gametic != sphereTic;		// particles live by game tics: one set a tic, not one a frame
++				sphereTic = gametic;
++
++				// room to map: one matrix for this frame, from the same chain the hands go through
++				HmdMatrix34_t roomId = {};
++				roomId.m[0][0] = roomId.m[1][1] = roomId.m[2][2] = 1;
++				LSMatrix44 roomToMap;
++				const bool haveMap = GetPoseTransform(roomId, &roomToMap);
++				auto toMap = [&](double x, double y, double z) {
++					const double wx = x * roomToMap[0][0] + y * roomToMap[1][0] + z * roomToMap[2][0] + roomToMap[3][0];
++					const double wy = x * roomToMap[0][1] + y * roomToMap[1][1] + z * roomToMap[2][1] + roomToMap[3][1];
++					const double wz = x * roomToMap[0][2] + y * roomToMap[1][2] + z * roomToMap[2][2] + roomToMap[3][2];
++					return DVector3(wx, wz, wy);					// the map's up is the room chain's second number
++				};
++				auto sphere = [&](const double c[3], double r, PalEntry colour) {
++					if (!haveMap || !sphereTurn) return;
++					const int kDots = 20;
++					for (int ring = 0; ring < 3; ring++)
++					{
++						for (int k = 0; k < kDots; k++)
++						{
++							const double a = 2 * M_PI * k / kDots, u = r * cos(a), v = r * sin(a);
++							const double x = c[0] + (ring == 0 ? u : ring == 1 ? u : 0);
++							const double y = c[1] + (ring == 0 ? v : ring == 1 ? 0 : u);
++							const double z = c[2] + (ring == 0 ? 0 : ring == 1 ? v : v);
++							P_SpawnParticle(player->mo->Level, toMap(x, y, z), DVector3(0, 0, 0), DVector3(0, 0, 0), colour, 1.0, 2,
++								vr_evp_sphere_dot, 0.0, 0.0, SPF_FULLBRIGHT);
++						}
++					}
++				};
++				auto row = [](const char* id, const double c[3], double r, double handM) {
++					char s[220];
++					snprintf(s, sizeof(s), "{\"id\":\"%s\",\"w\":[%.4f,%.4f,%.4f],\"r\":%.4f,\"fitted\":true,\"hand_m\":%.4f}", id, c[0], c[1], c[2], r, handM);
++					return std::string(s);
++				};
++				auto dist = [](const double a[3], const float m[3][4]) {
++					const double dx = a[0] - m[0][3], dy = a[1] - m[1][3], dz = a[2] - m[2][3];
++					return sqrt(dx * dx + dy * dy + dz * dz);
++				};
++
++				// ---- the right hip ----
++				{
++					// the body's turn follows the head only past a slack, so a look over the shoulder leaves the hip where it is
++					static double bodyYaw = 0;
++					static bool bodyYawSet = false;
++					const double headYaw = RAD2DEG(atan2(-hmdPose.m[0][2], -hmdPose.m[2][2]));	// 0 = facing the room's -z, in the room's own turn
++					if (!bodyYawSet) { bodyYaw = headYaw; bodyYawSet = true; }
++					bodyYaw = evpz::FollowYaw(bodyYaw, headYaw, vr_hip_slack);
++					const double fx = sin(DEG2RAD(bodyYaw)), fz = cos(DEG2RAD(bodyYaw));		// the body's forward on the floor (as -z components)
++					const double fwd[3] = { -fx, 0, -fz }, right[3] = { fz, 0, -fx };
++					const double hip[3] = {
++						hmdPose.m[0][3] + right[0] * vr_hip_right + fwd[0] * vr_hip_fwd,
++						hmdPose.m[1][3] - vr_hip_down,
++						hmdPose.m[2][3] + right[2] * vr_hip_right + fwd[2] * vr_hip_fwd };
++					static bool inHip = false, gripWas = false;
++					static PClassActor* weaponNow = nullptr;
++					static PClassActor* weaponBefore = nullptr;
++					AActor* ready = player->ReadyWeapon;
++					if (ready != nullptr && ready->GetClass() != weaponNow) { weaponBefore = weaponNow; weaponNow = ready->GetClass(); }
++					double handM = -1;
++					bool grip = false;
++					if (controllers[gunHand].active)
++					{
++						handM = dist(hip, controllers[gunHand].pose.mDeviceToAbsoluteTracking.m);
++						const VRControllerState_t& gs = gunHand == 1 ? rightTrackedRemoteStateNew : leftTrackedRemoteStateNew;
++						grip = (gs.ulButtonPressed & ButtonMaskFromId(openvr::vr::k_EButton_Grip)) != 0;
++						const bool in = evpz::Inside(inHip, handM, vr_hip_reach);
++						if (in && !inHip && vr_hip_swap && vrSystem != nullptr)
++							vrSystem->TriggerHapticPulse(vrSystem->GetTrackedDeviceIndexForControllerRole(gunHand == 1 ? ETrackedControllerRole::ETrackedControllerRole_TrackedControllerRole_RightHand : ETrackedControllerRole::ETrackedControllerRole_TrackedControllerRole_LeftHand), 0, 2500);		// a tick: the hand is at the hip
++						inHip = in;
++						if (vr_hip_swap && inHip && grip && !gripWas && weaponBefore != nullptr && player->PendingWeapon == WP_NOCHANGE)
++						{
++							AActor* back = player->mo->FindInventory(weaponBefore);
++							if (back != nullptr && back != ready)
++							{
++								player->PendingWeapon = back;
++								evpHipSwaps++;
++								Printf("Hip: swap to %s\n", weaponBefore->TypeName.GetChars());
++							}
++						}
++					}
++					else inHip = false;
++					gripWas = grip;
++					evpSpotsJson = row("right_hip", hip, vr_hip_reach, handM);
++					if (vr_evp_spheres || openRow == "right_hip")
++						sphere(hip, vr_hip_reach, inHip ? PalEntry(255, 255, 240, 200) : PalEntry(255, 255, 176, 64));
++				}
++
++				// ---- the grip zone on the weapon ----
++				if (controllers[gunHand].active && player->ReadyWeapon != nullptr)
++				{
++					const unsigned gunNo = evp::GunNumber(player->ReadyWeapon->GetClass()->TypeName.GetChars());
++					evpz::Zone builtIn;
++					builtIn.x = 0; builtIn.y = vr_grip_zone_up; builtIn.z = vr_grip_zone_fwd; builtIn.r = vr_grip_zone_size;
++					const evpz::Zone z = evpz::Lookup(windowHere ? zoneFiles.Zones() : nullptr, gunNo, "grip", builtIn);
++					// the window's axes (+x left, z forward) into the hand's (x right, z back), tilted as the weapon is, then into the room
++					const double a = DEG2RAD((float)openvr_weaponRotate);
++					const double lx = -z.x, ly = z.y * cos(a) - (-z.z) * sin(a), lz = z.y * sin(a) + (-z.z) * cos(a);
++					const float (*m)[4] = controllers[gunHand].pose.mDeviceToAbsoluteTracking.m;
++					const double c[3] = {
++						m[0][0] * lx + m[0][1] * ly + m[0][2] * lz + m[0][3],
++						m[1][0] * lx + m[1][1] * ly + m[1][2] * lz + m[1][3],
++						m[2][0] * lx + m[2][1] * ly + m[2][2] * lz + m[2][3] };
++					double handM = -1;
++					static bool inGrip = false;
++					if (controllers[offHand].active)
++					{
++						handM = dist(c, controllers[offHand].pose.mDeviceToAbsoluteTracking.m);
++						inGrip = evpz::Inside(inGrip, handM, z.r);
++					}
++					else inGrip = false;
++					evpZonesJson = row("grip", c, z.r, handM);
++					if (vr_evp_spheres || openRow == "grip")
++						sphere(c, z.r, inGrip ? PalEntry(255, 220, 255, 220) : PalEntry(255, 64, 255, 96));
++				}
++			}
++
+ 			// What the Enhanced VR Presence window is told, four times a second and only while it is there.
+ 			if (vr_evp && evpLink.AppHere() && player != nullptr)
+ 			{
+@@ -2124,6 +2271,8 @@ namespace s3d
+ 				if (controllers[0].active) st.lhand = evp::FromMatrix(controllers[0].pose.mDeviceToAbsoluteTracking.m);
+ 				if (controllers[1].active) st.rhand = evp::FromMatrix(controllers[1].pose.mDeviceToAbsoluteTracking.m);
+ 				st.gun = openvr_rightHanded ? st.rhand : st.lhand;
++				st.zones = evpZonesJson;
++				st.spots = evpSpotsJson;
+ 				const double evpNow = I_msTimeF() / 1000.0;
+ 				evpLink.Write(evpNow, st);
+ 				EVP_BridgeFrame(evpNow, gamestate == GS_LEVEL);
+@@ -2131,8 +2280,8 @@ namespace s3d
+ 				if (vr_evp_debug && evpNow - evpSaid >= 1.0)
+ 				{
+ 					evpSaid = evpNow;
+-					Printf("EVP: fly %s, weapon '%s' (%u), state files %d (%d failed), settings offered %d (changed from the window %d), fly turn %.1f deg, head kept (%.2f %.2f %.2f) real (%.2f %.2f %.2f)\n",
+-						evpFlying ? "ON" : "off", st.gunname.c_str(), evp::GunNumber(st.gunname), evpLink.Writes(), evpLink.WriteFails(), EVP_BridgeOffered(), EVP_BridgeCarriedIn(), evpFlyYawDeg,
++					Printf("EVP: fly %s, weapon '%s' (%u), state files %d (%d failed), settings offered %d (changed from the window %d), hip swaps %d, fly turn %.1f deg, head kept (%.2f %.2f %.2f) real (%.2f %.2f %.2f)\n",
++						evpFlying ? "ON" : "off", st.gunname.c_str(), evp::GunNumber(st.gunname), evpLink.Writes(), evpLink.WriteFails(), EVP_BridgeOffered(), EVP_BridgeCarriedIn(), evpHipSwaps, evpFlyYawDeg,
+ 						st.head_kept.p[0], st.head_kept.p[1], st.head_kept.p[2], st.head_real.p[0], st.head_real.p[1], st.head_real.p[2]);
+ 				}
+ 			}

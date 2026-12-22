@@ -107,6 +107,8 @@ namespace evp
 		Pose head_kept;					// the head the game uses (while flying: as it was when fly came on)
 		Pose head_real;					// the head as the headset says (the flying camera)
 		Pose gun, rhand, lhand;			// the weapon hand's controller, the right and the left controller
+		std::string zones;				// the weapon's zones, ready as json rows ({"id":..,"w":[..],"r":..}, comma between), "" = none
+		std::string spots;				// the body's spots (the right hip), the same shape
 	};
 
 	inline std::string PoseJson(const char* key, const Pose& p)
@@ -123,7 +125,7 @@ namespace evp
 	{
 		char head[400];
 		std::snprintf(head, sizeof(head),
-			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
+			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\",\"zones\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
 			"\"hands\":true,\"lg\":false,\"mag\":0,\"dock\":0,\"zone\":\"\",",
 			GunNumber(st.gunname), Escaped(st.gunname).c_str(), st.fly ? "true" : "false");
 		std::string out = head;
@@ -133,7 +135,7 @@ namespace evp
 		out += PoseJson("gun_w", st.gun);
 		out += PoseJson("rhand_w", st.rhand);
 		out += PoseJson("lhand_w", st.lhand);
-		out += "\"zones\":[]}\n";
+		out += "\"spots\":[" + st.spots + "],\"zones\":[" + st.zones + "]}\n";
 		return out;
 	}
 

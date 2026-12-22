@@ -73,9 +73,10 @@ int main()
 	check(link.Write(2.2, st), "the state file is written while the window is there");
 	const std::string text = get(dir / "evp_state.json");
 	check(text.find("\"game\":\"ashes-2063\"") != std::string::npos && text.find("\"fly\":true") != std::string::npos
-		&& text.find("\"gunname\":\"Rev\\\"olver\"") != std::string::npos && text.find("\"tabs\":[\"freeze\",\"game\"]") != std::string::npos
+		&& text.find("\"gunname\":\"Rev\\\"olver\"") != std::string::npos && text.find("\"tabs\":[\"freeze\",\"game\",\"zones\"]") != std::string::npos
 		&& text.find("\"cam_w\":[0.1000,1.6000,-0.2000,") != std::string::npos && text.find("\"hmd_room\":[") != std::string::npos
 		&& text.find("\"rhand_w\":[") != std::string::npos && text.find("\"lhand_w\"") == std::string::npos
+		&& text.find("\"spots\":[],\"zones\":[]}") != std::string::npos
 		&& text.back() == '\n' && text[text.size() - 2] == '}',
 		"the state file: the game, fly, the weapon's name with its quote escaped, the tabs, the head twice, the right hand, no left hand when there is none");
 	check(!link.Write(2.3, st) && link.Write(2.5, st) && link.Writes() == 2, "written four times a second, not more");

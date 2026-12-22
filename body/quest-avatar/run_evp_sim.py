@@ -2,6 +2,7 @@
 
     python run_evp_sim.py            -> the engine's half alone (this script plays the window's part), then the real window
     python run_evp_sim.py noapp      -> without starting the real window
+    python run_evp_sim.py zones      -> also the zone spheres, the grip zone and the right hip's weapon swap (ASH-065)
 What it checks, in order:
   1. the state file: nothing written before the window's file is there, then four a second, with the weapon's name
   2. the fly camera: with FLY on the head is moved 50 cm and turned 40 degrees; the body pack's own debug line (the arm's
@@ -32,6 +33,33 @@ EVP_REPO = os.path.join(HERE, "..", "..", "..", "enhanced-vr-presence")
 EYE = B.EYE
 HANDS = ((0.20, 1.20, -0.40), (-0.20, 1.20, -0.40))
 
+ZONES_ZS = '''version "4.12"
+// A TEST helper, never shipped: nobody hurts the pretend player, and it is handed a second weapon two seconds in,
+// so the hip has a "weapon used before" to swap to.
+class AvatarSimHandler : EventHandler
+{
+	override void WorldTick()
+	{
+		PlayerPawn p = players[consoleplayer].mo;
+		if (!p) return;
+		if (Level.maptime == 2) p.player.cheats |= CF_NOTARGET | CF_GODMODE;
+		if (Level.maptime != 70) return;
+		Weapon other = null;
+		for (Inventory i = p.Inv; i; i = i.Inv) { let w = Weapon(i); if (w && w != p.player.ReadyWeapon) { other = w; break; } }
+		for (int k = 0; !other && k < AllActorClasses.Size(); k++)
+		{
+			let c = (class<Weapon>)(AllActorClasses[k]);
+			if (!c || c == "Weapon" || (p.player.ReadyWeapon && c == p.player.ReadyWeapon.GetClass())) continue;
+			if (!GetDefaultByType(c).FindState("Ready")) continue;
+			p.GiveInventory(c, 1);
+			other = Weapon(p.FindInventory(c));
+		}
+		if (other) { Console.Printf("SIM: second weapon %s", other.GetClassName()); p.player.PendingWeapon = other; }
+		else Console.Printf("SIM: no second weapon found");
+	}
+}
+'''
+
 
 class Window(threading.Thread):
     """Plays the window's part: evp.json rewritten three times a second with the fly switch as it stands."""
@@ -40,6 +68,8 @@ class Window(threading.Thread):
         self.path = os.path.join(folder, "evp.json")
         self.fly = False
         self.on = False
+        self.open_key = None          # zones_open.json: the row whose sphere is asked for (None = the file is not written)
+        self.folder = folder
         self.stop = False
 
     def run(self):
@@ -50,6 +80,12 @@ class Window(threading.Thread):
                         f.write('{"puppet":false,"fly":%s,"lg":false,"move":"","zone":"","step":0}' % ("true" if self.fly else "false"))
                 except OSError:
                     pass
+                if self.open_key is not None:
+                    try:
+                        with open(os.path.join(self.folder, "zones_open.json"), "w") as f:
+                            f.write('{ "key": "%s", "t": %d }' % (self.open_key, int(time.time())))
+                    except OSError:
+                        pass
             time.sleep(0.3)
 
 
@@ -102,8 +138,83 @@ def body_line(path):
     return m.group(0) if m else got[0]
 
 
+def read_state(state):
+    for _ in range(5):
+        try:
+            return json.load(open(state))
+        except (OSError, ValueError):
+            time.sleep(0.1)
+    return {}
+
+
+def zones_check(win, evp_dir, state, console, h, out, proc, res):
+    """5. zone spheres, the grip zone, the right hip's swap."""
+    z = {}
+    B.hands(*HANDS)
+    B.head(EYE, 0, -30)
+    win.open_key = "grip"
+    time.sleep(2.0)
+    st = read_state(state)
+    z["second_weapon"] = last_lines(console, "SIM: ", 1)
+    z["gun_at_start"] = st.get("gunname")
+    z["grip_row"] = st.get("zones")
+    z["hip_row"] = st.get("spots")
+    B.mirror_shot(h, os.path.join(out, "5-grip-sphere.png"))
+    with open(os.path.join(evp_dir, "zones.json"), "w") as f:
+        f.write('{"default": {"grip": {"x": 0.0, "y": 0.05, "z": 0.40, "r": 0.16}}}')
+    time.sleep(1.5)
+    z["grip_row_from_file"] = read_state(state).get("zones")
+    B.mirror_shot(h, os.path.join(out, "6-grip-sphere-from-file.png"))
+    os.remove(os.path.join(evp_dir, "zones.json"))
+    time.sleep(1.0)
+    z["grip_row_file_gone"] = read_state(state).get("zones")
+    print("5. grip zone:", z["grip_row"], "| from zones.json:", z["grip_row_from_file"], "| file gone:", z["grip_row_file_gone"])
+
+    win.open_key = "right_hip"
+    B.head(EYE, 0, -70)
+    time.sleep(2.0)
+    B.mirror_shot(h, os.path.join(out, "7-hip-sphere.png"))
+    hip = (read_state(state).get("spots") or [{}])[0].get("w")
+    print("   hip spot:", hip, "| second weapon:", z["second_weapon"], "| in hand:", z["gun_at_start"])
+    if hip:
+        local = B.turned(tuple(hip), -B.FACE)            # the room place as B.hands wants it (it turns it back by FACE)
+        swaps = []
+        for press in range(2):
+            B.hands(local, HANDS[1], squeeze=0.0)
+            time.sleep(1.2)
+            st = read_state(state)
+            dist = (st.get("spots") or [{}])[0].get("hand_m")
+            B.hands(local, HANDS[1], squeeze=1.0)
+            time.sleep(2.5)
+            st2 = read_state(state)
+            swaps.append({"hand_m": dist, "before": st.get("gunname"), "after": st2.get("gunname")})
+            if press == 0:
+                B.mirror_shot(h, os.path.join(out, "8-hand-at-hip.png"))
+            B.hands(local, HANDS[1], squeeze=0.0)
+            time.sleep(0.8)
+        z["swaps"] = swaps
+        z["log"] = last_lines(console, "Hip: swap", 4)
+        print("   swaps:", json.dumps(swaps), "| log:", z["log"])
+    # away from the hip, a grip press must NOT swap
+    B.hands(*HANDS, squeeze=0.0)
+    time.sleep(1.0)
+    before = read_state(state).get("gunname")
+    B.hands(*HANDS, squeeze=1.0)
+    time.sleep(2.0)
+    z["press_away_from_hip"] = {"before": before, "after": read_state(state).get("gunname")}
+    B.hands(*HANDS, squeeze=0.0)
+    print("   a grip press away from the hip:", z["press_away_from_hip"])
+    win.open_key = ""
+    B.head(EYE, 0, -30)
+    time.sleep(1.5)
+    B.mirror_shot(h, os.path.join(out, "9-no-row-open.png"))
+    res["zones"] = z
+
+
 def main():
-    with_app = not (len(sys.argv) > 1 and sys.argv[1] == "noapp")
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    with_app = mode != "noapp"
+    zones = mode == "zones"
     out = os.path.join(HERE, "build", "sim-evp")
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
@@ -119,7 +230,7 @@ def main():
     shutil.rmtree(evp_dir, ignore_errors=True)          # so "the engine makes the folder" is part of the check
     simpack = os.path.join(HERE, "build", "avatarsim.pk3")
     with zipfile.ZipFile(simpack, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("zscript.txt", A.SIM_PACK_ZS)
+        z.writestr("zscript.txt", ZONES_ZS if zones else A.SIM_PACK_ZS)
         z.writestr("mapinfo.txt", 'GameInfo\n{\n\tAddEventHandlers = "AvatarSimHandler"\n}\n')
     files = [os.path.join(B.RES, n) for n in ("AshesSAMenu.pk3", "lightmodepatch.pk3", "Ashes2063Enriched2_23.pk3",
                                                 "Ashes2063EnrichedFDPatch.pk3")]
@@ -249,6 +360,9 @@ def main():
             if "EVP: fly" not in l:
                 print("   LOG:", l[:200])
 
+        if zones:
+            zones_check(win, evp_dir, state, console, h, out, proc, res)
+
         # 4. the real window
         win.stop = True
         if with_app:
@@ -262,6 +376,10 @@ def main():
             if front_before and ctypes.windll.user32.GetForegroundWindow() != front_before:
                 B.g.fg(front_before)
             t = subprocess.run([sys.executable, os.path.join(EVP_REPO, "tools", "texts.py"), "Ashes"], capture_output=True, text=True)
+            if zones:
+                t2 = subprocess.run([sys.executable, os.path.join(EVP_REPO, "tools", "texts.py"), "grip"], capture_output=True, text=True)
+                res["app_grip_texts"] = t2.stdout.strip()[:600]
+                print("   the window's texts with 'grip':", res["app_grip_texts"])
             res["app_status"] = (t.stdout.strip() or t.stderr.strip())[:400]
             print("4. the window says:", res["app_status"])
             try:

@@ -21,6 +21,14 @@ THIS repo and how to check it.
   console's own road on the game's thread. Patch: `gzdoomvr-evp-bridge.patch` (on top of the link's).
   `[compile-verified 2026-12-22]`
 
+- `evp_zones.h` (the shipped copy), `evp_zones_test.cpp`, `run_evp_zones_test.bat` (25 checks): the window's zone
+  files, the lookup rule, the body's turn. In the headset code: the weapon's grip zone (place and size from
+  `zones.json`, told back in the state file, not yet wired to the two-handed hold), zone spheres drawn with the
+  map's particles (the window's open row, or all with `vr_evp_spheres`), and the right hip (ASH-065): the weapon
+  hand in it with a grip press swaps to the weapon used before this one; `vr_hip_swap`, `vr_hip_right / _down /
+  _fwd / _reach / _slack`. Patch: `gzdoomvr-evp-zones-hip.patch` (on top of the bridge's).
+  `[compile-verified 2026-12-22]`, not run.
+
 ## How the fly camera works here
 
 Every frame the engine asks the headset for all poses in one call. While `fly` is on, the head as it was when flying
