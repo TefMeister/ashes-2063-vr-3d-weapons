@@ -1,0 +1,438 @@
+diff --git a/src/common/audio/sound/s_soundinternal.h b/src/common/audio/sound/s_soundinternal.h
+index 1d007fa..654cc81 100644
+--- a/src/common/audio/sound/s_soundinternal.h
++++ b/src/common/audio/sound/s_soundinternal.h
+@@ -150,6 +150,7 @@ enum EChannel
+ 	CHAN_ITEM = 3,
+ 	CHAN_BODY = 4,
+ 	CHAN_5 = 5,
++	CHAN_OFFWEAPON = 5,	// QuestZDoom compatibility: the off-hand weapon's channel
+ 	CHAN_6 = 6,
+ 	CHAN_7 = 7,
+ };
+diff --git a/src/d_event.h b/src/d_event.h
+index 409dcb6..543af79 100644
+--- a/src/d_event.h
++++ b/src/d_event.h
+@@ -68,6 +68,9 @@ typedef enum
+ 	BT_USER2		= 1<<22,
+ 	BT_USER3		= 1<<23,
+ 	BT_USER4		= 1<<24,
++	BT_OFFHANDATTACK	= 1<<26,	// QuestZDoom compatibility (2026-10-29)
++	BT_OFFHANDALTATTACK	= 1<<27,
++	BT_OFFHANDRELOAD	= 1<<28,
+ 
+ 	BT_RUN			= 1<<25,
+ } buttoncode_t;
+diff --git a/src/gamedata/a_weapons.h b/src/gamedata/a_weapons.h
+index 3de18cf..3a6cb79 100644
+--- a/src/gamedata/a_weapons.h
++++ b/src/gamedata/a_weapons.h
+@@ -159,5 +159,10 @@ enum
+ 	WIF_NODEATHINPUT =		0x00020000, // The weapon cannot be fired/reloaded/whatever when the player is dead
+ 	WIF_CHEATNOTWEAPON	=	0x00040000,	// Give cheat considers this not a weapon (used by Sigil)
+ 	WIF_NOAUTOSWITCHTO =	0x00080000, // cannot be switched to when autoswitching weapons.
++	// QuestZDoom compatibility (2026-10-29)
++	WIF_OFFHANDWEAPON =		0x00100000, // weapon is an offhand weapon
++	WIF_NOHANDSWITCH =		0x00200000, // weapon cannot be moved from one hand to another
++	WIF_TWOHANDED =			0x00400000, // two handed weapon
++	WIF_NO_AUTO_REVERSE =	0x00800000, // prevent auto reverse of model and sprite when switching to offhand
+ };
+ 
+diff --git a/src/playsim/actor.h b/src/playsim/actor.h
+index 120bc52..8892d96 100644
+--- a/src/playsim/actor.h
++++ b/src/playsim/actor.h
+@@ -1661,13 +1661,15 @@ public:
+ 	int BodyPart;		// set by a mod on any actor: draw it as that part of the player's body (body_rig.h: 1 torso .. 10 shin R), every rendered frame
+ 	bool TwoHandedAim;	// set by a mod on the PLAYER: aim shots from the weapon hand THROUGH the off hand
+ 	bool OffhandValid;
++	DVector3 HmdPosition;	// QuestZDoom compatibility: the headset in metres in the play space (x, y = up from the floor, z)
+ 	DVector3 OffhandPos;
+-	DVector3 OffhandDir;
++	DVector3 OffhandForward;	// where the off hand points (was OffhandDir; that name is QuestZDoom's function now)
+ 	DAngle   OffhandAngle;
+ 	DAngle   OffhandPitch;
+ 	DAngle   OffhandRoll;
+ 
+ 	DVector3 (*AttackDir)(AActor* actor, DAngle yaw, DAngle pitch);
++	DVector3 (*OffhandDir)(AActor* actor, DAngle yaw, DAngle pitch) = nullptr;	// QuestZDoom compatibility
+ };
+ 
+ class FActorIterator
+diff --git a/src/playsim/d_player.h b/src/playsim/d_player.h
+index a717bb4..2300d5f 100644
+--- a/src/playsim/d_player.h
++++ b/src/playsim/d_player.h
+@@ -147,6 +147,20 @@ enum
+ 	WF_USER2OK			= 1 << 9,
+ 	WF_USER3OK			= 1 << 10,
+ 	WF_USER4OK			= 1 << 11,
++	// QuestZDoom's off-hand weapon states, same values, for mods written for it (2026-10-29, quest-compat)
++	WF_OFFHANDREADY			= 1 << 12,
++	WF_OFFHANDBOBBING		= 1 << 13,
++	WF_OFFHANDREADYALT		= 1 << 14,
++	WF_OFFHANDSWITCHOK		= 1 << 15,
++	WF_OFFHANDDISABLESWITCH	= 1 << 16,
++	WF_OFFHANDRELOADOK		= 1 << 17,
++	WF_OFFHANDZOOMOK		= 1 << 18,
++	WF_OFFHANDREFIRESWITCHOK = 1 << 19,
++	WF_OFFHANDUSER1OK		= 1 << 20,
++	WF_OFFHANDUSER2OK		= 1 << 21,
++	WF_OFFHANDUSER3OK		= 1 << 22,
++	WF_OFFHANDUSER4OK		= 1 << 23,
++	WF_TWOHANDSTABILIZED	= 1 << 24,
+ };
+ 
+ // The VM cannot deal with this as an invalid pointer because it performs a read barrier on every object pointer read.
+@@ -347,6 +361,7 @@ public:
+ 
+ 
+ 	bool		attackdown = false;
++	bool		ohattackdown = false;	// QuestZDoom compatibility: off-hand fire held
+ 	bool		usedown = false;
+ 	uint32_t	oldbuttons = false;
+ 	int			health = 0;					// only used between levels, mo->health
+@@ -360,9 +375,10 @@ public:
+ 	int			lastkilltime = 0;			// [RH] For multikills
+ 	uint8_t		multicount = 0;
+ 	uint8_t		spreecount = 0;				// [RH] Keep track of killing sprees
+-	uint16_t	WeaponState = 0;
++	uint32_t	WeaponState = 0;	// 32 bits: QuestZDoom's off-hand flags go past 16
+ 
+ 	AActor	   *ReadyWeapon = nullptr;
++	AActor	   *OffhandWeapon = nullptr;	// QuestZDoom compatibility: the weapon in the off hand
+ 	AActor	   *PendingWeapon = nullptr;			// WP_NOCHANGE if not changing
+ 	TObjPtr<DPSprite*> psprites = MakeObjPtr<DPSprite*>(nullptr); // view sprites (gun, etc)
+ 
+@@ -389,6 +405,7 @@ public:
+ 	int			MorphStyle = 0;				// which effects to apply for this player instance when morphed
+ 	PClassActor *MorphExitFlash = nullptr;		// flash to apply when demorphing (cache of value given to MorphPlayer)
+ 	TObjPtr<AActor*>	PremorphWeapon = MakeObjPtr<AActor*>(nullptr);		// ready weapon before morphing
++	TObjPtr<AActor*>	PremorphWeaponOffhand = MakeObjPtr<AActor*>(nullptr);	// off-hand weapon before morphing
+ 	int			chickenPeck = 0;			// chicken peck countdown
+ 	int			jumpTics = 0;				// delay the next jump for a moment
+ 	bool		onground = 0;				// Identifies if this player is on the ground or other object
+@@ -406,6 +423,7 @@ public:
+ 
+ 	bool		settings_controller = false;	// Player can control game settings.
+ 	int8_t		crouching = 0;
++	bool		PlayInVR = false;	// QuestZDoom compatibility: the headset view is on (2026-10-29)
+ 	int8_t		crouchdir = 0;
+ 
+ 	//Added by MC:
+diff --git a/src/playsim/p_actionfunctions.cpp b/src/playsim/p_actionfunctions.cpp
+index d90aff6..f820b55 100644
+--- a/src/playsim/p_actionfunctions.cpp
++++ b/src/playsim/p_actionfunctions.cpp
+@@ -5726,4 +5726,17 @@ DEFINE_ACTION_FUNCTION(AActor, AttackDir)
+ 	PARAM_ANGLE(pitch);
+ 	DVector3 dir = self->AttackDir(source, yaw, pitch);
+ 	ACTION_RETURN_VEC3(DVector3(dir.Angle().Degrees(), dir.Pitch().Degrees(), 0.));
+-}
+\ No newline at end of file
++}
++
++// QuestZDoom compatibility (2026-10-29): the off hand's version of AttackDir. Returns angle and pitch, like AttackDir.
++DEFINE_ACTION_FUNCTION(AActor, OffhandDir)
++{
++	PARAM_SELF_STRUCT_PROLOGUE(AActor);
++	PARAM_OBJECT_NOT_NULL(source, AActor);
++	PARAM_ANGLE(yaw);
++	PARAM_ANGLE(pitch);
++	if (self->OffhandDir == nullptr)		// not in VR: the actor's own aim
++		ACTION_RETURN_VEC3(DVector3(yaw.Degrees(), pitch.Degrees(), 0.));
++	DVector3 dir = self->OffhandDir(source, yaw, pitch);
++	ACTION_RETURN_VEC3(DVector3(dir.Angle().Degrees(), dir.Pitch().Degrees(), 0.));
++}
+diff --git a/src/playsim/p_user.cpp b/src/playsim/p_user.cpp
+index a326620..f50b98b 100644
+--- a/src/playsim/p_user.cpp
++++ b/src/playsim/p_user.cpp
+@@ -290,6 +290,7 @@ void player_t::CopyFrom(player_t &p, bool copyPSP)
+ 	centering = p.centering;
+ 	turnticks = p.turnticks;
+ 	attackdown = p.attackdown;
++	ohattackdown = p.ohattackdown;
+ 	usedown = p.usedown;
+ 	oldbuttons = p.oldbuttons;
+ 	health = p.health;
+@@ -302,6 +303,7 @@ void player_t::CopyFrom(player_t &p, bool copyPSP)
+ 	spreecount = p.spreecount;
+ 	WeaponState = p.WeaponState;
+ 	ReadyWeapon = p.ReadyWeapon;
++	OffhandWeapon = p.OffhandWeapon;
+ 	PendingWeapon = p.PendingWeapon;
+ 	cheats = p.cheats;
+ 	timefreezer = p.timefreezer;
+@@ -329,6 +331,7 @@ void player_t::CopyFrom(player_t &p, bool copyPSP)
+ 	MorphStyle = p.MorphStyle;
+ 	MorphExitFlash = p.MorphExitFlash;
+ 	PremorphWeapon = p.PremorphWeapon;
++	PremorphWeaponOffhand = p.PremorphWeaponOffhand;
+ 	chickenPeck = p.chickenPeck;
+ 	jumpTics = p.jumpTics;
+ 	onground = p.onground;
+@@ -375,10 +378,12 @@ size_t player_t::PropagateMark()
+ 	GC::Mark(camera);
+ 	GC::Mark(Bot);
+ 	GC::Mark(ReadyWeapon);
++	GC::Mark(OffhandWeapon);
+ 	GC::Mark(ConversationNPC);
+ 	GC::Mark(ConversationPC);
+ 	GC::Mark(MUSINFOactor);
+ 	GC::Mark(PremorphWeapon);
++	GC::Mark(PremorphWeaponOffhand);
+ 	GC::Mark(psprites);
+ 	if (PendingWeapon != WP_NOCHANGE)
+ 	{
+@@ -1723,6 +1728,7 @@ void player_t::Serialize(FSerializer &arc)
+ 		("multicount", multicount)
+ 		("lastkilltime", lastkilltime)
+ 		("readyweapon", ReadyWeapon)
++		("offhandweapon", OffhandWeapon)
+ 		("pendingweapon", PendingWeapon)
+ 		("cheats", cheats)
+ 		("refire", refire)
+@@ -1744,6 +1750,7 @@ void player_t::Serialize(FSerializer &arc)
+ 		("morphstyle", MorphStyle)
+ 		("morphexitflash", MorphExitFlash)
+ 		("premorphweapon", PremorphWeapon)
++		("premorphweaponoffhand", PremorphWeaponOffhand)
+ 		("chickenpeck", chickenPeck)
+ 		("jumptics", jumpTics)
+ 		("respawntime", respawn_time)
+@@ -1828,6 +1835,7 @@ DEFINE_FIELD_X(PlayerInfo, player_t, Vel)
+ DEFINE_FIELD_X(PlayerInfo, player_t, centering)
+ DEFINE_FIELD_X(PlayerInfo, player_t, turnticks)
+ DEFINE_FIELD_X(PlayerInfo, player_t, attackdown)
++DEFINE_FIELD_X(PlayerInfo, player_t, ohattackdown)
+ DEFINE_FIELD_X(PlayerInfo, player_t, usedown)
+ DEFINE_FIELD_X(PlayerInfo, player_t, oldbuttons)
+ DEFINE_FIELD_X(PlayerInfo, player_t, health)
+@@ -1840,6 +1848,7 @@ DEFINE_FIELD_X(PlayerInfo, player_t, multicount)
+ DEFINE_FIELD_X(PlayerInfo, player_t, spreecount)
+ DEFINE_FIELD_X(PlayerInfo, player_t, WeaponState)
+ DEFINE_FIELD_X(PlayerInfo, player_t, ReadyWeapon)
++DEFINE_FIELD_X(PlayerInfo, player_t, OffhandWeapon)
+ DEFINE_FIELD_X(PlayerInfo, player_t, PendingWeapon)
+ DEFINE_FIELD_X(PlayerInfo, player_t, psprites)
+ DEFINE_FIELD_X(PlayerInfo, player_t, cheats)
+@@ -1868,6 +1877,7 @@ DEFINE_FIELD_X(PlayerInfo, player_t, MorphedPlayerClass)
+ DEFINE_FIELD_X(PlayerInfo, player_t, MorphStyle)
+ DEFINE_FIELD_X(PlayerInfo, player_t, MorphExitFlash)
+ DEFINE_FIELD_X(PlayerInfo, player_t, PremorphWeapon)
++DEFINE_FIELD_X(PlayerInfo, player_t, PremorphWeaponOffhand)
+ DEFINE_FIELD_X(PlayerInfo, player_t, chickenPeck)
+ DEFINE_FIELD_X(PlayerInfo, player_t, jumpTics)
+ DEFINE_FIELD_X(PlayerInfo, player_t, onground)
+@@ -1879,6 +1889,7 @@ DEFINE_FIELD_X(PlayerInfo, player_t, MUSINFOactor)
+ DEFINE_FIELD_X(PlayerInfo, player_t, MUSINFOtics)
+ DEFINE_FIELD_X(PlayerInfo, player_t, settings_controller)
+ DEFINE_FIELD_X(PlayerInfo, player_t, crouching)
++DEFINE_FIELD_X(PlayerInfo, player_t, PlayInVR)
+ DEFINE_FIELD_X(PlayerInfo, player_t, crouchdir)
+ DEFINE_FIELD_X(PlayerInfo, player_t, Bot)
+ DEFINE_FIELD_X(PlayerInfo, player_t, BlendR)
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
+index 2ce6563..e78ff2a 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.cpp
++++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
+@@ -1506,6 +1506,31 @@ namespace s3d
+ 		return dir;
+ 	}
+ 
++	// QuestZDoom's OffhandDir() for mods (2026-10-29, quest-compat): MapAttackDir's maths on the off hand's pose, with
++	// the same pointing convention the off-hand fields use. No off hand tracked: the actor's own aim.
++	static DVector3 MapOffhandDir(AActor* actor, DAngle yaw, DAngle pitch)
++	{
++		LSMatrix44 mat;
++		auto vrmode = VRMode::GetVRMode(true);
++		if (!vrmode->GetHandTransform(openvr_rightHanded ? 0 : 1, &mat))
++		{
++			double pc = pitch.Cos();
++			return { pc * yaw.Cos(), pc * yaw.Sin(), -pitch.Sin() };
++		}
++		mat.rotate(openvr_weaponRotate, 1, 0, 0);
++
++		yaw -= actor->Angles.Yaw;
++		pitch -= actor->Angles.Pitch;
++		double pc = pitch.Cos();
++		LSVec3 local = { (float)(pc * yaw.Cos()), (float)(pc * yaw.Sin()), (float)(-pitch.Sin()), 0.0f };
++
++		DVector3 dir;
++		dir.X = local.x * -mat[2][0] + local.y * -mat[0][0] + local.z * -mat[1][0];
++		dir.Y = local.x * -mat[2][2] + local.y * -mat[0][2] + local.z * -mat[1][2];
++		dir.Z = local.x * -mat[2][1] + local.y * -mat[0][1] + local.z * -mat[1][1];
++		dir.MakeUnit();
++		return dir;
++	}
+ 
+ 
+ 	/* virtual */
+@@ -2043,6 +2068,9 @@ namespace s3d
+ 
+ 
+ 					player->mo->AttackDir = MapAttackDir;
++					player->mo->OffhandDir = MapOffhandDir;	// QuestZDoom compatibility
++					player->PlayInVR = true;
++					player->mo->HmdPosition = DVector3(hmdPose.m[0][3], hmdPose.m[1][3] - vr_floor_offset, hmdPose.m[2][3]);	// QuestZDoom compatibility
+ 
+ 					vec3_t weaponangles;
+ 					int hand = openvr_rightHanded ? 1 : 0;
+@@ -2059,7 +2087,7 @@ namespace s3d
+ 					player->mo->AttackRoll = DAngle::fromDeg(weaponangles[ROLL]);
+ 
+ 				}
+-				// Off hand, for mods (ZScript: OffhandValid, OffhandPos, OffhandDir, OffhandAngle/Pitch/Roll)
++				// Off hand, for mods (ZScript: OffhandValid, OffhandPos, OffhandForward, OffhandAngle/Pitch/Roll; OffhandDir() is QuestZDoom's function)
+ 				{
+ 					LSMatrix44 off;
+ 					int offhand = openvr_rightHanded ? 0 : 1;
+@@ -2070,7 +2098,7 @@ namespace s3d
+ 						player->mo->OffhandPos = DVector3(off[3][0], off[3][2], off[3][1]);
+ 						DVector3 dir(-off[2][0], -off[2][2], -off[2][1]);
+ 						dir.MakeUnit();
+-						player->mo->OffhandDir = dir;
++						player->mo->OffhandForward = dir;
+ 						player->mo->OffhandAngle = dir.Angle();
+ 						player->mo->OffhandPitch = -DAngle::fromRad(asin(clamp(dir.Z, -1.0, 1.0)));
+ 						HmdVector3d_t e = eulerAnglesFromMatrix(controllers[offhand].pose.mDeviceToAbsoluteTracking);
+diff --git a/src/scripting/vmthunks_actors.cpp b/src/scripting/vmthunks_actors.cpp
+index f1abe4b..aa91940 100644
+--- a/src/scripting/vmthunks_actors.cpp
++++ b/src/scripting/vmthunks_actors.cpp
+@@ -2143,8 +2143,9 @@ DEFINE_FIELD(AActor, FollowOffhand)
+ DEFINE_FIELD(AActor, BodyPart)
+ DEFINE_FIELD(AActor, TwoHandedAim)
+ DEFINE_FIELD(AActor, OffhandValid)
++DEFINE_FIELD(AActor, HmdPosition)
+ DEFINE_FIELD(AActor, OffhandPos)
+-DEFINE_FIELD(AActor, OffhandDir)
++DEFINE_FIELD(AActor, OffhandForward)
+ DEFINE_FIELD(AActor, OffhandAngle)
+ DEFINE_FIELD(AActor, OffhandPitch)
+ DEFINE_FIELD(AActor, OffhandRoll)
+diff --git a/wadsrc/static/zscript/actors/actor.zs b/wadsrc/static/zscript/actors/actor.zs
+index fb9ff5b..fd133f7 100644
+--- a/wadsrc/static/zscript/actors/actor.zs
++++ b/wadsrc/static/zscript/actors/actor.zs
+@@ -876,13 +876,15 @@ class Actor : Thinker native
+ 	native int BodyPart;	// 1 torso, 2 hips, 3 upper arm L, 4 forearm L, 5 upper arm R, 6 forearm R, 7 thigh L, 8 shin L, 9 thigh R, 10 shin R
+ 	native bool TwoHandedAim;
+ 	native readonly bool OffhandValid;
++	native readonly vector3 HmdPosition;	// QuestZDoom's: the headset in metres, y up from the floor
+ 	native readonly vector3 OffhandPos;
+-	native readonly vector3 OffhandDir;
++	native readonly vector3 OffhandForward;
+ 	native readonly double OffhandAngle;
+ 	native readonly double OffhandPitch;
+ 	native readonly double OffhandRoll;
+ 
+ 	native vector3 AttackDir(Actor actor, double angle, double pitch);
++	native vector3 OffhandDir(Actor actor, double angle, double pitch);	// QuestZDoom compatibility
+ 
+ 	clearscope double PitchTo(Actor target, double zOfs = 0, double targZOfs = 0, bool absolute = false) const
+ 	{
+diff --git a/wadsrc/static/zscript/actors/inventory/weapons.zs b/wadsrc/static/zscript/actors/inventory/weapons.zs
+index 66a7f89..1812d27 100644
+--- a/wadsrc/static/zscript/actors/inventory/weapons.zs
++++ b/wadsrc/static/zscript/actors/inventory/weapons.zs
+@@ -93,6 +93,11 @@ class Weapon : StateProvider
+ 	flagdef NoDeathInput: WeaponFlags, 17;		// The weapon cannot be fired/reloaded/whatever when the player is dead
+ 	flagdef CheatNotWeapon: WeaponFlags, 18;	// Give cheat considers this not a weapon (used by Sigil)
+ 	flagdef NoAutoSwitchTo : WeaponFlags, 19;	// do not auto switch to this weapon ever!
++	// QuestZDoom compatibility (2026-10-29)
++	flagdef OffhandWeapon: WeaponFlags, 20;		// weapon is an offhand weapon
++	flagdef NoHandSwitch: WeaponFlags, 21;		// weapon cannot be moved from one hand to another
++	flagdef TwoHanded: WeaponFlags, 22;			// two handed weapon
++	flagdef No_Auto_Reverse: WeaponFlags, 23;	// no auto reverse of model and sprite in the offhand
+ 
+ 	// no-op flags
+ 	flagdef NoLMS: none, 0;
+diff --git a/wadsrc/static/zscript/actors/player/player.zs b/wadsrc/static/zscript/actors/player/player.zs
+index 2bc06d8..b151673 100644
+--- a/wadsrc/static/zscript/actors/player/player.zs
++++ b/wadsrc/static/zscript/actors/player/player.zs
+@@ -2800,6 +2800,7 @@ struct PlayerInfo native play	// self is what internally is known as player_t
+ 	native bool centering;
+ 	native uint8 turnticks;
+ 	native bool attackdown;
++	native bool ohattackdown;	// QuestZDoom compatibility
+ 	native bool usedown;
+ 	native uint oldbuttons;
+ 	native int health;
+@@ -2810,8 +2811,9 @@ struct PlayerInfo native play	// self is what internally is known as player_t
+ 	native int lastkilltime;
+ 	native uint8 multicount;
+ 	native uint8 spreecount;
+-	native uint16 WeaponState;
++	native uint WeaponState;
+ 	native Weapon ReadyWeapon;
++	native Weapon OffhandWeapon;	// QuestZDoom compatibility
+ 	native Weapon PendingWeapon;
+ 	native PSprite psprites;
+ 	native int cheats;
+@@ -2840,6 +2842,7 @@ struct PlayerInfo native play	// self is what internally is known as player_t
+ 	native int MorphStyle;
+ 	native Class<Actor> MorphExitFlash;
+ 	native Weapon PremorphWeapon;
++	native Weapon PremorphWeaponOffhand;	// QuestZDoom compatibility
+ 	native int chickenPeck;
+ 	native int jumpTics;
+ 	native bool onground;
+@@ -2851,6 +2854,7 @@ struct PlayerInfo native play	// self is what internally is known as player_t
+ 	native int8 MUSINFOtics;
+ 	native bool settings_controller;
+ 	native int8 crouching;
++	native readonly bool PlayInVR;	// QuestZDoom compatibility: the headset view is on
+ 	native int8 crouchdir;
+ 	native Bot bot;
+ 	native float BlendR;
+diff --git a/wadsrc/static/zscript/constants.zs b/wadsrc/static/zscript/constants.zs
+index 5fcebf6..56b4a1b 100644
+--- a/wadsrc/static/zscript/constants.zs
++++ b/wadsrc/static/zscript/constants.zs
+@@ -853,6 +853,9 @@ enum EButtons
+ 	BT_USER2		= 1<<22,
+ 	BT_USER3		= 1<<23,
+ 	BT_USER4		= 1<<24,
++	BT_OFFHANDATTACK	= 1<<26,	// QuestZDoom compatibility (2026-10-29)
++	BT_OFFHANDALTATTACK	= 1<<27,
++	BT_OFFHANDRELOAD	= 1<<28,
+ 
+ 	BT_RUN			= 1<<25,
+ };
+@@ -1204,6 +1207,20 @@ enum EWeaponState
+ 	WF_USER2OK			= 1 << 9,
+ 	WF_USER3OK			= 1 << 10,
+ 	WF_USER4OK			= 1 << 11,
++	// QuestZDoom's off-hand weapon states, same values, for mods written for it (2026-10-29, quest-compat)
++	WF_OFFHANDREADY			= 1 << 12,
++	WF_OFFHANDBOBBING		= 1 << 13,
++	WF_OFFHANDREADYALT		= 1 << 14,
++	WF_OFFHANDSWITCHOK		= 1 << 15,
++	WF_OFFHANDDISABLESWITCH	= 1 << 16,
++	WF_OFFHANDRELOADOK		= 1 << 17,
++	WF_OFFHANDZOOMOK		= 1 << 18,
++	WF_OFFHANDREFIRESWITCHOK = 1 << 19,
++	WF_OFFHANDUSER1OK		= 1 << 20,
++	WF_OFFHANDUSER2OK		= 1 << 21,
++	WF_OFFHANDUSER3OK		= 1 << 22,
++	WF_OFFHANDUSER4OK		= 1 << 23,
++	WF_TWOHANDSTABILIZED	= 1 << 24,
+ };
+ 
+ // these flags are for filtering actor visibility based on certain conditions of the renderer's feature support.
+diff --git a/wadsrc/static/zscript/engine/base.zs b/wadsrc/static/zscript/engine/base.zs
+index 18fe1b3..a164c67 100644
+--- a/wadsrc/static/zscript/engine/base.zs
++++ b/wadsrc/static/zscript/engine/base.zs
+@@ -9,6 +9,7 @@ enum ESoundFlags
+ 	CHAN_ITEM = 3,
+ 	CHAN_BODY = 4,
+ 	CHAN_5 = 5,
++	CHAN_OFFWEAPON = 5,	// QuestZDoom compatibility: the off-hand weapon's channel
+ 	CHAN_6 = 6,
+ 	CHAN_7 = 7,
+ 	

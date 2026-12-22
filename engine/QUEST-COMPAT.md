@@ -66,3 +66,28 @@ own pk3s, as he ships them.
   (`LAF_/ALF_/RGF_/FPF_/TRF_ISOFFHAND` in `p_map.cpp` / `p_mobj.cpp`), drawing it at the off hand (`hw_weapon.cpp`), and
   the left trigger as `BT_OFFHANDATTACK` in `gl_openvr.cpp`. The two engines differ in version (4.13 vs 4.15pre), so
   each hunk is carried by hand, not merged.
+
+## 2026-12-22 (Build PC): steps 1 and 2a on the `bones` engine, and the head's place for scripts
+
+Tefa, 2026-12-22, about presidentkoopa's new whole-body pack for stock QuestZDoom 17.3 (script and models only, no
+engine of his own): *"please use that in our Ashes game. just download everything you need but don't run the game
+before asking"*.
+
+Measured against this PC's engine (branch `bones`, 769c544) `[inferred-static 2026-12-22]`: the pack would stop at
+three things. Its scripts ask for script version 4.14 (ours is 4.13 and refuses at the first line); they read the
+head's place in metres (`HmdPosition`, which ours did not have) and `player.PlayInVR` / `player.OffhandWeapon`
+(steps 1 and 2a, which this PC's engine did not carry yet). Everything else it reads (the hands' places and turns,
+the mirror-only flag, angle gliding, the model switches, the protected options menu) is in our engine.
+
+- **Engine, branch `quest-avatar` (d19273c, on top of `bones`):** steps 1 and 2a carried over as they were (both
+  applied cleanly), plus `HmdPosition` on actors: the headset in metres in the play space, y up from the floor
+  (`vr_floor_offset` taken off), written where the hands are written. The whole change against `bones`:
+  `gzdoomvr-quest-compat-on-bones-hmd.patch`. Builds `[compile-verified 2026-12-22]`. Not loaded by a running
+  engine yet. The engine sits in its own folder beside the others (`gzdoomvr-quest/`); nothing installed was changed.
+- **The pack itself is not edited and not copied into any repo.** `body/quest-avatar/fit_pack.py` makes a local copy
+  with the version line lowered to 4.13, in two forms: the body alone, and the pack as it ships with his holster rig
+  built in (the rig leans on the off-hand weapon about 120 times: whether it loads on step 2a's names alone is not
+  known `[hypothesis]`).
+- **Not known until it runs:** whether any script line needs 4.14; whether the hands' turns match (his rules were
+  checked on QuestZDoom; our OFF hand's angles are our own code); the low-health and armour looks on Ashes's player.
+- Our own body rig (ASH-053) is untouched and off in this test (no pack of ours with body parts is loaded).
