@@ -176,6 +176,14 @@ def zones_check(win, evp_dir, state, console, h, out, proc, res):
     B.mirror_shot(h, os.path.join(out, "7-hip-sphere.png"))
     hip = (read_state(state).get("spots") or [{}])[0].get("w")
     print("   hip spot:", hip, "| second weapon:", z["second_weapon"], "| in hand:", z["gun_at_start"])
+    # which side is the hip on, by numbers: the head's own right (the room's +x for a head with no turn, turned with it)
+    hm = st_now = read_state(state).get("hmd_room")
+    if hip and hm:
+        x, y, zq, w = hm[3], hm[4], hm[5], hm[6]
+        right = (1 - 2 * (y * y + zq * zq), 2 * (x * y + zq * w), 2 * (x * zq - y * w))       # the head's x axis in the room
+        side = sum((hip[i] - hm[i]) * right[i] for i in (0, 2))
+        z["hip_side_m"] = round(side, 3)
+        print("   the hip is %.2f m to the head's %s, %.2f m below it" % (abs(side), "RIGHT" if side > 0 else "LEFT", hm[1] - hip[1]))
     if hip:
         local = B.turned(tuple(hip), -B.FACE)            # the room place as B.hands wants it (it turns it back by FACE)
         swaps = []
