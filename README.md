@@ -1,14 +1,16 @@
-# Ashes 2063 — pixel-style 3D weapon models (work in progress)
+# Ashes 2063 in VR — pixel-style 3D models (work in progress)
 
-Low-poly 3D models of the weapons from **Ashes 2063**, built from scratch in Blender with blocky,
-pixelated textures and deliberately choppy, frame-by-frame (stop-motion) animations, so they sit
-alongside the game's retro look. The long-term aim is to use them in **VR** (GZDoom VR), where
-flat weapon sprites look out of place.
+3D models for **Ashes 2063** in a blocky, pixelated style, with deliberately choppy, frame-by-frame (stop-motion)
+animations, so they sit alongside the game's retro look in **VR** (GZDoom VR), where flat sprites look out of place. It
+began with the weapons in September 2026. Now it is also the player's body, enemies, pickups, props, fire and blasts, all
+made of little cubes with our [Voxel CubeKit](https://github.com/TefMeister/blender-cubekit).
 
 > ⚠️ **Disclaimer.** This is an unofficial, non-commercial fan project. It is **not** made by or
-> affiliated with the creators of Ashes 2063, and it is **not** a playable mod yet: it is models and
-> animations only. **No original game files, sprites, sounds or other assets are included.** Every
-> model here was made from scratch, using the game only as a visual reference.
+> affiliated with the creators of Ashes 2063. The one thing to play so far is the small test release below.
+> **No original game files, sprites, sounds or other assets are included.** The game is used only as a visual
+> reference. The models are built in Blender, or start as a model from an AI model maker or a free one and are then
+> turned into cubes; the free ones are credited in
+> [`world/FREE_MODELS_CREDITS.md`](world/FREE_MODELS_CREDITS.md).
 >
 > **Ashes 2063 is free.** It is a standalone mod (it does not need Doom or any other game), and you
 > can download it from its official page on ModDB:
@@ -19,7 +21,7 @@ flat weapon sprites look out of place.
 
 ## ▶️ Play it in VR — v0.1.1 (2026-09-23)
 
-**[Download from Releases](https://github.com/TefMeister/ashes-2063-weapons/releases/latest)** — four weapons as
+**[Download from Releases](https://github.com/TefMeister/ashes-2063-vr-3d-weapons/releases/latest)** — four weapons as
 3D models in your hands: the **revolver**, the **pistol** in a half-glove hand, the **shotgun** with gloved hands
 and a real **two-handed grip**, and the **lantern** in your left hand, held by its handle.
 
@@ -34,17 +36,31 @@ The release carries its own copy of **GZDoomVR** (by hh79, GPL-3.0) with our cha
 your left hand and aim a long gun between your two hands. Those changes are in [`engine/`](engine/) and inside
 the download as patches. From here on each weapon is improved one at a time.
 
+## Where it stands (2026-12-23)
+
+- **Starting again from the player's body**, so that hands, holsters and weapons all hang on it. In our own build of the
+  VR engine these work: both hands on every weapon, a weapon swap at the right hip, long guns that spray when held in one
+  hand, and running on a stick click. Checked on a pretend headset, not worn yet.
+- **About 250 cube models** are made and wait to be looked over. None of them is in the game yet.
+- **The download above is older:** the first four weapons, from September.
+
 ## What's here
 
 | Folder | Item | Files |
 | --- | --- | --- |
+| [`body/`](body/) | The player's body and arms | started 2026-10-29 |
+| [`enemies/`](enemies/) | Enemies in cubes | test stage |
+| [`world/`](world/) | Pickups, props, fire and blasts in cubes | builders, pictures, credits |
+| [`forge/`](forge/) | Every weapon of all three episodes in mixed cube sizes | first pass, 2026-10-19 |
+| [`engine/`](engine/) | Our changes to GZDoomVR | patches and notes |
+| [`assets/`](assets/) | The list of every item made, each with its own ID | |
 | [`lantern/`](lantern/) | Lantern (makeshift fusion-battery lamp) | model + flicker/lightning animation, version history |
 | [`handgun/`](handgun/) | 9mm handgun | model, shoot 1, reload, plus `_static` versions |
 | [`revolver/`](revolver/) | .45 revolver | model, shoot 1, reload, plus `_static` versions (timed from the game) |
 | [`jackhammer/`](jackhammer/) | Jackhammer | model, shoot 1, plus `_static` version |
 | [`shotgun/`](shotgun/) | Pump-action shotgun | model, shoot 1, reload (dry) and reload (partial), plus `_static` versions — **and it runs in the game** ([`shotgun/gzdoom/`](shotgun/gzdoom/)) |
 | [`crowbar/`](crowbar/) | Crowbar | model, shoot 1 (swing) |
-| [`kit/`](kit/) | Python scripts that build every `.blend` above | |
+| [`kit/`](kit/) | Python scripts that build the weapons' `.blend` files | |
 
 Each weapon has **one Blender file per job**: the model on its own, and one file per animation. The
 animation files link the model, so fixing a model updates all of its animations.
@@ -56,7 +72,7 @@ Every animation comes in **two versions**:
 
 Details, measurements and open questions: [`NOTES.md`](NOTES.md) and [`lantern/NOTES.md`](lantern/NOTES.md).
 
-## Progress
+## The first weapons in pictures (September 2026)
 
 All pictures are **unlit on purpose**: no lights or reflections, just the flat colours the game will show.
 
