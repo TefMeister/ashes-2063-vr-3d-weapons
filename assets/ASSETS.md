@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-3123 items. Per kind: picture 1069, 3D model (before cubes) 623, cube model 1416, sound 2, animation 13.
+3181 items. Per kind: picture 1073, 3D model (before cubes) 655, cube model 1438, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1161,12 +1161,44 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-1700 |  | m2_crowbar_ep1_body.md3 | Voxel CubeKit |
 
+## ep1 forge 2026-12-23 / export / e1_flamethrower
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1729 |  | m2_flamethrower_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1730 |  | m2_flamethrower_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1731 |  | m2_flamethrower_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_handgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1726 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1727 |  | m2_handgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1728 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
+
 ## ep1 forge 2026-12-23 / export / e1_jackhammer
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-1710 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-1711 |  | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1715 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1716 |  | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_junker_musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1732 |  | m2_junker_musket_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1733 |  | m2_junker_musket_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1734 |  | m2_junker_musket_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_machine_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1717 |  | m2_machine_pistol_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1718 |  | m2_machine_pistol_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1719 |  | m2_machine_pistol_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_michonne_ultra
 
@@ -1175,6 +1207,36 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-1704 |  | m2_michonne_ultra_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-1705 |  | m2_michonne_ultra_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1706 |  | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_pipe_bomb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1735 |  | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_pump_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1723 |  | m2_pump_shotgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1724 |  | m2_pump_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1725 |  | m2_pump_shotgun_ep1_mech.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1712 |  | m2_revolver_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1713 |  | m2_revolver_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1714 |  | m2_revolver_ep1_flash.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_silenced_mp
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1720 |  | m2_silenced_mp_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1721 |  | m2_silenced_mp_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1722 |  | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / hold_test
 
@@ -1204,6 +1266,25 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0610 |  | skin2.glb |  |
 | ASH-MDL-0614 |  | skin1.glb |  |
 
+## ep1 forge 2026-12-23 / models / flamethrower
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0639 |  | try1.glb |  |
+| ASH-MDL-0640 |  | try2.glb |  |
+| ASH-MDL-0641 |  | skin1.glb |  |
+| ASH-MDL-0642 |  | skin2.glb |  |
+| ASH-MDL-0643 |  | try3.glb |  |
+
+## ep1 forge 2026-12-23 / models / handgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0650 |  | try1.glb |  |
+| ASH-MDL-0651 |  | try2.glb |  |
+| ASH-MDL-0652 |  | skin1.glb |  |
+| ASH-MDL-0653 |  | try3.glb |  |
+
 ## ep1 forge 2026-12-23 / models / jackhammer
 
 | ID | from | file | made by |
@@ -1214,6 +1295,25 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0625 |  | try3.glb |  |
 | ASH-MDL-0626 |  | skin3.glb |  |
 | ASH-MDL-0627 |  | skin2.glb |  |
+
+## ep1 forge 2026-12-23 / models / junker_musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0654 |  | try1.glb |  |
+| ASH-MDL-0655 |  | skin1.glb |  |
+| ASH-MDL-0656 |  | try2.glb |  |
+| ASH-MDL-0657 |  | try3.glb |  |
+
+## ep1 forge 2026-12-23 / models / machine_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0634 |  | try1.glb |  |
+| ASH-MDL-0635 |  | try2.glb |  |
+| ASH-MDL-0636 |  | skin2.glb |  |
+| ASH-MDL-0637 |  | skin1.glb |  |
+| ASH-MDL-0638 |  | try3.glb |  |
 
 ## ep1 forge 2026-12-23 / models / michonne_ultra
 
@@ -1226,12 +1326,34 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0613 |  | skin1.glb |  |
 | ASH-MDL-0615 |  | skin2.glb |  |
 
+## ep1 forge 2026-12-23 / models / pipe_bomb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0658 |  | try1.glb |  |
+| ASH-MDL-0659 |  | skin1.glb |  |
+| ASH-MDL-0660 |  | try2.glb |  |
+| ASH-MDL-0661 |  | try3.glb |  |
+
+## ep1 forge 2026-12-23 / models / pump_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0645 |  | try1.glb |  |
+| ASH-MDL-0646 |  | try2.glb |  |
+| ASH-MDL-0647 |  | skin1.glb |  |
+| ASH-MDL-0648 |  | try3.glb |  |
+
 ## ep1 forge 2026-12-23 / models / revolver
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-MDL-0628 |  | try1.glb |  |
 | ASH-MDL-0629 |  | try2.glb |  |
+| ASH-MDL-0630 |  | try3.glb |  |
+| ASH-MDL-0631 |  | skin1.glb |  |
+| ASH-MDL-0632 |  | skin3.glb |  |
+| ASH-MDL-0633 |  | skin2.glb |  |
 
 ## ep1 forge 2026-12-23 / people / back
 
@@ -1559,6 +1681,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-0998 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 | ASH-IMG-0999 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 | ASH-IMG-1000 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1089 |  | d1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1090 |  | d2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1091 |  | d3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1092 |  | d4.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 
 ## meshy handoff / red-thug
 
@@ -5753,6 +5879,18 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-MDL-0602 |  | crowbar_master.glb | code |
+
+## weapon / e1 flamethrower
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0644 |  | flamethrower_master.glb | trellis2 |
+
+## weapon / e1 pump_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0649 |  | pump_shotgun_master.glb | trellis2 |
 
 ## weapon / m2_battle_rifle
 
