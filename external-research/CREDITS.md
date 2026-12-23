@@ -28,3 +28,9 @@ are not, or you are a rights holder who wants something corrected or removed, op
 - **presidentkoopa**, RSQ_BrutalDoom_Reloaded (and its REMA notes), RSQ_BrutalWolfenstein_Reloaded, rema-servers — https://github.com/presidentkoopa
 - **emawind84**, QuestZDoom — https://github.com/emawind84/QuestZDoom
 - **Ashes Dev Group** (Vostyok and team), Ashes 2063 on GOG — https://www.gog.com/en/game/ashes_2063
+
+## Sources (2026-12-23)
+
+- **Vittorio Romeo** and contributors, Quake VR 1.2.0 beta 11 to 14: https://github.com/vittorioromeo/quakevr
+- **presidentkoopa**, Forge2 and RSQ_EngineSurvey: https://github.com/presidentkoopa/Forge2 · https://github.com/presidentkoopa/RSQ_EngineSurvey
+- **The UZDoom developers**, 5.0.4 release notes: https://github.com/UZDoom/UZDoom
