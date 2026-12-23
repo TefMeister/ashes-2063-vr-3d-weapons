@@ -63,7 +63,7 @@ GUNS = {
               "the right, one short leather hand strap hanging under the muzzle",
         looks="dark grey stamped steel with worn bright edges and a little rust, tan leather strap, " + WORN),
     "michonne_ultra": dict(
-        kind="longgun", icon="Ingram/Michonne Ultra (Ingram3)/icon_MPI2A0.png", flip=False,
+        kind="side", icon="Ingram/Michonne Ultra (Ingram3)/icon_MPI2A0.png", flip=False,
         what="one single upgraded boxy machine pistol with a long suppressor",
         parts="one folded steel shoulder stock at the left end, one bulky black angular receiver with slanted ribs along "
               "its top and riveted armour plates on its side, one straight grip in the middle with one long magazine "
@@ -100,19 +100,19 @@ GUNS = {
               "the right end with one curved hook-shaped wire on it",
         looks="dull grey scratched steel, black tape, " + WORN),
     "jackhammer": dict(
-        kind="longgun", icon="Hammer/JackHammer (JACKHAMMER)/icon_JHAMA0.png", flip=False,
+        kind="side", icon="Hammer/JackHammer (JACKHAMMER)/icon_JHAMA0.png", flip=False,
         what="one single petrol-powered hand-held jackhammer converted into a melee weapon",
         parts="one red engine housing with a slotted silver cover and one round pull-starter at the left, one tubular "
-              "carrying handle wrapped in brown leather arching over the engine, one rear hand grip with one trigger, one "
-              "black guard plate with yellow warning stripes in front of the engine, one second upright loop handle in "
-              "the middle, one thick black steel hammer tube, then one long square steel chisel bit at the right",
+              "carrying handle wrapped in brown leather arching over the engine, one black guard plate with yellow warning stripes "
+              "under the engine, one black rear pistol grip with one trigger below the back of the engine, one second closed "
+              "upright steel loop handle standing on the hammer tube in the middle, one thick black steel hammer tube, then one long square steel chisel bit at the right",
         looks="faded red paint, soot-black steel, " + WORN),
     "battle_rifle": dict(
         kind="longgun", icon="FAL/Battle Rifle (FAL)/icon_FICOA0.png", flip=True,
         what="one single Cold War battle rifle",
         parts="one solid wooden shoulder stock at the left, one long slim steel receiver with one pistol grip and one "
-              "trigger guard with one trigger below it, one tall framed reflex sight on top of the receiver with a small "
-              "red tag, one straight box magazine directly in front of the trigger guard, one wooden handguard, one long "
+              "trigger guard with one trigger below it, one small open reflex sight on a short upright riser on top of the "
+              "receiver, just a thin rectangular steel frame around one empty rectangular window, no tube, no scope, one straight box magazine directly in front of the trigger guard, one wooden handguard, one long "
               "thin barrel with one front sight post and one slotted flash hider at the right",
         looks="dark grey steel, warm brown striped wood, " + WORN),
 }

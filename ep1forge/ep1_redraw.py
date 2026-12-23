@@ -4,9 +4,9 @@ the machine pistol).
 
     python ep1_redraw.py "<work folder>" [item ...] [--icon 3] [--both 3] [--sister 3] [--seed 11]
 
-k1..: picture 1 = the pickup icon, big square pixels on white (the shape). b1..: the same + picture 2 = the in-hand
+The number in a file's name is its seed less 10, so another --seed adds pictures. k1..: picture 1 = the pickup icon, big square pixels on white (the shape). b1..: the same + picture 2 = the in-hand
 frame (materials, small parts). s1..: the icon + the in-hand frame + a clean side view of its SISTER gun's older model, for the
-two guns that have one (SISTER; the picture is <work folder>/redraw/sisters/<gun>.png, model_views_cpu.py --one). Written to <work folder>/redraw/<item>/ with <item>_sheet.png beside them, the game's
+guns that have one (SISTER; the picture is <work folder>/redraw/sisters/<gun>.png, model_views_cpu.py --one). Written to <work folder>/redraw/<item>/ with <item>_sheet.png beside them, the game's
 icon first. Memory guard, queue and check are ep1_pictures.py's own; start the picture maker with comfy_lean.sh."""
 import os
 import sys
@@ -27,6 +27,8 @@ ASK = ("Redraw the pixel art weapon of image 1 as one real, finished, highly det
        "seamless pure white background, flat even light, no shadow, no hands, no text, sharp smooth edges, no pixels.")
 SISTER = {"classic_shotgun": "the closely related pump shotgun: the same family, grip shape and pump, but keep the receiver, colours, "
           "cloth and lengths of images 1 and 2",
+          "machine_pistol": "this very gun, its older model: keep its clean stamped body, grip, magazine, sights and barrel, but fold the "
+          "wire stock flat against the back and over the top as in image 1, and hang the short tan leather strap under the front",
           "michonne_ultra": "the plain machine pistol this one was built from: the same body, grip, magazine and wire stock, but with "
           "the long suppressor, the black colour, the slanted ribs and the riveted plates of images 1 and 2"}
 ASK3 = "Image 3 is a finished model of %s; match its level of detail and realism. "
@@ -96,7 +98,7 @@ def main():
         if name in SISTER:
             pics["s"] = [one, two, os.path.join(out, "redraw", "sisters", name + ".png")]
         n_of = {"k": opt["--icon"], "b": opt["--both"], "s": opt["--sister"]}
-        want = [(kind, os.path.join(folder, "%s%d.png" % (kind, i + 1)), opt["--seed"] + i) for kind in pics for i in range(n_of[kind])]
+        want = [(kind, os.path.join(folder, "%s%d.png" % (kind, opt["--seed"] - 10 + i)), opt["--seed"] + i) for kind in pics for i in range(n_of[kind])]
         files, ti = [f for _, f, _ in want], time.time()
         want = [w_ for w_ in want if not os.path.exists(w_[1])]
         up = {p: P.upload(p) for kind in {k for k, _, _ in want} for p in pics[kind]}
