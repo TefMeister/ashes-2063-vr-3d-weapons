@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-3181 items. Per kind: picture 1073, 3D model (before cubes) 655, cube model 1438, sound 2, animation 13.
+3188 items. Per kind: picture 1073, 3D model (before cubes) 659, cube model 1441, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1230,6 +1230,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-CUB-1713 |  | m2_revolver_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1714 |  | m2_revolver_ep1_flash.md3 | Voxel CubeKit |
 
+## ep1 forge 2026-12-23 / export / e1_sawed_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1736 |  | m2_sawed_off_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1737 |  | m2_sawed_off_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1738 |  | m2_sawed_off_ep1_mech.md3 | Voxel CubeKit |
+
 ## ep1 forge 2026-12-23 / export / e1_silenced_mp
 
 | ID | from | file | made by |
@@ -1354,6 +1362,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0631 |  | skin1.glb |  |
 | ASH-MDL-0632 |  | skin3.glb |  |
 | ASH-MDL-0633 |  | skin2.glb |  |
+
+## ep1 forge 2026-12-23 / models / sawed_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0662 |  | try1.glb |  |
+| ASH-MDL-0664 |  | try2.glb |  |
+| ASH-MDL-0665 |  | try3.glb |  |
 
 ## ep1 forge 2026-12-23 / people / back
 
@@ -5891,6 +5907,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-MDL-0649 |  | pump_shotgun_master.glb | trellis2 |
+
+## weapon / e1 sawed_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0663 |  | sawed_off_master.glb | trellis2 |
 
 ## weapon / m2_battle_rifle
 

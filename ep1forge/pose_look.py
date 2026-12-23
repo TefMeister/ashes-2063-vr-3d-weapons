@@ -78,15 +78,18 @@ def main():
     skins = {i: np.asarray(Image.open(io.BytesIO(z.read(path + "/" + f[:-4] + ".png"))).convert("RGB"), float)
              for i, f in models.items()}
     rng, sheet = np.random.default_rng(1), Image.new("RGB", (W * 3, H * len(frames)), BACK)
-    first = np.concatenate([s[2][0] for s in data[0]])
-    lo, hi = first.min(0), first.max(0)
-    mid, scale = (lo + hi) / 2, 0.72 * min(W / (hi[0] - lo[0]), H / (hi[2] - lo[2]))
-    draw = ImageDraw.Draw(sheet)
-    for r, name in enumerate(frames):
+    draw, rows = ImageDraw.Draw(sheet), []
+    for name in frames:
         spr, letter = name.split(":")
-        got = [sample(data[i], skins[i], index[(spr, letter, i)], rng, N // (1 + 2 * (i > 0))) for i in data
+        if not any((spr, letter, i) in index for i in data):
+            raise SystemExit("NO FRAME %s in this pack; it has: %s" % (name, " ".join(sorted({a + ":" + b for a, b, _ in index}))))
+        got = [sample(data[i], skins[i], index[(spr, letter, i)], rng, N // (1 + (i > 0))) for i in data
                if (spr, letter, i) in index]
-        P, C, nrm = (np.concatenate([g[k] for g in got]) for k in range(3))
+        rows.append((name, [np.concatenate([g[k] for g in got]) for k in range(3)]))
+    # every row at one size and place, so that all parts of the first frame fit (a break action's barrels are a moving part)
+    lo, hi = rows[0][1][0].min(0), rows[0][1][0].max(0)
+    mid, scale = (lo + hi) / 2, 0.8 * min(W / (hi[0] - lo[0]), H / (hi[2] - lo[2]))
+    for r, (name, (P, C, nrm)) in enumerate(rows):
         for c, (right, up) in enumerate((((1, 0, 0), (0, 0, 1)), ((-1, 0, 0), (0, 0, 1)), ((0.45, -1, 0), (0.6, 0.27, 1)))):
             sheet.paste(view(P, C, nrm, right, up, scale, mid), (c * W, r * H))
         draw.text((8, r * H + 6), name, fill=(20, 20, 24))

@@ -14,11 +14,14 @@ def master(gun):
     return os.path.join(MASTERS, gun, gun + "_master.glb")
 
 
-def load(name, gun, length_m, tint=None, tilt_deg=0.0, top_m=TOP_M):
-    """The master in the kit's mixed cubes; returns (meshy, model). Our masters point the front down +x: turned round."""
+def load(name, gun, length_m, tint=None, tilt_deg=0.0, top_m=TOP_M, shape=None):
+    """The master in the kit's mixed cubes; returns (meshy, model). Our masters point the front down +x: turned round.
+    shape(meshy) may change what is solid and its colours (meshy.inside, meshy.col) before the cubes are filled."""
     g = Meshy(master(gun), length_m, top_m=top_m, tilt_deg=tilt_deg, turn_deg=180.0)
     if tint:
         g.tint = tint
+    if shape:
+        shape(g)
     m = g.model(name)
     _manifest_at_exit(m)
     return g, m

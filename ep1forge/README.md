@@ -57,6 +57,10 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
   a second hoop in the guard, so the blade is built from cubes.
 - **Pipe bomb** (try 1, 0.30 m) `[compile-verified 2026-12-23]`: replaces the November one, which has no hook and no lamp. Grey-green pipe,
   taped bands with thin red rings, red lamp, knob, hook; a red and a yellow wire from the tape to the lamp's foot.
+- **Sawed-off** (try 1, 0.48 m) `[compile-verified 2026-12-23]`: replaces the November one (patchy pale grip). From the game's small icon and
+  words the picture maker drew a revolver six times out of six; from a clean flat drawing of the icon's outline (`sawed_off_picture.py`) it drew
+  the right gun four times out of four. The maker's gun has one barrel: the design copies it to both sides and stretches the block and the
+  fore-end to carry two (`e1_kit.load(shape=...)` changes what is solid before the cubes are filled). Breaks open, two brass shells inside.
 - **What is painted twice in a row shows as a pattern:** filling a hole with the colours of a five-cube patch gave rows of dots; use
   `noise` at the real spot instead.
 - **Weight** `[measured 2026-12-23]`, triangles in the hand, new against November:
@@ -69,9 +73,9 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
   | Michonne Ultra | 107,042 | 181,202 | | machine pistol | 110,046 | 97,580 |
   | jackhammer | 355,974 | 371,888 | | silenced | 132,312 | 111,810 |
   | flamethrower | 361,974 | 366,172 | | handgun | 36,584 | 32,382 |
-  | crowbar | 59,650 | 65,382 | | | | |
+  | crowbar | 59,650 | 65,382 | | sawed-off | 100,682 | 114,508 |
 
-  Four are a little heavier (pump shotgun, handgun, both machine pistols), the other nine lighter.
+  Four are a little heavier (pump shotgun, handgun, both machine pistols), the other ten lighter.
 - **Where a gun sits in the hand:** the exporter puts the middle of the part named `"grip"` at the controller, so every gun lines
   up by itself. That part must be only the grip the hand holds, never the stock with it.
 - **`METAL_LUM` is measured on the master that is used**, not on another try: too low a number makes every shade the same and the
