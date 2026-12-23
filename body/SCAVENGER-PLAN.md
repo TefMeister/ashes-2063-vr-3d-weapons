@@ -151,3 +151,10 @@ so nothing of it is copied or described in detail here. What matters for our pla
   the game. Not in it yet: cutting the head off at the neck, the hand (its own master), hood and backpack boxes untried.
 - `../ep1forge/ep1_people.py`: the Scavenger's pictures (front, back, side, back of the hand, palm) from the game's own
   sprites. Not run yet. They go to Tefa before any 3D, as agreed.
+- **The hand master already exists** (found the same day): Tefa's Meshy glove of 2026-11-27, 1.2 million triangles, open, black
+  stitched leather, bare fingertips, the glove ending at the middle knuckles. The files "right hand ashes" and "left hand
+  ashes" are one and the same file, and it is a LEFT hand; the right one is its mirror. `fit_hand.py` lays it on the agreed
+  hand (188 mm from wrist to fingertip) and ties it to the 15 finger bones plus the wrist: open, half closed, fist and trigger
+  finger out all bend cleanly, fingers apart `[verified-numerically 2026-12-23, n=1]`, seen in pictures only. So
+  `ep1_people.py hand / palm` is not needed unless Tefa wants another glove. Still to do: the slim game copy (10,000
+  triangles, bumps baked), and the join with the sleeve.

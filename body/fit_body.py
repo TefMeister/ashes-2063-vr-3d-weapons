@@ -136,21 +136,20 @@ def bones_in(P, J, skel):
     return pairs
 
 
-def weights(P, F, pairs, J):
-    """(bone names, one row per point): shares that add to 1, from the distance through the body."""
+def through(P, F, sources, voxel):
+    """Per point and per source line set, the distance measured THROUGH the solid. Points on loose bits get 9."""
     m = trimesh.Trimesh(P, F, process=False)
     S = np.vstack([P, trimesh.sample.sample_surface(m, 400000, seed=1)[0]])
-    lo = P.min(0) - 3 * VOXEL
-    dim = np.ceil((P.max(0) + 3 * VOXEL - lo) / VOXEL).astype(int)
+    lo = P.min(0) - 3 * voxel
+    dim = np.ceil((P.max(0) + 3 * voxel - lo) / voxel).astype(int)
     solid = np.zeros(dim, bool)
-    solid[tuple(((S - lo) / VOXEL).astype(int).T)] = True
+    solid[tuple(((S - lo) / voxel).astype(int).T)] = True
     solid = ndimage.binary_fill_holes(solid)
     for ax in range(3):                                          # an open neck or cuff: fill slice by slice as well
         for i in range(dim[ax]):
             at = [slice(None)] * 3
             at[ax] = i
             solid[tuple(at)] = ndimage.binary_fill_holes(solid[tuple(at)])
-    lab, n = ndimage.label(solid, np.ones((3, 3, 3)))
     idx = -np.ones(dim, int)
     where = np.argwhere(solid)
     idx[solid] = np.arange(len(where))
@@ -162,30 +161,44 @@ def weights(P, F, pairs, J):
         ok = np.all((q >= 0) & (q < dim), 1)
         j = np.where(ok, idx[tuple(np.clip(q, 0, dim - 1).T)], -1)
         ok = j >= 0
-        rows.append(np.flatnonzero(ok)), cols.append(j[ok]), cost.append(np.full(ok.sum(), VOXEL * np.linalg.norm(d)))
+        rows.append(np.flatnonzero(ok)), cols.append(j[ok]), cost.append(np.full(ok.sum(), voxel * np.linalg.norm(d)))
     G = sparse.coo_matrix((np.concatenate(cost), (np.concatenate(rows), np.concatenate(cols))), (len(where),) * 2).tocsr()
-    C = where * VOXEL + lo + VOXEL / 2
-    tree, names, D = cKDTree(C), list(pairs), []
-    at = idx[tuple(((P - lo) / VOXEL).astype(int).T)]
-    for name in names:
-        (a, b), _ = pairs[name]
-        t = np.linspace(0, 1, 40)[:, None]
-        line = a + (b - a) * t
-        if name in TRUNK:                                        # the trunk is broad: its bones start as a wide plate
-            hw = TRUNK[name][2]
-            line = np.vstack([line + [0, y, 0] for y in np.linspace(-hw, hw, 15)])
+    tree, D = cKDTree(where * voxel + lo + voxel / 2), []
+    at = idx[tuple(((P - lo) / voxel).astype(int).T)]
+    for line in sources:
         src = np.unique(tree.query(line)[1])
         D.append(csgraph.dijkstra(G, directed=False, indices=src, min_only=True)[at])
     D = np.array(D).T
-    lost = ~np.isfinite(D).any(1)
     D[~np.isfinite(D)] = 9.0
-    W = 1.0 / np.maximum(D, 0.004) ** SHARP
+    print("SOLID: %d cubes of %.1f mm" % (len(where), voxel * 1000), flush=True)
+    return D
+
+
+def shares(P, D, near):
+    """Distances to shares that add to 1; loose bits follow their nearest tied point. near: no bone pulls harder than from here."""
+    lost = D.min(1) >= 9.0
+    W = 1.0 / np.maximum(D, near) ** SHARP
+    if lost.any():
+        good = np.flatnonzero(~lost)
+        W[lost] = W[good[cKDTree(P[good]).query(P[lost])[1]]]
+        print("LOOSE: %d points" % lost.sum(), flush=True)
+    return W
+
+
+def weights(P, F, pairs, J):
+    """(bone names, one row per point): shares that add to 1, from the distance through the body."""
+    names, sources = list(pairs), []
+    for name in names:
+        (a, b), _ = pairs[name]
+        line = a + (b - a) * np.linspace(0, 1, 40)[:, None]
+        if name in TRUNK:                                        # the trunk is broad: its bones start as a wide plate
+            hw = TRUNK[name][2]
+            line = np.vstack([line + [0, y, 0] for y in np.linspace(-hw, hw, 15)])
+        sources.append(line)
+    W = shares(P, through(P, F, sources, VOXEL), 0.004)
     for s in "LR":                                               # under the ankle the shin lets go: a heel belongs to its foot
         W[:, names.index(s + "_Shin")] *= np.clip(P[:, 2] / pairs[s + "_Shin"][0][1][2], 0, 1) ** 3
     W /= W.sum(1, keepdims=True)
-    if lost.any():                                               # loose bits: as their nearest tied point
-        good = np.flatnonzero(~lost)
-        W[lost] = W[good[cKDTree(P[good]).query(P[lost])[1]]]
     extra = []
     for part in ("Hood", "Backpack"):
         box = J.get(part.lower())
@@ -195,7 +208,6 @@ def weights(P, F, pairs, J):
             share = np.clip(depth / 0.04, 0, 1)                  # fades in over 4 cm, so nothing tears at the edge
             W = np.hstack([W * (1 - share[:, None]), share[:, None]])
             extra.append(part)
-    print("WEIGHTS: %d cubes in %d pieces, %d points were loose" % (len(where), n, lost.sum()), flush=True)
     return names + extra, W
 
 
@@ -213,7 +225,7 @@ def moves(pairs):
         M[:3, :3] = R @ (np.eye(3) + (lv / lu - 1) * np.outer(u, u))
         M[:3, 3] = a2 - M[:3, :3] @ a
         out[n] = M
-    for s in "LR":                                               # a foot stays flat: only turned to point ahead, sole on the floor
+    for s in "LR" if "L_Foot" in pairs else "":                  # a foot stays flat: only turned to point ahead, sole on the floor
         (a, b), (a2, b2) = pairs[s + "_Foot"]
         yaw = -math.atan2(b[1] - a[1], b[0] - a[0])
         R = np.array([[math.cos(yaw), -math.sin(yaw), 0], [math.sin(yaw), math.cos(yaw), 0], [0, 0, 1]])
