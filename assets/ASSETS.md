@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-3188 items. Per kind: picture 1073, 3D model (before cubes) 659, cube model 1441, sound 2, animation 13.
+3224 items. Per kind: picture 1109, 3D model (before cubes) 659, cube model 1441, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1379,6 +1379,38 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-1070 |  | back22.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 | ASH-IMG-1071 |  | back23.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 | ASH-IMG-1072 |  | back24.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1108 |  | back31.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1109 |  | back32.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1110 |  | back33.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1111 |  | back34.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1112 |  | back35.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1113 |  | back36.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1114 |  | back37.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / people / closed
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1093 |  | closed31.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1094 |  | closed32.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1095 |  | closed33.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1096 |  | closed34.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1101 |  | closed41.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1102 |  | closed42.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1103 |  | closed43.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1104 |  | closed44.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1105 |  | closed45.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1106 |  | closed46.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1107 |  | closed47.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / people / closed2
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1097 |  | closed231.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1098 |  | closed232.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1099 |  | closed233.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1100 |  | closed234.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 
 ## ep1 forge 2026-12-23 / people / front
 
@@ -1408,6 +1440,25 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-IMG-1074 |  | side22.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 | ASH-IMG-1075 |  | side23.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 | ASH-IMG-1076 |  | side24.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1115 |  | side31.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1116 |  | side32.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1117 |  | side33.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1118 |  | side34.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1119 |  | side35.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1120 |  | side36.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1121 |  | side37.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / people / sidefix
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1122 |  | sidefix31.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1123 |  | sidefix32.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1124 |  | sidefix33.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1125 |  | sidefix34.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1126 |  | sidefix35.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1127 |  | sidefix36.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1128 |  | sidefix37.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 
 ## ep1 forge 2026-12-23 / pictures / classic_shotgun
 

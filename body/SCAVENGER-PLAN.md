@@ -158,3 +158,16 @@ so nothing of it is copied or described in detail here. What matters for our pla
   finger out all bend cleanly, fingers apart `[verified-numerically 2026-12-23, n=1]`, seen in pictures only. So
   `ep1_people.py hand / palm` is not needed unless Tefa wants another glove. Still to do: the slim game copy (10,000
   triangles, bumps baked), and the join with the sleeve.
+
+### The pictures, second version (2026-12-23 evening)
+
+- Tefa on the first sheet: *"the front has to be covered all the way up to yhe neck, to be sheilded from harsh enviroments and the
+  hood looks more like a scarf, needs to be more at the back and not even seen around the neck"*. (The first sheet had the hood as a
+  cloth round the shoulders, against the answer of 2026-12-16: bunched on the upper back.)
+- Now: the jacket zipped shut, a tall black leather collar with a buckle up to the jaw, no green in the front view, the hood hanging
+  empty behind the collar on top of the backpack. Picks in `<work>/people/`: `closed_pick.png` (closed42), `side_pick.png`
+  (sidefix34), `back_pick.png` (back37); the sheet is `scavenger_for_tefa_2.png`. Sent to Tefa, NO ANSWER YET; no 3D before it.
+- Learned: "the hood lies down in folds round the shoulders" gives a scarf; "a jacket hood sewn on at the back of the collar, hangs
+  down empty, only as wide as his head" gives a hood (7 of 7 from behind). From the side it melts into the collar 7 of 7; a second
+  pass that changes only the neck fixed it. Naming the straps that must stay kept them 7 of 7 (without it 1 of 4).
+- The views differ in small things (the back has no green arm bands and no sleeve straps): the front picture leads.
