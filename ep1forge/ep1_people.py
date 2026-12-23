@@ -1,0 +1,106 @@
+"""The Scavenger's pictures for the body, drawn from the game's own (2026-12-23, ASH-053 / ASH-069), with FLUX.2 klein 4B:
+
+    python ep1_people.py "<work folder>" front [--n 6]           from the standing sprite and his gloves
+    python ep1_people.py "<work folder>" back|side [--n 4]       the PICKED front turned round, with the sprite's back
+    python ep1_people.py "<work folder>" hand|palm [--n 6]       the right hand, from the in-hand frames
+
+The picked front is <work folder>/people/front_pick.png, the picked hand people/hand_pick.png (copied there by hand). Every
+picture goes to Tefa before any 3D (body/SCAVENGER-PLAN.md). His head is on in the pictures and comes off the finished
+model at the neck; the hood is DOWN, because the player's own eyes are where the face would be."""
+import os
+import sys
+import time
+
+from PIL import Image
+
+import ep1_pictures as P
+from ep1_redraw import big, true_pixels, workflow
+
+REFS = os.path.join("D:" + os.sep, "Ashes 2063", "3D blender", "scavenger refs")
+SPRITE, HANDS = os.path.join(REFS, "Ashes2063Enriched2_23"), os.path.join(REFS, "first person")
+CLOTHES = ("a worn black leather biker jacket, zipped, with two leather straps crossing the chest, small pouches and "
+           "buckles, buckled straps on the sleeves and a faded green cloth band on the left upper arm; a thick, oversized "
+           "dark green cloth hood pulled DOWN, lying in heavy folds behind the neck and on the shoulders; the shoulder "
+           "straps of a big brown leather backpack; a wide leather belt with a brown pouch on each hip; faded blue jeans; "
+           "hard dark grey knee pads strapped on both knees; tall black laced combat boots; black leather fingerless "
+           "gloves with knitted black cuffs, bare tanned fingertips")
+POSE = ("standing upright in a symmetrical A-pose, both arms straight and held well away from the body at 45 degrees, "
+        "palms facing the thighs, fingers straight and slightly spread, legs slightly apart, empty hands, no weapon")
+CLEAN = ("The whole figure from head to boots in the picture with space around it, camera level at chest height, no "
+         "perspective, on a seamless pure white background, flat even light, no shadow on the floor, no text, realistic, "
+         "highly detailed worn materials, matte, no pixels.")
+GLOVE = ("a worn black leather FINGERLESS glove: the leather ends at the middle knuckles, the finger ends and thumb tip are "
+         "bare tanned dirty skin with short nails; a stitched seam across the back, a buckled wrist strap, and a thick "
+         "ribbed black knitted cuff round the wrist")
+OPEN = ("The hand is flat and open, the four fingers straight and clearly apart from each other, the thumb held out to the "
+        "side, fingers pointing up, the forearm cut off straight just below the cuff.")
+ASKS = {
+    "front": ("Image 1 is a small pixel art game character, a lean post-apocalyptic scavenger man; image 2 shows his gloves "
+              "close up. Redraw him as one real, finished, highly detailed video game character, seen exactly from the "
+              "front, " + POSE + ". He wears " + CLOTHES + ". His short dark hair and bearded face are visible because the "
+              "hood is down. " + CLEAN, ["sprite:PLAYA1", "hand:machand2"], (896, 1184)),
+    "back": ("Image 1 is a video game character from the front, image 2 is a small pixel art picture of him from behind. Show "
+             "the same man of image 1 seen exactly from BEHIND, his back to the camera, the same size and the same A-pose: "
+             "the dark green hood lies down in heavy folds over the top of one big worn brown leather backpack with a flap, "
+             "two buckled side pockets and a rolled blanket on top. All clothes, colours and wear the same as in image 1. "
+             + CLEAN, ["pick:front", "sprite:PLAYA5"], (896, 1184)),
+    "side": ("Image 1 is a video game character from the front. Show the same man seen exactly from his LEFT SIDE, facing "
+             "left, standing upright, the arm hanging straight down beside the body, the dark green hood lying down behind "
+             "his neck, the big brown leather backpack on his back. All clothes, colours and wear the same as in image 1. "
+             + CLEAN, ["pick:front", "sprite:PLAYA3"], (896, 1184)),
+    "hand": ("Images 1 and 2 show the gloved hands of a video game character in pixel art. Redraw one single RIGHT hand as a "
+             "real, finished, highly detailed object, seen exactly from the BACK of the hand, in " + GLOVE + ". " + OPEN +
+             " " + CLEAN.replace("The whole figure from head to boots", "The whole hand").replace("at chest height", "with it"),
+             ["hand:machand2", "hand:PUNGB"], (896, 1184)),
+    "palm": ("Image 1 is a right hand in a fingerless glove seen from the back. Show the same hand turned over, seen exactly "
+             "from the PALM side, the same size and pose, the thumb on the other side now, in " + GLOVE + "; the palm is worn "
+             "bare leather with creases. " + OPEN + " " +
+             CLEAN.replace("The whole figure from head to boots", "The whole hand").replace("at chest height", "with it"),
+             ["pick:hand"], (896, 1184)),
+}
+
+
+def reference(what, out, folder):
+    """A reference picture ready for the maker: the game's sprites in big pixels on white, our picks as they are."""
+    kind, name = what.split(":")
+    if kind == "pick":
+        return os.path.join(out, "people", name + "_pick.png")
+    dst = os.path.join(folder, "ref_%s.png" % name)
+    src = os.path.join(SPRITE if kind == "sprite" else HANDS, name + ".png")
+    w, h = (704, 1184) if kind == "sprite" else (1024, 1024)
+    big(true_pixels(src), w, h).save(dst)
+    return dst
+
+
+def main():
+    args, n, seed = sys.argv[1:], 6, 21
+    for k in ("--n", "--seed"):
+        if k in args:
+            i = args.index(k)
+            n, seed = (int(args[i + 1]), seed) if k == "--n" else (n, int(args[i + 1]))
+            del args[i:i + 2]
+    out, low = args[0], [99.0, 99.0]
+    for what in args[1:]:
+        ask, refs, (w, h) = ASKS[what]
+        folder, t0 = os.path.join(out, "people", what), time.time()
+        os.makedirs(folder, exist_ok=True)
+        pics = [reference(r, out, folder) for r in refs]
+        missing = [p for p in pics if not os.path.exists(p)]
+        if missing:
+            raise SystemExit("STOPPED %s: pick first: %s" % (what, ", ".join(os.path.basename(p) for p in missing)))
+        files = [os.path.join(folder, "%s%d.png" % (what, seed + i)) for i in range(n)]
+        todo = [(f, seed + i) for i, f in enumerate(files) if not os.path.exists(f)]
+        up = [P.upload(p) for p in pics] if todo else []
+        P.make(what, [(f, workflow(ask, s, w, h, "ep1p_" + what, up),
+                       dict(made_by="ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0)", tool="ep1_people.py", prompt=ask, seed=s,
+                            references=refs)) for f, s in todo], low)
+        ok, made = P.checked_sheet("scavenger " + what, "person" if h > w and what in ("front", "back", "side") else "prop",
+                                   files, pics[0], os.path.join(out, "people", what + "_sheet.png"))
+        print("SHEET %s: %d of %d passed, %.0f s, least free %.1f GB (%.1f with the page file)" % (
+            what, ok, made, time.time() - t0, low[0], low[1]), flush=True)
+    P.let_go()
+    print("ALL DONE", flush=True)
+
+
+if __name__ == "__main__":
+    main()
