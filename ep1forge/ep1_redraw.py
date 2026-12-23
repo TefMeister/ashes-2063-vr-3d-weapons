@@ -2,10 +2,11 @@
 references (2026-12-23: FLUX schnell only read the words and drew other guns: a pump gun for the sawed-off, a rifle for
 the machine pistol).
 
-    python ep1_redraw.py "<work folder>" [item ...] [--icon 3] [--both 3] [--seed 11]
+    python ep1_redraw.py "<work folder>" [item ...] [--icon 3] [--both 3] [--sister 3] [--seed 11]
 
 k1..: picture 1 = the pickup icon, big square pixels on white (the shape). b1..: the same + picture 2 = the in-hand
-frame (materials, small parts). Written to <work folder>/redraw/<item>/ with <item>_sheet.png beside them, the game's
+frame (materials, small parts). s1..: the icon + the in-hand frame + a clean side view of its SISTER gun's older model, for the
+two guns that have one (SISTER; the picture is <work folder>/redraw/sisters/<gun>.png, model_views_cpu.py --one). Written to <work folder>/redraw/<item>/ with <item>_sheet.png beside them, the game's
 icon first. Memory guard, queue and check are ep1_pictures.py's own; start the picture maker with comfy_lean.sh."""
 import os
 import sys
@@ -24,6 +25,11 @@ ASK = ("Redraw the pixel art weapon of image 1 as one real, finished, highly det
        "It is %s: %s. Materials: %s. %s"
        "Seen exactly from the side, flat, no perspective, the whole object in the picture with space around it, on a "
        "seamless pure white background, flat even light, no shadow, no hands, no text, sharp smooth edges, no pixels.")
+SISTER = {"classic_shotgun": "the closely related pump shotgun: the same family, grip shape and pump, but keep the receiver, colours, "
+          "cloth and lengths of images 1 and 2",
+          "michonne_ultra": "the plain machine pistol this one was built from: the same body, grip, magazine and wire stock, but with "
+          "the long suppressor, the black colour, the slanted ribs and the riveted plates of images 1 and 2"}
+ASK3 = "Image 3 is a finished model of %s; match its level of detail and realism. "
 ASK2 = "Image 2 shows the same weapon held in the game: take its colours, materials and small parts from there, not the hands. "
 
 
@@ -71,7 +77,7 @@ def workflow(prompt, seed, w, h, prefix, pictures):
 
 
 def main():
-    args, opt = sys.argv[1:], {"--icon": 3, "--both": 3, "--seed": 11}
+    args, opt = sys.argv[1:], {"--icon": 3, "--both": 3, "--sister": 3, "--seed": 11}
     for k in opt:
         if k in args:
             i = args.index(k)
@@ -86,18 +92,20 @@ def main():
         one, two = os.path.join(folder, "ref_icon.png"), os.path.join(folder, "ref_hand.png")
         big(true_pixels(os.path.join(refs, s["icon"])), w, h, s["flip"]).save(one)
         big(true_pixels(os.path.join(refs, IN_HAND[name])), 1024, 1024).save(two)
-        want = [("k%d" % (i + 1), False, opt["--seed"] + i) for i in range(opt["--icon"])]
-        want += [("b%d" % (i + 1), True, opt["--seed"] + i) for i in range(opt["--both"])]
-        files, ti = [os.path.join(folder, t + ".png") for t, _, _ in want], time.time()
-        jobs = [(f, both, seed) for f, (_, both, seed) in zip(files, want) if not os.path.exists(f)]
-        if jobs:
-            up1, up2 = P.upload(one), P.upload(two)
-        parts = s["parts"] or s["what"]
-        ask = {b: ASK % (s["what"], parts, s["looks"], ASK2 if b else "") for b in (False, True)}
-        P.make(name, [(f, workflow(ask[b], seed, w, h, "ep1r_" + name, [up1, up2] if b else [up1]),
-                       dict(made_by="ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0)", tool="ep1_redraw.py", prompt=ask[b], seed=seed,
-                            references=["the game's pickup icon"] + (["the game's in-hand frame"] if b else [])))
-                      for f, b, seed in jobs], low)
+        pics = {"k": [one], "b": [one, two]}
+        if name in SISTER:
+            pics["s"] = [one, two, os.path.join(out, "redraw", "sisters", name + ".png")]
+        n_of = {"k": opt["--icon"], "b": opt["--both"], "s": opt["--sister"]}
+        want = [(kind, os.path.join(folder, "%s%d.png" % (kind, i + 1)), opt["--seed"] + i) for kind in pics for i in range(n_of[kind])]
+        files, ti = [f for _, f, _ in want], time.time()
+        want = [w_ for w_ in want if not os.path.exists(w_[1])]
+        up = {p: P.upload(p) for kind in {k for k, _, _ in want} for p in pics[kind]}
+        words = {"k": "", "b": ASK2, "s": ASK2 + ASK3 % SISTER.get(name, "")}
+        ask = {k: ASK % (s["what"], s["parts"] or s["what"], s["looks"], words[k]) for k in pics}
+        said = ["the game's pickup icon", "the game's in-hand frame", "its sister gun's older model"]
+        P.make(name, [(f, workflow(ask[k], seed, w, h, "ep1r_" + name, [up[p] for p in pics[k]]),
+                       dict(made_by="ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0)", tool="ep1_redraw.py", prompt=ask[k], seed=seed,
+                            references=said[:len(pics[k])])) for k, f, seed in want], low)
         ok, n = P.checked_sheet(name, s["kind"], files, one, os.path.join(out, "redraw", name + "_sheet.png"))
         print("SHEET %s: %d of %d passed, %.0f s, least free so far %.1f GB (%.1f with the page file)" % (
             name, ok, n, time.time() - ti, low[0], low[1]), flush=True)

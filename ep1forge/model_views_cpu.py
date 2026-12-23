@@ -3,6 +3,8 @@
     PY model_views_cpu.py <out.png> <game picture or -> <model.glb> [<game picture or -> <model.glb> ...]
         (PY = the 3D maker's Python; model_views.py is the Blender version, with six sides)
 
+    PY model_views_cpu.py --one <out.png> <model.glb> [1|2]      one clean side view on white (the sheet's first or second side)
+
 One row per model: the game's picture, both sides, from above. Length along the picture whichever way the file has it."""
 import os
 import sys
@@ -10,7 +12,7 @@ import time
 
 import numpy as np
 import trimesh
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 W, H, N = 620, 330, 900000
 GREY = (176, 178, 186)
@@ -36,8 +38,8 @@ def points(path):
     return P[:, order], n[:, order], col, len(m.faces), size[order]
 
 
-def cell(P, n, col, across, up, toward):
-    im = np.full((H, W, 3), GREY, float)
+def cell(P, n, col, across, up, toward, W=W, H=H, back=GREY):
+    im = np.full((H, W, 3), back, float)
     u, v = P[:, across[0]] * across[1], P[:, up[0]] * up[1]
     s = min((W - 24) / max(np.ptp(P[:, 0]), 1e-9), (H - 24) / max(np.ptp(v), 1e-9))
     x = ((u - (u.min() + u.max()) / 2) * s + W / 2).astype(int)
@@ -50,7 +52,17 @@ def cell(P, n, col, across, up, toward):
     return Image.fromarray(im.astype(np.uint8))
 
 
+def one(out, path, which):
+    P, n, col, _, _ = points(path)
+    s = 1 if which == "1" else -1
+    big = cell(P, n, col, (0, s), (1, 1), (2, s), 680, 384, (255, 255, 255))      # small enough that no gaps show between points
+    big.filter(ImageFilter.MedianFilter(3)).resize((1360, 768), Image.LANCZOS).save(out)
+    print("ONE", os.path.basename(out))
+
+
 def main():
+    if sys.argv[1] == "--one":
+        return one(sys.argv[2], sys.argv[3], (sys.argv[4:] or ["2"])[0])
     out, rest, t0 = sys.argv[1], sys.argv[2:], time.time()
     rows = []
     for pic, path in zip(rest[::2], rest[1::2]):
