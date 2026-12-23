@@ -9,7 +9,7 @@ trigger x 41-48; wheel round x 119 z -57.5, y 15-21.
 import math
 
 from forge import hash01, mul
-from e1_kit import load
+from e1_kit import load, shade
 from m2_anim import Rig
 from m2_kit import bore, cut_scratches, dark_silver, flashes, scuff, set_part
 from sharp_kit import noise
@@ -38,11 +38,6 @@ NEEDLE_AT = 38                                      # degrees: 0 = the player's 
 
 CLASSES = {"ep1": ("MBlaster.txt", ["NapalmGun"])}
 RIG = Rig(trigger="trigger", trigger_back=1.5, kick=0.3)
-
-
-def shade(rgb, colour, ref, low=0.45, high=1.3):
-    lum = 0.30 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2]
-    return mul(colour, max(low, min(high, lum / ref)))
 
 
 def tint(x, y, z, rgb):

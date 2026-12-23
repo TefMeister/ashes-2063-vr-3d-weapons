@@ -47,8 +47,16 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 - **Flamethrower** (try 2 through `flamethrower_master.py`, 0.88 m) `[compile-verified 2026-12-23]`: the red wheel on the left and the
   gauge on the right facing the player, as in the game's in-hand frame; the November one had neither. The maker's body was 11 cm
   wide, its tank pink and its wheel loose: slimmed, recoloured, pulled in; the gauge is built from cubes.
-- **Weight** `[measured 2026-12-23]`: the new guns have fewer triangles in the hand than the November ones (battle rifle 158,140
-  against 312,420; classic shotgun 150,882 / 244,038; Ultra 107,042 / 181,202; jackhammer 357,266 / 371,888; crowbar 59,650 / 65,382).
+- **Pump shotgun** (try 2, 0.67 m) `[compile-verified 2026-12-23]`: the game's blue cloth wrap and brass band at the wrist, which the
+  November one does not have. The pump leaves the core of the magazine tube behind; what was hidden under it is painted steel, or
+  wood-coloured streaks show when it slides back (`pose_look.py` found them).
+- **Handgun** (try 1, 0.186 m) `[compile-verified 2026-12-23]`: the game's rust patches, hooked trigger guard and pale grip panel; the barrel
+  stays put when the slide goes back; the magazine leans like the grip.
+- **What is painted twice in a row shows as a pattern:** filling a hole with the colours of a five-cube patch gave rows of dots; use
+  `noise` at the real spot instead.
+- **Weight** `[measured 2026-12-23]`: most new guns have fewer triangles in the hand than the November ones (battle rifle 158,140
+  against 312,420; classic shotgun 150,882 / 244,038; Ultra 107,042 / 181,202; jackhammer 357,266 / 371,888; crowbar 59,650 / 65,382;
+  revolver 39,710 / 46,766). The machine pistols are heavier (110,046 / 97,580, silenced 132,312 / 111,810).
 - **Where a gun sits in the hand:** the exporter puts the middle of the part named `"grip"` at the controller, so every gun lines
   up by itself. That part must be only the grip the hand holds, never the stock with it.
 - **`METAL_LUM` is measured on the master that is used**, not on another try: too low a number makes every shade the same and the

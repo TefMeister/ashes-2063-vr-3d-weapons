@@ -22,3 +22,10 @@ def load(name, gun, length_m, tint=None, tilt_deg=0.0, top_m=TOP_M):
     m = g.model(name)
     _manifest_at_exit(m)
     return g, m
+
+
+def shade(rgb, colour, ref, low=0.45, high=1.3):
+    """A chosen colour with the light and dark of the maker's paint: ref is that paint's middle brightness there."""
+    lum = 0.30 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2]
+    k = max(low, min(high, lum / ref))
+    return tuple(int(round(max(0, min(255, c * k)))) for c in colour)
