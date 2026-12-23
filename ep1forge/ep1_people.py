@@ -1,6 +1,7 @@
 """The Scavenger's pictures for the body, drawn from the game's own (2026-12-23, ASH-053 / ASH-069), with FLUX.2 klein 4B:
 
     python ep1_people.py "<work folder>" front [--n 6]           from the standing sprite and his gloves
+    python ep1_people.py "<work folder>" hood [--n 4]            the best front (people/up_pick.png) with the hood taken down
     python ep1_people.py "<work folder>" back|side [--n 4]       the PICKED front turned round, with the sprite's back
     python ep1_people.py "<work folder>" hand|palm [--n 6]       the right hand, from the in-hand frames
 
@@ -39,6 +40,11 @@ ASKS = {
               "close up. Redraw him as one real, finished, highly detailed video game character, seen exactly from the "
               "front, " + POSE + ". He wears " + CLOTHES + ". His short dark hair and bearded face are visible because the "
               "hood is down. " + CLEAN, ["sprite:PLAYA1", "hand:machand2"], (896, 1184)),
+    "hood": ("Image 1 is a video game character. Show the same man in the same picture, unchanged in every way: the same pose, "
+             "size, place, face, clothes, colours and wear, with ONE change: his hood is taken off his head and pulled DOWN. "
+             "The dark green cloth lies in thick heavy folds behind his neck and round his shoulders like a loose scarf, his "
+             "head is bare, his short dark hair and both ears show, and the front of his bare neck shows. " + CLEAN,
+             ["pick:up"], (896, 1184)),
     "back": ("Image 1 is a video game character from the front, image 2 is a small pixel art picture of him from behind. Show "
              "the same man of image 1 seen exactly from BEHIND, his back to the camera, the same size and the same A-pose: "
              "the dark green hood lies down in heavy folds over the top of one big worn brown leather backpack with a flap, "
@@ -94,7 +100,7 @@ def main():
         P.make(what, [(f, workflow(ask, s, w, h, "ep1p_" + what, up),
                        dict(made_by="ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0)", tool="ep1_people.py", prompt=ask, seed=s,
                             references=refs)) for f, s in todo], low)
-        ok, made = P.checked_sheet("scavenger " + what, "person" if h > w and what in ("front", "back", "side") else "prop",
+        ok, made = P.checked_sheet("scavenger " + what, "person" if h > w and what in ("front", "hood", "back", "side") else "prop",
                                    files, pics[0], os.path.join(out, "people", what + "_sheet.png"))
         print("SHEET %s: %d of %d passed, %.0f s, least free %.1f GB (%.1f with the page file)" % (
             what, ok, made, time.time() - t0, low[0], low[1]), flush=True)
