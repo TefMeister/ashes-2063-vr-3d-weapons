@@ -10,7 +10,7 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 | 2a. one change | `ep1_fix.py <gun> <picture> "<the change>"` | the picked picture with one thing altered; the picks go in `picks.json` |
 | 3. 3D master | `ep1_models.py` (three tries a gun, each checked), `model_views.py` (six sides in one picture) | `models/<gun>/try1..3.glb` |
 | 3a. new or old | `model_views_cpu.py` (no graphics card) | each model beside the game's own picture |
-| 3b. outer skin | `skin_master.py <try.glb> <master.glb>` | the model turned like its picture, its hidden insides gone, or a warning that the try has a hole |
+| 3b. outer skin | `skin_master.py <try.glb> <master.glb>` | the model turned like its picture, its hidden insides gone |
 | 3c. measure | `grid_views.py <master.glb> <metres> <out.png> --top --cut x,x` | both sides, above and slices on a grid in main cubes: the design's numbers are read off this |
 | 3d. crowbar | `crowbar_master.py` | built by code: picture makers cannot draw one |
 | 4. cubes | `e1_make.py all <gun>` with a design `e1_<gun>.py` (`e1_kit.py` loads the master) | one pack per gun, the same smudge look as the November set |
@@ -27,11 +27,23 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
   battle rifle's open sight (painted out with `../tools/erase_parts.py`, to be built from cubes), the sawed-off (it drew a
   revolver's cylinder; the November one stays), the machine pistol with its stock folded away.
 - **TRELLIS.2 builds real insides** `[measured, 5 models]`: a receiver is a shell with a cavity, a magazine tube runs inside the
-  pump. The cube kit then sees hollow metal and builds a skeleton. `skin_master.py` floods the space around the gun and keeps
-  only what the flood can see; a crack in the skin would let the flood in, so cracks up to a few grid cells count as closed,
-  and a try that needs more is reported as a HOLE.
+  pump. The cube kit then sees hollow metal and builds a skeleton. `skin_master.py` counts for every spot in how many of 26
+  directions the gun is in the way; 22 or more = inside, and what only faces the inside goes. Holes in the skin do not matter,
+  trigger guards and windows stay open `[measured 2026-12-23, 10 tries of 4 guns]`. (Closing cracks by their width, the first
+  way, ate real recesses.)
 - **Classic shotgun** `[compile-verified 2026-12-23]`: built from try 1 (port on the right only, open muzzle), packed, not run,
   not worn. A bore as wide as 3.6 cubes in a barrel of 5.2 darkened its outside in two lines; 2.9 is clean.
+- **Michonne Ultra** (try 2, 0.50 m), **battle rifle** (try 2, 1.00 m) and **jackhammer** (try 3, 0.85 m) `[compile-verified
+  2026-12-23]`: packed, look like the game's guns beside its pictures, not run, not worn. Built from cubes because the 3D maker
+  or the cube step lost them: the Ultra's strap (too thin for cubes), the rifle's open sight, the jackhammer's cover slots and
+  its plate with the two yellow marks. The jackhammer's hammer shoots 16 cubes out of its collar. The older jackhammer
+  (`m2_jackhammer`) is Tefa's own Stun Ram and stays; Tefa chooses.
+- **Weight** `[measured 2026-12-23]`: the new guns have fewer triangles in the hand than the November ones (battle rifle 158,140
+  against 312,420; classic shotgun 150,882 / 244,038; Ultra 107,042 / 181,202; jackhammer 357,266 / 371,888; crowbar 59,650 / 65,382).
+- **Where a gun sits in the hand:** the exporter puts the middle of the part named `"grip"` at the controller, so every gun lines
+  up by itself. That part must be only the grip the hand holds, never the stock with it.
+- **`METAL_LUM` is measured on the master that is used**, not on another try: too low a number makes every shade the same and the
+  gun looks flat (the Ultra: 46 instead of 68).
 - **Memory:** the picture maker with its normal settings held 28.7 GB and left the PC 2.0 GB `[measured 2026-12-23, n=1]`.
   `comfy_lean.sh` left 12.6 GB free. Every batch now reads free memory and stops itself; the picture maker and the 3D maker
   never run together.

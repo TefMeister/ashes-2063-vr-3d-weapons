@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-2889 items. Per kind: picture 877, 3D model (before cubes) 595, cube model 1402, sound 2, animation 13.
+3123 items. Per kind: picture 1069, 3D model (before cubes) 623, cube model 1416, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1126,6 +1126,439 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-MDL-0085 |  | vulture-thug_rest.glb | meshy |
+
+## ep1 forge 2026-12-23 / body test
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0622 |  | thug_cut.glb |  |
+
+## ep1 forge 2026-12-23 / body test / hand
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0603 |  | glove_slim.glb |  |
+
+## ep1 forge 2026-12-23 / export / e1_battle_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1707 |  | m2_battle_rifle_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1708 |  | m2_battle_rifle_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1709 |  | m2_battle_rifle_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_classic_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1701 |  | m2_classic_shotgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1702 |  | m2_classic_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1703 |  | m2_classic_shotgun_ep1_mech.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_crowbar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1700 |  | m2_crowbar_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_jackhammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1710 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1711 |  | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / export / e1_michonne_ultra
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1704 |  | m2_michonne_ultra_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1705 |  | m2_michonne_ultra_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1706 |  | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / hold_test
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1698 |  | revolver_old.md3 | Voxel CubeKit |
+| ASH-CUB-1699 |  | revolver_old_edge_left.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / models / battle_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0616 |  | try1.glb |  |
+| ASH-MDL-0617 |  | try2.glb |  |
+| ASH-MDL-0618 |  | skin2.glb |  |
+| ASH-MDL-0619 |  | skin1.glb |  |
+| ASH-MDL-0620 |  | try3.glb |  |
+
+## ep1 forge 2026-12-23 / models / classic_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0604 |  | try1.glb |  |
+| ASH-MDL-0605 |  | try2.glb |  |
+| ASH-MDL-0606 |  | try3.glb |  |
+| ASH-MDL-0608 |  | skin3.glb |  |
+| ASH-MDL-0610 |  | skin2.glb |  |
+| ASH-MDL-0614 |  | skin1.glb |  |
+
+## ep1 forge 2026-12-23 / models / jackhammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0621 |  | try1.glb |  |
+| ASH-MDL-0623 |  | skin1.glb |  |
+| ASH-MDL-0624 |  | try2.glb |  |
+| ASH-MDL-0625 |  | try3.glb |  |
+| ASH-MDL-0626 |  | skin3.glb |  |
+| ASH-MDL-0627 |  | skin2.glb |  |
+
+## ep1 forge 2026-12-23 / models / michonne_ultra
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0607 |  | try1.glb |  |
+| ASH-MDL-0609 |  | try2.glb |  |
+| ASH-MDL-0611 |  | try3.glb |  |
+| ASH-MDL-0612 |  | skin3.glb |  |
+| ASH-MDL-0613 |  | skin1.glb |  |
+| ASH-MDL-0615 |  | skin2.glb |  |
+
+## ep1 forge 2026-12-23 / models / revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0628 |  | try1.glb |  |
+| ASH-MDL-0629 |  | try2.glb |  |
+
+## ep1 forge 2026-12-23 / people / back
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1069 |  | back21.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1070 |  | back22.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1071 |  | back23.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1072 |  | back24.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / people / front
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1043 |  | front21.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1044 |  | front22.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1045 |  | front23.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1046 |  | front24.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1047 |  | front25.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1048 |  | front26.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / people / hood
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1065 |  | hood21.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1066 |  | hood22.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1067 |  | hood23.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1068 |  | hood24.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / people / side
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1073 |  | side21.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1074 |  | side22.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1075 |  | side23.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1076 |  | side24.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / pictures / classic_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0925 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0926 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0927 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0928 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0929 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0930 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0931 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / crowbar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0898 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0899 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0900 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0901 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0902 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0903 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0904 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / flamethrower
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0957 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0958 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0959 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0960 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0961 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0962 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0963 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / handgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0911 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0912 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0913 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0914 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0915 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0916 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0917 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / junker_musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0964 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / machine_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0939 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0940 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0941 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0942 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0943 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0944 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0945 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / michonne_ultra
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0946 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0947 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0948 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0949 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0950 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0951 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0952 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / pump_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0918 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0919 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0920 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0921 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0922 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0923 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0924 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0897 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0905 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0906 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0907 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0908 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0909 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0910 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / sawed_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0932 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0933 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0934 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0935 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0936 |  | s1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0937 |  | s2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0938 |  | s3.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / pictures / suppressor
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0953 |  | t1.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0954 |  | t2.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0955 |  | t3.png | ComfyUI FLUX.1 schnell fp8 |
+| ASH-IMG-0956 |  | t4.png | ComfyUI FLUX.1 schnell fp8 |
+
+## ep1 forge 2026-12-23 / redraw / battle_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0983 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0984 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0985 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0986 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0987 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0988 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1049 |  | k11.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1050 |  | k12.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1051 |  | k13.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1052 |  | b11.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1053 |  | b12.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1054 |  | b13.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1080 |  | f1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1081 |  | f2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1082 |  | f3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / classic_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0965 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0966 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0967 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0968 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0969 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0970 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0971 |  | s1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0972 |  | s2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0973 |  | s3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1077 |  | f1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1078 |  | f2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1079 |  | f3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / flamethrower
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1007 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1008 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1009 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1010 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1011 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1012 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / handgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1031 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1032 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1033 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1034 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1035 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1036 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / jackhammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0989 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0990 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0991 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0992 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0993 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0994 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1055 |  | k11.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1056 |  | k12.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1057 |  | k13.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1058 |  | b11.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1059 |  | b12.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1060 |  | b13.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / junker_musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1013 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1014 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1015 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1016 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1017 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1018 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / machine_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1001 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1002 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1003 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1004 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1005 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1006 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1061 |  | s11.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1062 |  | s12.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1063 |  | s13.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1064 |  | s14.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / michonne_ultra
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0974 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0975 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0976 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0977 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0978 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0979 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0980 |  | s1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0981 |  | s2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0982 |  | s3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1083 |  | f1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1084 |  | f2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1085 |  | f3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1086 |  | g1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1087 |  | g2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1088 |  | g3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / pipe_bomb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1037 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1038 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1039 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1040 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1041 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1042 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / pump_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1019 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1020 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1021 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1022 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1023 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1024 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-1025 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1026 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1027 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1028 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1029 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1030 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+
+## ep1 forge 2026-12-23 / redraw / sawed_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-IMG-0995 |  | k1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0996 |  | k2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0997 |  | k3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0998 |  | b1.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-0999 |  | b2.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
+| ASH-IMG-1000 |  | b3.png | ComfyUI FLUX.2 klein 4B fp8 (Apache 2.0) |
 
 ## meshy handoff / red-thug
 
@@ -5314,6 +5747,12 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-MDL-0028 |  | ashes_shotgun_meshy_2026-11-15.glb | meshy |
+
+## weapon / e1 crowbar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0602 |  | crowbar_master.glb | code |
 
 ## weapon / m2_battle_rifle
 
