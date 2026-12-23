@@ -106,6 +106,58 @@ def workflow(prompt, seed, w, h, prefix, start=None):
     return wf
 
 
+def make(name, jobs, low):
+    """Make one item's pictures: jobs = [(file, workflow, recipe)]. Memory is read every second; low = the least seen."""
+    if not jobs:
+        return
+    f = free_gb()
+    if f[0] < START_GB[0] or f[1] < START_GB[1]:
+        let_go()
+        time.sleep(5)
+        f = free_gb()
+        if f[0] < START_GB[0] or f[1] < START_GB[1]:
+            raise SystemExit("STOPPED before %s: only %.1f GB free (%.1f with the page file)" % ((name,) + f))
+    left, t0 = {}, time.time()
+    for dst, wf, recipe in jobs:
+        left[post("/prompt", json.dumps({"prompt": wf}).encode(), {"Content-Type": "application/json"})["prompt_id"]] = (dst, recipe)
+    while left:
+        f = free_gb()
+        low[:] = [min(a, b) for a, b in zip(low, f)]
+        if f[0] < LOW_GB[0] or f[1] < LOW_GB[1]:
+            let_go()
+            raise SystemExit("STOPPED in %s: memory down to %.1f GB (%.1f with the page file); given back" % ((name,) + f))
+        if time.time() - t0 > ITEM_TIMEOUT_S:
+            let_go()
+            raise SystemExit("STOPPED: %s took over %d s" % (name, ITEM_TIMEOUT_S))
+        for pid in list(left):
+            hist = json.load(urllib.request.urlopen(HOST + "/history/" + pid, timeout=30))
+            if pid not in hist:
+                continue
+            dst, recipe = left.pop(pid)
+            pics = [p for n in hist[pid].get("outputs", {}).values() for p in n.get("images", [])]
+            if not pics:
+                why = [m[1].get("exception_message", "") for m in hist[pid].get("status", {}).get("messages", [])
+                       if m[0] == "execution_error"]
+                print("PICTURE FAILED", name, os.path.basename(dst), *why, flush=True)
+                continue
+            shutil.copy(os.path.join(SHARED, pics[0].get("subfolder", ""), pics[0]["filename"]), dst)
+            json.dump(recipe, open(dst[:-4] + ".recipe.json", "w", encoding="utf-8"), indent=1)
+        time.sleep(1)
+
+
+def checked_sheet(name, kind, files, icon, path):
+    """Run the picture check on what was made and lay it out beside the game's own picture; returns (passed, made)."""
+    have = [p for p in files if os.path.exists(p)]
+    if not have:
+        print("NO PICTURES", name, flush=True)
+        return 0, 0
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, "pic_check.py"), kind] + have,
+                       capture_output=True, text=True).stdout.splitlines()
+    verdict = {p: next((ln[:5] + ln[5 + len(p):].strip()[:30] for ln in r if ln[5:].startswith(p)), "?") for p in have}
+    sheet(name, have, verdict, icon, path)
+    return sum(v.startswith("PASS") for v in verdict.values()), len(have)
+
+
 def sheet(name, files, verdict, icon, path):
     w, h = Image.open(files[0]).size
     tw, th = (560, int(560 * h / w)) if w > h else (400, int(400 * h / w))
@@ -151,55 +203,15 @@ def main():
         want = [("t%d" % (i + 1), None) for i in range(opt["--text"])]
         want += [("s%d" % (i + 1), start) for i in range(opt["--sprite"] if start else 0)]
         files = [os.path.join(folder, t + ".png") for t, _ in want]
-        todo = [(k, tag, src) for k, (tag, src) in enumerate(want) if not os.path.exists(files[k])]
-        if todo:
-            f = free_gb()
-            if f[0] < START_GB[0] or f[1] < START_GB[1]:
-                let_go()
-                time.sleep(5)
-                f = free_gb()
-                if f[0] < START_GB[0] or f[1] < START_GB[1]:
-                    raise SystemExit("STOPPED before %s: only %.1f GB free (%.1f with the page file)" % ((name,) + f))
-        up = upload(start) if any(src for _, _, src in todo) else None
-        left = {}
-        for k, tag, src in todo:
-            seed = opt["--seed"] + k
-            pid = post("/prompt", json.dumps({"prompt": workflow(prompt, seed, w, h, "ep1_" + name, up if src else None)})
-                       .encode(), {"Content-Type": "application/json"})["prompt_id"]
-            left[pid] = (files[k], dict(made_by="ComfyUI FLUX.1 schnell fp8", tool="ep1_pictures.py", prompt=prompt,
-                                        seed=seed, start="the game's pickup icon" if src else None))
+        todo = [(k, src) for k, (_, src) in enumerate(want) if not os.path.exists(files[k])]
+        up = upload(start) if any(src for _, src in todo) else None
         ti = time.time()
-        while left:
-            f = free_gb()
-            low = [min(a, b) for a, b in zip(low, f)]
-            if f[0] < LOW_GB[0] or f[1] < LOW_GB[1]:
-                let_go()
-                raise SystemExit("STOPPED in %s: memory down to %.1f GB (%.1f with the page file); given back" % ((name,) + f))
-            if time.time() - ti > ITEM_TIMEOUT_S:
-                let_go()
-                raise SystemExit("STOPPED: %s took over %d s" % (name, ITEM_TIMEOUT_S))
-            for pid in list(left):
-                hist = json.load(urllib.request.urlopen(HOST + "/history/" + pid, timeout=30))
-                if pid not in hist:
-                    continue
-                dst, recipe = left.pop(pid)
-                pics = [p for n in hist[pid].get("outputs", {}).values() for p in n.get("images", [])]
-                if not pics:
-                    print("PICTURE FAILED", name, os.path.basename(dst), flush=True)
-                    continue
-                shutil.copy(os.path.join(SHARED, pics[0].get("subfolder", ""), pics[0]["filename"]), dst)
-                json.dump(recipe, open(dst[:-4] + ".recipe.json", "w", encoding="utf-8"), indent=1)
-            time.sleep(1)
-        have = [p for p in files if os.path.exists(p)]
-        if not have:
-            print("NO PICTURES", name, flush=True)
-            continue
-        r = subprocess.run([sys.executable, os.path.join(TOOLS, "pic_check.py"), s["kind"]] + have,
-                           capture_output=True, text=True).stdout.splitlines()
-        verdict = {p: next((ln[:5] + ln[5 + len(p):].strip()[:30] for ln in r if ln[5:].startswith(p)), "?") for p in have}
-        sheet(name, have, verdict, start, os.path.join(out, "pictures", name + "_sheet.png"))
+        make(name, [(files[k], workflow(prompt, opt["--seed"] + k, w, h, "ep1_" + name, up if src else None),
+                     dict(made_by="ComfyUI FLUX.1 schnell fp8", tool="ep1_pictures.py", prompt=prompt,
+                          seed=opt["--seed"] + k, start="the game's pickup icon" if src else None)) for k, src in todo], low)
+        ok, n = checked_sheet(name, s["kind"], files, start, os.path.join(out, "pictures", name + "_sheet.png"))
         print("SHEET %s: %d of %d passed, %.0f s, least free so far %.1f GB (%.1f with the page file)" % (
-            name, sum(v.startswith("PASS") for v in verdict.values()), len(have), time.time() - ti, low[0], low[1]), flush=True)
+            name, ok, n, time.time() - ti, low[0], low[1]), flush=True)
     let_go()
     print("ALL DONE in %.0f s" % (time.time() - t0), flush=True)
 

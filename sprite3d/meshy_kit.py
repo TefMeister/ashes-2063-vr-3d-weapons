@@ -31,15 +31,20 @@ TOP_M = -0.0578                  # where every Meshy gun's top sits, in Blender 
 class Meshy:
     """A Meshy .glb in main cubes. Meshy points the muzzle down -x with the gun's right toward +y."""
 
-    def __init__(self, glb, length_m, top_m=TOP_M, tilt_deg=0.0):
+    def __init__(self, glb, length_m, top_m=TOP_M, tilt_deg=0.0, turn_deg=0.0):
         """tilt_deg: Meshy sometimes builds the gun nose-up (copying an angled picture); it is turned this many degrees
-        nose-down about its left-right axis before anything else (2026-11-16, the heavy machine gun: 10)."""
+        nose-down about its left-right axis before anything else (2026-11-16, the heavy machine gun: 10).
+        turn_deg: turned about the upright line first; 180 for a model whose muzzle points down +x with its left toward
+        +y (TRELLIS.2 from our side pictures, ep1forge/crowbar_master.py)."""
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=glb)
         ob = [o for o in bpy.data.objects if o not in before and o.type == 'MESH'][0]   # not a start-up cube
         bm = bmesh.new()
         bm.from_mesh(ob.data)
         bm.transform(ob.matrix_world)
+        if turn_deg:
+            from mathutils import Matrix
+            bm.transform(Matrix.Rotation(math.radians(turn_deg), 4, 'Z'))
         if tilt_deg:
             from mathutils import Matrix
             bm.transform(Matrix.Rotation(math.radians(-tilt_deg), 4, 'Y'))

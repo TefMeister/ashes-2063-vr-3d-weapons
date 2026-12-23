@@ -146,3 +146,22 @@ PEOPLE = {
               "strap, then a thick ribbed black knitted cuff at the bottom",
         looks="worn cracked black leather, dirty tanned skin with short nails, realistic, highly detailed, matte"),
 }
+
+
+# For ep1_redraw.py: the in-hand frame that shows each gun's materials best (folder under refs, frame name).
+IN_HAND = {
+    "crowbar": "Crowbar/Crow-bar (Crowbar)/hand_CROWA0.png",
+    "revolver": "Revolver/45 revolver (revolver)/hand_REVGA0.png",
+    "handgun": "Glock/9mm Autoloader (Glock)/hand_GLOKA0.png",
+    "pump_shotgun": "Shotgun/Pump-action shotgun (pumpaction)/frames/GRIRW0.png",
+    "classic_shotgun": "Shotgun/Classic shotgun (pumpaction2)/frames/GR2RW0.png",
+    "sawed_off": "Sawedoff/Sawed-off Shotgun (SawedOff)/hand_SAWNA0.png",
+    "machine_pistol": "Ingram/Machine Pistol (Ingram)/frames/INGER0.png",
+    "michonne_ultra": "Ingram/Michonne Ultra (Ingram3)/hand_ING3A0.png",
+    "suppressor": "Ingram/Silenced Machine Pistol (Ingram2)/frames/ING2S0.png",
+    "flamethrower": "MBlaster/Master Blaster (NapalmGun)/hand_NPLMA0.png",
+    "junker_musket": "Musket/Junker Musket (JunkerMusket)/hand_MSKTA0.png",
+    "pipe_bomb": "pipebomb/Pipebomb (pipebomb)/hand_PIPEA0.png",
+    "jackhammer": "Hammer/JackHammer (JACKHAMMER)/hand_HAMMA0.png",
+    "battle_rifle": "FAL/Battle Rifle (FAL)/frames/FFARZ0.png",
+}

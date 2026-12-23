@@ -56,7 +56,8 @@ def load(name, file, length_m, tint=None, tilt_deg=0.0):
     return g, m
 
 
-PARTS_DIR = os.path.join("D:" + os.sep, "Ashes 2063", "3D blender", "meshy set 2026-11-27", "blend")
+PARTS_DIR = os.environ.get("ASHES_PARTS_DIR") or os.path.join(             # ep1forge/e1_make.py sets its own folder
+    "D:" + os.sep, "Ashes 2063", "3D blender", "meshy set 2026-11-27", "blend")
 
 
 def _manifest_at_exit(m):

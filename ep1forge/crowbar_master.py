@@ -3,10 +3,12 @@ maker drew axes and hooks whatever the words were. Our own shape and paint, noth
 
     blender -b --factory-startup --python crowbar_master.py -- <out.glb> [preview.png]
 
-What the frames show (CROWA0, CROWE0, CROWR0, CRO2A0): a six-sided bar; one end bent right round into a gooseneck whose
-tip is flattened and split into two tines; the other end flattened, bent a little and split by a shorter nail slot; the
-straight middle in chipped dark red paint, both ends bare dark steel.
-Axes: x along the bar (the straight tip at +x, the way a muzzle points), z up (the gooseneck opens upward), metres."""
+What the frames show (CROWA0, CROWE0, CROWR0, CRO2A0, the pickup icon CBARA0): a six-sided bar; the hook end dips and
+bends up, its tip flattened and split into two tines; the other end flattened, bent a little and split by a shorter nail
+slot; the straight middle in chipped dark red paint, both ends bare dark steel.
+Tefa, 2026-11-28, after wearing the first one: a longer straight middle, not so fat, and the hook's tip "needs to be
+rotated 180 degrees to face outwarde away from the player". So the hook is the icon's: up, and leaning forward.
+Axes: x along the bar (held near the straight tip at -x, the hook forward at +x), z up, metres."""
 import math
 import sys
 
@@ -14,23 +16,27 @@ import bmesh
 import bpy
 import numpy as np
 
-LENGTH = 0.75                       # m, tip to the back of the gooseneck (the size Tefa wore, m2_crowbar.py)
-R = 0.0098                          # m, the bar's half width across its corners (Tefa 2026-11-28: the old one was "too fat")
-HOOK_R = 0.040                      # m, the gooseneck's bend
-HOOK_TURN = math.radians(200)       # how far round it goes
-CLAW = 0.075                        # m, the flattened claw after the bend
-CLAW_SLOT = 0.050                   # m, how deep its split goes
-TIP = 0.085                         # m, the flattened straight end
-TIP_BEND = math.radians(14)
-TIP_SLOT = 0.026
-CLAW_W, TIP_W = 0.019, 0.017        # m, half width at the flattened ends
-THIN = 0.0024                       # m, half thickness at the very edges
-SLOT_W = 0.0085                     # m, half width of the split at the edge (it closes to a point)
-PAINT = (0.16, 0.86)                # where the red paint starts and ends, share of the whole way
+LENGTH = 0.89                       # m, end to end: the 0.75 m bar with Tefa's longer straight middle (m2_crowbar.py)
+R = 0.0138                          # m, the bar's half width across its corners (28 mm: a real 20 mm bar at VR size)
+DIP = math.radians(20)              # the hook end first bends down this much ...
+DIP_R = 0.070
+HOOK_R = 0.034                      # m, ... then up, round this bend
+HOOK_TURN = math.radians(118)       # from the dip to nearly upright
+CLAW_BACK = math.radians(-34)       # the claw leans forward again, away from the player
+CLAW = 0.105                        # m, the flattened claw
+CLAW_SLOT = 0.052                   # m, how deep its split goes
+TIP = 0.090                         # m, the flattened straight end
+TIP_BEND = math.radians(12)
+TIP_SLOT = 0.028
+CLAW_W, TIP_W = 0.024, 0.021        # m, half width at the flattened ends
+THIN = 0.0030                       # m, half thickness at the very edges
+SLOT_W = 0.0100                     # m, half width of the split at the edge (it closes to a point)
+PAINT = (0.13, 0.76)                # where the red paint starts and ends, share of the whole way
 NU, NV = 1400, 96                   # points along and round
 TEX_W, TEX_H = 4096, 512
-RED, RED_DARK = (0.36, 0.035, 0.03), (0.20, 0.02, 0.02)
-STEEL, STEEL_DARK, BRIGHT, RUST = (0.15, 0.15, 0.16), (0.055, 0.055, 0.06), (0.42, 0.42, 0.43), (0.20, 0.09, 0.045)
+RED, RED_DARK = (0.200, 0.015, 0.014), (0.085, 0.008, 0.008)          # the frames' deep red, not a fire engine's
+# dark silver, Tefa's metal for every gun (m2_kit.DARK_SILVER), as linear light
+STEEL, STEEL_DARK, BRIGHT, RUST = (0.042, 0.046, 0.054), (0.016, 0.017, 0.020), (0.19, 0.19, 0.20), (0.085, 0.036, 0.018)
 
 
 def noise2(u, v, seed, octaves=5, start=(8, 2)):
@@ -56,11 +62,13 @@ def smooth(e0, e1, x):
 
 
 def path():
-    """The bar's middle line from the claw's edge to the straight tip: points, headings, and the way travelled."""
+    """The bar's middle line from the straight tip to the claw's edge: points, headings, and the way travelled."""
     ds = 0.0005
-    straight = LENGTH - HOOK_R - TIP * 0.98
-    pieces = [(CLAW, 0.0), (HOOK_R * HOOK_TURN, HOOK_TURN), (straight, 0.0), (TIP * 0.45, -TIP_BEND), (TIP * 0.55, 0.0)]
-    heads, h = [], -HOOK_TURN                       # built so that the straight middle runs along +x
+    bends = DIP_R * DIP * math.cos(DIP / 2) + HOOK_R * 1.0
+    straight = LENGTH - TIP - bends - 0.035
+    pieces = [(TIP * 0.55, 0.0), (TIP * 0.45, -TIP_BEND), (straight, 0.0), (DIP_R * DIP, -DIP), (0.012, 0.0),
+              (HOOK_R * HOOK_TURN, HOOK_TURN), (CLAW * 0.45, CLAW_BACK), (CLAW * 0.55, 0.0)]
+    heads, h = [], TIP_BEND                         # built so that the straight middle runs along +x
     for length, turn in pieces:
         n = max(2, int(round(length / ds)))
         heads += list(h + turn * (np.arange(n) + 0.5) / n)
@@ -85,8 +93,8 @@ def build():
     total = S[-1]
     s = np.linspace(0, total, NU)
     px, pz, hd = np.interp(s, S, P[:, 0]), np.interp(s, S, P[:, 1]), np.interp(s, S, H)
-    claw = 1 - smooth(0.0, CLAW * 1.25, s)          # 1 at the claw's edge, 0 on the bar
-    tip = smooth(total - TIP * 1.05, total, s)
+    claw = smooth(total - CLAW * 1.15, total, s)    # 1 at the claw's edge, 0 on the bar
+    tip = 1 - smooth(0.0, TIP * 1.05, s)
     flat = np.maximum(claw, tip)
     half_w = R * (1 - flat) + np.where(claw > tip, CLAW_W, TIP_W) * flat
     half_t = R * (1 - flat) ** 1.15 + THIN * (1 - (1 - flat) ** 1.15)
@@ -133,7 +141,7 @@ def picture():
     return np.clip(rgb, 0, 1)
 
 
-def slot(s0, depth, half, V, u, total, at_start):
+def slot(depth, half, V, total, at_start):
     """A closed wedge that cuts one split: from the flattened edge inward, closing to a point."""
     i0, i1 = (0, int(depth / total * NU)) if at_start else (NU - 1, NU - 1 - int(depth / total * NU))
     mid = V.mean(1)
@@ -199,7 +207,7 @@ def main():
     bsdf.inputs["Metallic"].default_value, bsdf.inputs["Roughness"].default_value = 0.35, 0.55
     me.materials.append(mat)
     bpy.context.view_layer.objects.active = ob
-    cutters = [slot(0, CLAW_SLOT, SLOT_W, V, u, total, True), slot(0, TIP_SLOT, SLOT_W * 0.8, V, u, total, False)]
+    cutters = [slot(CLAW_SLOT, SLOT_W, V, total, False), slot(TIP_SLOT, SLOT_W * 0.8, V, total, True)]
     before = len(me.polygons)
     for c in cutters:
         m = ob.modifiers.new("cut", "BOOLEAN")
@@ -209,6 +217,9 @@ def main():
     for p in ob.data.polygons:
         p.use_smooth = True
     dims = tuple(round(x, 3) for x in ob.dimensions)
+    zs, bar = V[..., 2], V[NU // 2, :, 2].mean()
+    print("BAR: the claw's tip is %.4f of the length over the bar's middle" % (
+        (zs.max() - bar) / (V[..., 0].max() - V[..., 0].min())))
     print("MASTER crowbar: %d faces before the splits, %d after, size %s m" % (before, len(ob.data.polygons), dims))
     bpy.ops.export_scene.gltf(filepath=args[0], export_format="GLB", export_yup=True)
     if len(args) > 1:
@@ -229,12 +240,12 @@ def preview(ob, path_out):
     cam.data.type = "ORTHO"
     bb = np.array([ob.matrix_world @ __import__("mathutils").Vector(c) for c in ob.bound_box])
     mid = (bb.min(0) + bb.max(0)) / 2
-    for tag, loc, rot, scale in (("side", (mid[0], mid[1] - 2, mid[2]), (math.pi / 2, 0, 0), 0.86),
-                                 ("claw", (bb[:, 0].min() - 0.6, mid[1] - 0.9, mid[2] + 0.75),
+    for tag, loc, rot, scale in (("side", (mid[0], mid[1] - 2, mid[2]), (math.pi / 2, 0, 0), 1.0),
+                                 ("claw", (bb[:, 0].max() - 0.45, mid[1] - 0.9, mid[2] + 0.55),
                                   (math.radians(58), 0, math.radians(-34)), 0.30)):
         cam.location, cam.rotation_euler, cam.data.ortho_scale = loc, rot, scale
         if tag == "claw":
-            v = __import__("mathutils").Vector((bb[:, 0].min() + 0.05, 0, mid[2] + 0.01)) - cam.location
+            v = __import__("mathutils").Vector((bb[:, 0].max() - 0.09, 0, mid[2] + 0.01)) - cam.location
             cam.rotation_euler = v.to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = path_out.replace(".png", "_" + tag + ".png")
         bpy.ops.render.render(write_still=True)
