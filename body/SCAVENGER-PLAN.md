@@ -1,4 +1,4 @@
-# The Scavenger's body: the plan (2026-12-16, board row ASH-053). AGREED by Tefa 2026-12-17, nothing made yet
+# The Scavenger's body: the plan (2026-12-16, board row ASH-053). AGREED by Tefa 2026-12-17; the smooth body made 2026-12-23 (last section), not in the game yet
 
 What Tefa asked for: the body with bones, arm and leg IK, three-joint fingers, legs that step with the player's speed,
 **headless with a neck** (*"looking down still shows a neck"*), the **hood down behind the neck** (thick, oversized,
@@ -166,8 +166,37 @@ so nothing of it is copied or described in detail here. What matters for our pla
   cloth round the shoulders, against the answer of 2026-12-16: bunched on the upper back.)
 - Now: the jacket zipped shut, a tall black leather collar with a buckle up to the jaw, no green in the front view, the hood hanging
   empty behind the collar on top of the backpack. Picks in `<work>/people/`: `closed_pick.png` (closed42), `side_pick.png`
-  (sidefix34), `back_pick.png` (back37); the sheet is `scavenger_for_tefa_2.png`. Sent to Tefa, NO ANSWER YET; no 3D before it.
+  (sidefix34), `back_pick.png` (back37); the sheet is `scavenger_for_tefa_2.png`. Sent to Tefa, who said yes the same evening.
 - Learned: "the hood lies down in folds round the shoulders" gives a scarf; "a jacket hood sewn on at the back of the collar, hangs
   down empty, only as wide as his head" gives a hood (7 of 7 from behind). From the side it melts into the collar 7 of 7; a second
   pass that changes only the neck fixed it. Naming the straps that must stay kept them 7 of 7 (without it 1 of 4).
 - The views differ in small things (the back has no green arm bands and no sleeve straps): the front picture leads.
+
+### The body in 3D (2026-12-23 late evening)
+
+Tefa on the second pictures: *"yes please, build the scavenger's 3d body"*. Built the same evening, no Meshy credits spent; seen in
+pictures only, **never in the game, never worn**. Work folder `<work>/body/`; the picture for Tefa is `scavenger_for_tefa_3d.png`.
+
+1. **Master:** `../ep1forge/views_to_3d.py` with the front AND the back picture (`picks.json`, `scavenger_fb`, try 1): the true hood and
+   backpack. From the front picture alone the back was guesswork in 3 of 3 tries; adding the side picture gave nothing better by eye.
+   Kept whole in the 3D model library (`scavenger-body-2026-12-23`).
+2. **Head and hands off:** `cut_person.py` with `cuts.json`. Fixed there: the rim is now found by place, not by point number (the
+   paint's cuts run through the rim, so the lids had holes).
+3. **Light copy, 39,800 triangles:** `outer_skin.py` (one closed outer skin), then `../tools/rewrap_game.py` (slim, new layout, colours and
+   bumps painted on from the master). Why not the old way: TRELLIS.2 makes every surface a double wall and cuts the paint in
+   thousands of scraps; `slim_game.py` tears that into shards at 40,000, and cutting the inside away first left crumbs.
+4. **Paint:** the maker's leather came out 2.4 times and the jeans 1.4 times darker than the picture `[measured 2026-12-23, n=1]`;
+   `--tone 0.7` lifts the dark tones and leaves plain greys and near black alone.
+5. **On the skeleton:** `joints.json` + `fit_body.py fit`: soles at 0.000 m, edges stretched 0.69 to 1.64. Two numbers matter to the
+   wearer: `neck` 1.53 (the collar tops out at the jaw; at 1.47 it stood at eye height) and `spine_x` 0.05 (the chest further back).
+6. **With both gloves, one pack:** `build_body.py`, 59,800 triangles, 25 MB, `pack/scavenger.pk3`.
+7. **Pictures without the game:** `body_look.py` (new): front, side, back, both hands up, and the wearer's eyes at 40 and 75 degrees down,
+   the eyes where `../engine/body_rig.h` puts them (0.12 m above and 0.08 m ahead of the neck joint).
+
+What the numbers say for the wear `[verified-numerically 2026-12-23, n=1]`: the eyes stay about 4 cm in front of the collar when the
+head nods, so nobody looks into the jacket; straight down shows the zip, the crossed straps and the chest, and the chest hides
+the belt and the boots unless you lean. Small faults left: two dark nicks behind the knees, a thigh buckle that sticks out, slivers
+of skin inside the collar. The bump picture is made but the pack does not use it yet.
+
+Next: Tefa's word on the picture; the cube version on the same skeleton (step 5); the body and the new guns together on the pretend
+headset (ask Tefa before any start), then the wear. Hand poses are Tefa's.

@@ -76,7 +76,8 @@ def main():
             side = np.linalg.norm(P - at - d[:, None] * off, axis=1)
             gone &= ((side < c["within"]) & (d < 0.35))[F].all(1)
         kept = F[~gone]
-        edge = np.isin(np.arange(len(P)), F[gone]) & np.isin(np.arange(len(P)), kept)
+        same = by_place(P)                                   # by place, not by number: the paint's cuts run through the rim too
+        edge = np.isin(same, same[F[gone]]) & np.isin(same, same[kept])
         P[edge] -= d[edge, None] * off                       # the rim onto the plane
         same = by_place(P)
         first = np.full(int(same.max()) + 1, -1)

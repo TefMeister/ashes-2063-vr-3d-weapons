@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-3224 items. Per kind: picture 1109, 3D model (before cubes) 659, cube model 1441, sound 2, animation 13.
+3234 items. Per kind: picture 1109, 3D model (before cubes) 669, cube model 1441, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -126,7 +126,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0015 |  | as_sharp_ingram1_bits.md3 | Voxel CubeKit |
-| ASH-CUB-0016 |  | as_sharp_ingram1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0016 | ASH-MDL-0673 | as_sharp_ingram1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0017 |  | as_sharp_ingram1_flash.md3 | Voxel CubeKit |
 
 ## ashes ingram sprite / sharp / export2
@@ -134,14 +134,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0018 |  | as_sharp_ingram2_bits.md3 | Voxel CubeKit |
-| ASH-CUB-0019 |  | as_sharp_ingram2_body.md3 | Voxel CubeKit |
+| ASH-CUB-0019 | ASH-MDL-0673 | as_sharp_ingram2_body.md3 | Voxel CubeKit |
 
 ## ashes ingram sprite / sharp / export3
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0020 |  | as_sharp_ingram3_bits.md3 | Voxel CubeKit |
-| ASH-CUB-0021 |  | as_sharp_ingram3_body.md3 | Voxel CubeKit |
+| ASH-CUB-0021 | ASH-MDL-0673 | as_sharp_ingram3_body.md3 | Voxel CubeKit |
 
 ## ashes jackhammer sprite / sharp / export
 
@@ -1127,6 +1127,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-MDL-0085 |  | vulture-thug_rest.glb | meshy |
 
+## ep1 forge 2026-12-23 / body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0673 |  | scavenger_outside.glb |  |
+| ASH-MDL-0674 |  | scavenger_cut.glb |  |
+| ASH-MDL-0676 |  | scavenger_slim.glb |  |
+
 ## ep1 forge 2026-12-23 / body test
 
 | ID | from | file | made by |
@@ -1145,21 +1153,21 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-1707 |  | m2_battle_rifle_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1708 |  | m2_battle_rifle_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1709 |  | m2_battle_rifle_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1709 | ASH-MDL-0673 | m2_battle_rifle_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_classic_shotgun
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-1701 |  | m2_classic_shotgun_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1702 |  | m2_classic_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1702 | ASH-MDL-0673 | m2_classic_shotgun_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1703 |  | m2_classic_shotgun_ep1_mech.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_crowbar
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-1700 |  | m2_crowbar_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1700 | ASH-MDL-0673 | m2_crowbar_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_flamethrower
 
@@ -1167,14 +1175,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-1729 |  | m2_flamethrower_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1730 |  | m2_flamethrower_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1731 |  | m2_flamethrower_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1731 | ASH-MDL-0673 | m2_flamethrower_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_handgun
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-1726 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1727 |  | m2_handgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1727 | ASH-MDL-0673 | m2_handgun_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1728 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_jackhammer
@@ -1182,7 +1190,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-1715 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-1716 |  | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1716 | ASH-MDL-0673 | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_junker_musket
 
@@ -1190,7 +1198,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-1732 |  | m2_junker_musket_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1733 |  | m2_junker_musket_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1734 |  | m2_junker_musket_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1734 | ASH-MDL-0673 | m2_junker_musket_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_machine_pistol
 
@@ -1198,7 +1206,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-1717 |  | m2_machine_pistol_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1718 |  | m2_machine_pistol_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1719 |  | m2_machine_pistol_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1719 | ASH-MDL-0673 | m2_machine_pistol_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_michonne_ultra
 
@@ -1206,20 +1214,20 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-1704 |  | m2_michonne_ultra_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-1705 |  | m2_michonne_ultra_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-1706 |  | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1706 | ASH-MDL-0673 | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_pipe_bomb
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-1735 |  | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1735 | ASH-MDL-0673 | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_pump_shotgun
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-1723 |  | m2_pump_shotgun_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1724 |  | m2_pump_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1724 | ASH-MDL-0673 | m2_pump_shotgun_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1725 |  | m2_pump_shotgun_ep1_mech.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_revolver
@@ -1227,14 +1235,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-1712 |  | m2_revolver_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-1713 |  | m2_revolver_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1713 | ASH-MDL-0673 | m2_revolver_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1714 |  | m2_revolver_ep1_flash.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_sawed_off
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-1736 |  | m2_sawed_off_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1736 | ASH-MDL-0673 | m2_sawed_off_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1737 |  | m2_sawed_off_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-1738 |  | m2_sawed_off_ep1_mech.md3 | Voxel CubeKit |
 
@@ -1244,7 +1252,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-1720 |  | m2_silenced_mp_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-1721 |  | m2_silenced_mp_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-1722 |  | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1722 | ASH-MDL-0673 | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / hold_test
 
@@ -1370,6 +1378,28 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ASH-MDL-0662 |  | try1.glb |  |
 | ASH-MDL-0664 |  | try2.glb |  |
 | ASH-MDL-0665 |  | try3.glb |  |
+
+## ep1 forge 2026-12-23 / models / scavenger
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0666 |  | try1.glb |  |
+| ASH-MDL-0667 |  | try2.glb |  |
+| ASH-MDL-0668 |  | try3.glb |  |
+
+## ep1 forge 2026-12-23 / models / scavenger_fb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0669 |  | try1.glb |  |
+| ASH-MDL-0670 |  | try2.glb |  |
+
+## ep1 forge 2026-12-23 / models / scavenger_fbl
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0671 |  | try1.glb |  |
+| ASH-MDL-0672 |  | try2.glb |  |
 
 ## ep1 forge 2026-12-23 / people / back
 
@@ -1771,7 +1801,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0121 |  | m2_battle_rifle_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0122 |  | m2_battle_rifle_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0123 |  | m2_battle_rifle_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0123 | ASH-MDL-0673 | m2_battle_rifle_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1040 |  | m2_battle_rifle_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1041 |  | m2_battle_rifle_ep1_mech.md3 | Voxel CubeKit |
 
@@ -1779,7 +1809,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-0153 |  | m2_bowling_ball_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0153 | ASH-MDL-0673 | m2_bowling_ball_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-1042 |  | m2_bowling_ball_hardreset_body.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_classic_shotgun
@@ -1788,7 +1818,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0402 |  | m2_classic_shotgun_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0403 |  | m2_classic_shotgun_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0404 |  | m2_classic_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0404 | ASH-MDL-0673 | m2_classic_shotgun_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1043 |  | m2_classic_shotgun_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1044 |  | m2_classic_shotgun_ep1_mech.md3 | Voxel CubeKit |
 
@@ -1797,16 +1827,16 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0139 |  | m2_crossbow_hardreset_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0140 |  | m2_crossbow_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0140 | ASH-MDL-0673 | m2_crossbow_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-1045 |  | m2_crossbow_hardreset_body.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_crowbar
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-0191 |  | m2_crowbar_ep1_body.md3 | Voxel CubeKit |
-| ASH-CUB-0192 |  | m2_crowbar_afterglow_body.md3 | Voxel CubeKit |
-| ASH-CUB-0193 |  | m2_crowbar_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0191 | ASH-MDL-0673 | m2_crowbar_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0192 | ASH-MDL-0673 | m2_crowbar_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0193 | ASH-MDL-0673 | m2_crowbar_hardreset_body.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_flamethrower
 
@@ -1814,13 +1844,13 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0141 |  | m2_flamethrower_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0142 |  | m2_flamethrower_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0143 |  | m2_flamethrower_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0143 | ASH-MDL-0673 | m2_flamethrower_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0144 |  | m2_flamethrower_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0145 |  | m2_flamethrower_afterglow_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0146 |  | m2_flamethrower_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0146 | ASH-MDL-0673 | m2_flamethrower_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-0147 |  | m2_flamethrower_hardreset_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0148 |  | m2_flamethrower_hardreset_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0149 |  | m2_flamethrower_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0149 | ASH-MDL-0673 | m2_flamethrower_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-1046 |  | m2_flamethrower_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1047 |  | m2_flamethrower_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1048 |  | m2_flamethrower_hardreset_body.md3 | Voxel CubeKit |
@@ -1830,7 +1860,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0150 |  | m2_grenade_launcher_hardreset_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0151 |  | m2_grenade_launcher_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0151 | ASH-MDL-0673 | m2_grenade_launcher_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-0152 |  | m2_grenade_launcher_hardreset_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1049 |  | m2_grenade_launcher_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-1050 |  | m2_grenade_launcher_hardreset_mech.md3 | Voxel CubeKit |
@@ -1839,10 +1869,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-0158 |  | m2_handgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0158 | ASH-MDL-0673 | m2_handgun_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0159 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0160 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0161 |  | m2_handgun_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0161 | ASH-MDL-0673 | m2_handgun_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-0162 |  | m2_handgun_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0163 |  | m2_handgun_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1051 |  | m2_handgun_afterglow_body.md3 | Voxel CubeKit |
@@ -1854,7 +1884,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-0130 |  | m2_hunter_shotgun_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0130 | ASH-MDL-0673 | m2_hunter_shotgun_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-0131 |  | m2_hunter_shotgun_hardreset_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0132 |  | m2_hunter_shotgun_hardreset_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1055 |  | m2_hunter_shotgun_hardreset_body.md3 | Voxel CubeKit |
@@ -1865,9 +1895,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0154 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0155 |  | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0155 | ASH-MDL-0673 | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0156 |  | m2_jackhammer_afterglow_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0157 |  | m2_jackhammer_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0157 | ASH-MDL-0673 | m2_jackhammer_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1057 |  | m2_jackhammer_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1058 |  | m2_jackhammer_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1059 |  | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
@@ -1879,10 +1909,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0170 |  | m2_junker_musket_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0171 |  | m2_junker_musket_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0172 |  | m2_junker_musket_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0172 | ASH-MDL-0673 | m2_junker_musket_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0173 |  | m2_junker_musket_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0174 |  | m2_junker_musket_afterglow_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0175 |  | m2_junker_musket_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0175 | ASH-MDL-0673 | m2_junker_musket_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1061 |  | m2_junker_musket_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1062 |  | m2_junker_musket_ep1_body.md3 | Voxel CubeKit |
 
@@ -1891,7 +1921,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0119 |  | m2_lazer_gun_afterglow_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0120 |  | m2_lazer_gun_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0120 | ASH-MDL-0673 | m2_lazer_gun_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1063 |  | m2_lazer_gun_afterglow_body.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_lever_shotgun
@@ -1899,7 +1929,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0185 |  | m2_lever_shotgun_hardreset_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0186 |  | m2_lever_shotgun_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0186 | ASH-MDL-0673 | m2_lever_shotgun_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-0187 |  | m2_lever_shotgun_hardreset_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1064 |  | m2_lever_shotgun_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-1065 |  | m2_lever_shotgun_hardreset_mech.md3 | Voxel CubeKit |
@@ -1910,10 +1940,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0176 |  | m2_machine_pistol_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0177 |  | m2_machine_pistol_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0178 |  | m2_machine_pistol_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0178 | ASH-MDL-0673 | m2_machine_pistol_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0179 |  | m2_machine_pistol_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0180 |  | m2_machine_pistol_afterglow_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0181 |  | m2_machine_pistol_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0181 | ASH-MDL-0673 | m2_machine_pistol_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1066 |  | m2_machine_pistol_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1067 |  | m2_machine_pistol_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1068 |  | m2_machine_pistol_ep1_body.md3 | Voxel CubeKit |
@@ -1925,10 +1955,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0396 |  | m2_michonne_ultra_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0397 |  | m2_michonne_ultra_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0398 |  | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0398 | ASH-MDL-0673 | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0399 |  | m2_michonne_ultra_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0400 |  | m2_michonne_ultra_afterglow_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0401 |  | m2_michonne_ultra_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0401 | ASH-MDL-0673 | m2_michonne_ultra_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1070 |  | m2_michonne_ultra_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1071 |  | m2_michonne_ultra_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1072 |  | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
@@ -1940,7 +1970,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0124 |  | m2_military_rifle_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0125 |  | m2_military_rifle_afterglow_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0126 |  | m2_military_rifle_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0126 | ASH-MDL-0673 | m2_military_rifle_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1074 |  | m2_military_rifle_afterglow_body.md3 | Voxel CubeKit |
 
 ## meshy set 2026-11-27 / export / m2_modular_rifle
@@ -1949,7 +1979,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0127 |  | m2_modular_rifle_hardreset_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0128 |  | m2_modular_rifle_hardreset_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0129 |  | m2_modular_rifle_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0129 | ASH-MDL-0673 | m2_modular_rifle_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-1075 |  | m2_modular_rifle_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-1076 |  | m2_modular_rifle_hardreset_mech.md3 | Voxel CubeKit |
 
@@ -1957,9 +1987,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-0188 |  | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
-| ASH-CUB-0189 |  | m2_pipe_bomb_afterglow_body.md3 | Voxel CubeKit |
-| ASH-CUB-0190 |  | m2_pipe_bomb_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0188 | ASH-MDL-0673 | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0189 | ASH-MDL-0673 | m2_pipe_bomb_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0190 | ASH-MDL-0673 | m2_pipe_bomb_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-1077 |  | m2_pipe_bomb_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1078 |  | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-1079 |  | m2_pipe_bomb_hardreset_body.md3 | Voxel CubeKit |
@@ -1968,7 +1998,7 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-0182 |  | m2_police_pistol_hardreset_body.md3 | Voxel CubeKit |
+| ASH-CUB-0182 | ASH-MDL-0673 | m2_police_pistol_hardreset_body.md3 | Voxel CubeKit |
 | ASH-CUB-0183 |  | m2_police_pistol_hardreset_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0184 |  | m2_police_pistol_hardreset_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1080 |  | m2_police_pistol_hardreset_body.md3 | Voxel CubeKit |
@@ -1978,10 +2008,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
 | ASH-CUB-0164 |  | m2_pump_shotgun_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0165 |  | m2_pump_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0165 | ASH-MDL-0673 | m2_pump_shotgun_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0166 |  | m2_pump_shotgun_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0167 |  | m2_pump_shotgun_afterglow_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0168 |  | m2_pump_shotgun_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0168 | ASH-MDL-0673 | m2_pump_shotgun_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-0169 |  | m2_pump_shotgun_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1081 |  | m2_pump_shotgun_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1082 |  | m2_pump_shotgun_afterglow_mech.md3 | Voxel CubeKit |
@@ -1994,10 +2024,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0113 |  | m2_revolver_ep1_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0114 |  | m2_revolver_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0115 |  | m2_revolver_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0115 | ASH-MDL-0673 | m2_revolver_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0116 |  | m2_revolver_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-0117 |  | m2_revolver_afterglow_flash.md3 | Voxel CubeKit |
-| ASH-CUB-0118 |  | m2_revolver_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0118 | ASH-MDL-0673 | m2_revolver_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1085 |  | m2_revolver_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1086 |  | m2_revolver_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1087 |  | m2_revolver_ep1_body.md3 | Voxel CubeKit |
@@ -2007,10 +2037,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-0133 |  | m2_sawn_off_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0133 | ASH-MDL-0673 | m2_sawn_off_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0134 |  | m2_sawn_off_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0135 |  | m2_sawn_off_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0136 |  | m2_sawn_off_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0136 | ASH-MDL-0673 | m2_sawn_off_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-0137 |  | m2_sawn_off_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0138 |  | m2_sawn_off_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1089 |  | m2_sawn_off_afterglow_body.md3 | Voxel CubeKit |
@@ -2024,10 +2054,10 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-0390 |  | m2_silenced_mp_ep1_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0391 |  | m2_silenced_mp_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0392 |  | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-0392 | ASH-MDL-0673 | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |
 | ASH-CUB-0393 |  | m2_silenced_mp_afterglow_flash.md3 | Voxel CubeKit |
 | ASH-CUB-0394 |  | m2_silenced_mp_afterglow_mech.md3 | Voxel CubeKit |
-| ASH-CUB-0395 |  | m2_silenced_mp_afterglow_body.md3 | Voxel CubeKit |
+| ASH-CUB-0395 | ASH-MDL-0673 | m2_silenced_mp_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1093 |  | m2_silenced_mp_afterglow_body.md3 | Voxel CubeKit |
 | ASH-CUB-1094 |  | m2_silenced_mp_afterglow_mech.md3 | Voxel CubeKit |
 | ASH-CUB-1095 |  | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |

@@ -111,4 +111,10 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 
 - A new long gun's class name goes on `LONG_GUNS` in `../kit/gz_shotgun.py`, or it will not be held in two hands.
 - `../handrules/` loads AFTER any 3D-gun pack (`../engine/STICK-RUN.md`).
-- The Scavenger's pictures go to Tefa before any 3D (`../body/SCAVENGER-PLAN.md`).
+- The Scavenger's body is built (2026-12-23, `../body/SCAVENGER-PLAN.md`, last section); not in the game yet.
+- **Several pictures into one model (`views_to_3d.py`, 2026-12-23):** a pick in `picks.json` may be `{"front": .., "back": .., "left": ..}` and
+  `ep1_models.py` then blends the views. The installed ComfyUI-Trellis2 add-on has this built in, but its directions do not fit this
+  model: it takes the up axis for left and right. Real axes inside the maker: x = left-right (the figure's own left is +), y =
+  front-back (front is -), z = up. The script puts the right directions in while it runs; the add-on itself is not changed. The
+  chest then listens 95 % to the front picture and the back 95 % to the back picture `[verified-numerically 2026-12-23]`. About 210 s a
+  try with two views, 265 s with three. Worth it for anything whose back matters: with one picture the back is made up.
