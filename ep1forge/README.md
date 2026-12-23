@@ -44,6 +44,9 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 - **Machine pistol** (try 2, 0.36 m) and its **silenced** version `[compile-verified 2026-12-23]`: stock folded, short magazine, slanted
   ribs and the leather strap as the game draws them; the strap, the ribs' paint and the two-stage silencer are built from cubes.
   They stand BESIDE the November ones, which Tefa picked and tuned while wearing them: Tefa chooses.
+- **Flamethrower** (try 2 through `flamethrower_master.py`, 0.88 m) `[compile-verified 2026-12-23]`: the red wheel on the left and the
+  gauge on the right facing the player, as in the game's in-hand frame; the November one had neither. The maker's body was 11 cm
+  wide, its tank pink and its wheel loose: slimmed, recoloured, pulled in; the gauge is built from cubes.
 - **Weight** `[measured 2026-12-23]`: the new guns have fewer triangles in the hand than the November ones (battle rifle 158,140
   against 312,420; classic shotgun 150,882 / 244,038; Ultra 107,042 / 181,202; jackhammer 357,266 / 371,888; crowbar 59,650 / 65,382).
 - **Where a gun sits in the hand:** the exporter puts the middle of the part named `"grip"` at the controller, so every gun lines
