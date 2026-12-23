@@ -41,6 +41,9 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
   (`m2_jackhammer`) is Tefa's own Stun Ram and stays; Tefa chooses.
 - **.45 revolver** (try 1, 0.26 m) `[compile-verified 2026-12-23]`: replaces the November one, which has a long barrel and light
   metal where the game has a short dark one. The cylinder swings out to the left with six brass rims, the hammer drops on a shot.
+- **Machine pistol** (try 2, 0.36 m) and its **silenced** version `[compile-verified 2026-12-23]`: stock folded, short magazine, slanted
+  ribs and the leather strap as the game draws them; the strap, the ribs' paint and the two-stage silencer are built from cubes.
+  They stand BESIDE the November ones, which Tefa picked and tuned while wearing them: Tefa chooses.
 - **Weight** `[measured 2026-12-23]`: the new guns have fewer triangles in the hand than the November ones (battle rifle 158,140
   against 312,420; classic shotgun 150,882 / 244,038; Ultra 107,042 / 181,202; jackhammer 357,266 / 371,888; crowbar 59,650 / 65,382).
 - **Where a gun sits in the hand:** the exporter puts the middle of the part named `"grip"` at the controller, so every gun lines
