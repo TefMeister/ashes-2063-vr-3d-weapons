@@ -8,6 +8,7 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 | 1. what each gun is | `picture_specs.py` | every gun in words, read off the game's frames, and its best in-hand frame |
 | 2. pictures | `comfy_lean.sh`, then `ep1_redraw.py` (guns), `ep1_people.py` (the Scavenger) | choices beside the game's own picture |
 | 3. 3D master | `ep1_models.py` (three tries a gun, each checked), `model_views.py` (six sides in one picture) | `models/<gun>/try1..3.glb` |
+| 3a. new or old | `model_views_cpu.py` (no graphics card) | each model beside the game's own picture |
 | 3b. crowbar | `crowbar_master.py` | built by code: picture makers cannot draw one |
 | 4. cubes | `e1_make.py all <gun>` with a design `e1_<gun>.py` (`e1_kit.py` loads the master) | one pack per gun, the same smudge look as the November set |
 | body | `../tools/iqm_export.py` | a body with bones, from Blender to the game's file, checked against `../body/STANDARDS.md` |
@@ -33,6 +34,16 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 - **The export tool** `[compile-verified, 7 of 7 checks]`: the stand-in body that already works in the game goes through
   Blender and comes out with the same corners on the same bones; positive turns close the fist; it refuses points without a
   bone and sizes left on an object. No game has loaded a file from it yet.
+
+## The November masters beside the game's own pictures (2026-12-23, by eye, `model_views_cpu.py`)
+
+| Weapon | The November master | So |
+| --- | --- | --- |
+| classic shotgun | wrong gun: rifle stock, white muzzle (the game: a bird's-head grip, no stock) | new one needed, first |
+| Michonne Ultra | wrong gun: another submachine gun, no silencer (the game: the machine pistol with plates and a long silencer) | new one needed, first |
+| battle rifle | wrong gun: a scoped M16 with rags (the game: a FAL, plain wood fore-end and stock) | new one needed, first |
+| jackhammer | loosely right, the engine and barrel sit differently | new one, first |
+| revolver, handgun, machine pistol, pump, sawed-off, flamethrower, musket, pipe bomb | the right gun, very sharp | a new one replaces it only if it is better beside the game's picture |
 
 ## Keep in mind
 
