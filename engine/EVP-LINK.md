@@ -76,8 +76,8 @@ window's Game tab by themselves (group vr).
 
 Not established: the feel; the hand's place per weapon (one built-in spot for all until zones are placed in the
 window); a real long gun from the weapons pk3 (the run set `TwoHandedAim` itself); the left grip is also "run" in
-Ashes VR, so running lets go of the weapon; ASH-058 (a long gun one-handed spreads) and ASH-060 (B reloads only with
-both hands on) can now read `OffhandOnWeapon` and are not written.
+Ashes VR, so running lets go of the weapon. ASH-058 (a long gun one-handed spreads) and ASH-060 (B reloads only with
+both hands on) are written in the engine since 2026-12-23, not run yet: `HAND-RULES.md`.
 
 ## Not established
 

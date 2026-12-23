@@ -1,0 +1,289 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index a803887..d95e0f8 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -896,6 +896,7 @@ set (PCH_SOURCES
+ 	playsim/p_mobj.cpp
+ 	p_openmap.cpp
+ 	playsim/p_pspr.cpp
++	playsim/p_handrules.cpp
+ 	p_saveg.cpp
+ 	p_setup.cpp
+ 	playsim/p_spec.cpp
+diff --git a/src/playsim/p_handrules.cpp b/src/playsim/p_handrules.cpp
+new file mode 100644
+index 0000000..588b575
+--- /dev/null
++++ b/src/playsim/p_handrules.cpp
+@@ -0,0 +1,75 @@
++// p_handrules.cpp -- what a gun may do in VR while the off hand is off it. The numbers are in hand_rules.h (tested on
++// their own); who holds what is decided in gl_openvr.cpp (the hold on the weapon's grip zone).
++
++#include "actor.h"
++#include "c_cvars.h"
++#include "d_event.h"
++#include "d_player.h"
++#include "g_levellocals.h"
++#include "info.h"
++#include "m_random.h"
++#include "printf.h"
++#include "s_sound.h"
++#include "p_handrules.h"
++#include "rendering/gl/stereo3d/hand_rules.h"
++
++CVAR(Float, vr_onehand_accuracy, 20.f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)	// a long gun fired one-handed: percent of well-aimed shots that hit a man at 15 m; 100 = no penalty
++CVAR(Bool, vr_reload_two_hands, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)		// a reload starts only with both hands on the gun
++CVAR(Bool, vr_handrules_debug, false, 0)									// say every scattered shot in the console
++
++static FRandom pr_onehand("OneHandedShot");
++
++#ifdef USE_OPENVR
++void VR_HoldState(bool& holdRuns, bool& offHandHolds);						// gl_openvr.cpp
++#else
++static void VR_HoldState(bool& holdRuns, bool& offHandHolds) { holdRuns = offHandHolds = false; }
++#endif
++
++static bool HandIsOff(player_t* player)
++{
++	if (player == nullptr || player->mo == nullptr || !player->mo->OverrideAttackPosDir) return false;	// flat play
++	bool runs = false, holds = false;
++	VR_HoldState(runs, holds);
++	return handrules::HandIsOff(runs, player->mo->OffhandValid, holds);
++}
++
++void P_OneHandedScatter(AActor* shooter, DAngle& yaw, DAngle& pitch)
++{
++	if (shooter == nullptr || shooter->player == nullptr || shooter->player->mo == nullptr) return;
++	if (!shooter->player->mo->TwoHandedAim || !HandIsOff(shooter->player)) return;
++
++	static float lastAccuracy = -1.f;
++	static double spread = 0;
++	if (lastAccuracy != vr_onehand_accuracy) { lastAccuracy = vr_onehand_accuracy; spread = handrules::SpreadFor(lastAccuracy); }
++	if (spread <= 0) return;
++
++	const double dy = pr_onehand.Random2() * spread / 255.0, dp = pr_onehand.Random2() * spread / 255.0;	// Doom's own kind of spread
++	yaw += DAngle::fromDeg(dy);
++	pitch += DAngle::fromDeg(dp);
++	if (vr_handrules_debug) Printf("One-handed: shot turned %.2f, %.2f degrees (spread %.2f)\n", dy, dp, spread);
++}
++
++bool P_ReloadRefused(player_t* player)
++{
++	return vr_reload_two_hands && HandIsOff(player);
++}
++
++FState* P_InsteadOfReload(player_t* player, AActor* weapon, FState* state)
++{
++	if (weapon == nullptr || player == nullptr || weapon != player->ReadyWeapon || !P_ReloadRefused(player)) return nullptr;
++	FState* const reload = weapon->FindState(NAME_Reload);
++	if (reload == nullptr || state != reload) return nullptr;
++	FState* const ready = weapon->FindState(NAME_Ready);
++	if (ready == nullptr || ready == reload) return nullptr;
++
++	// The trigger on an empty gun: Ashes sends that to Reload too. The gun clicks, once a press, and stays empty.
++	static int lastRefused = -1;
++	const int now = player->mo->Level->maptime;
++	if (handrules::IsNewPress(now, lastRefused))
++	{
++		Printf("Reload: waits for the off hand (%s)\n", weapon->GetClass()->TypeName.GetChars());
++		S_Sound(player->mo, CHAN_ITEM, 0, S_FindSound("weapons/dryfire"), 1, ATTN_NORM);
++	}
++	lastRefused = now;
++	return ready;
++}
+diff --git a/src/playsim/p_handrules.h b/src/playsim/p_handrules.h
+new file mode 100644
+index 0000000..9761cd0
+--- /dev/null
++++ b/src/playsim/p_handrules.h
+@@ -0,0 +1,19 @@
++// p_handrules.h -- what a gun may do in VR while the off hand is off it (Tefa's Ashes hand rules, 2026-12-17).
++//   vr_onehand_accuracy  a long gun (a weapon the mod asks TwoHandedAim for) fired one-handed sprays (ASH-058)
++//   vr_reload_two_hands  a gun goes into its Reload only with both hands on it (ASH-060)
++// Both do nothing in flat play, with the hold switched off (vr_grip_hold 0), or while the off hand is not tracked.
++#pragma once
++
++class AActor;
++class player_t;
++struct FState;
++
++// Added to a shot's angles just before its direction is made. Not for melee swings.
++void P_OneHandedScatter(AActor* shooter, DAngle& yaw, DAngle& pitch);
++
++// True while a reload has to wait for the off hand.
++bool P_ReloadRefused(player_t* player);
++
++// `state` is about to become the weapon's state. If it is the start of a reload that has to wait: the state to go to
++// instead (the weapon's Ready). Otherwise nullptr.
++FState* P_InsteadOfReload(player_t* player, AActor* weapon, FState* state);
+diff --git a/src/playsim/p_map.cpp b/src/playsim/p_map.cpp
+index 8f56f45..308a8fb 100644
+--- a/src/playsim/p_map.cpp
++++ b/src/playsim/p_map.cpp
+@@ -94,6 +94,7 @@
+ #include "g_levellocals.h"
+ #include "actorinlines.h"
+ #include "hwrenderer/data/hw_vrmodes.h"
++#include "p_handrules.h"
+ 
+ #include <shadowinlines.h>
+ 
+@@ -4693,6 +4694,7 @@ AActor *P_LineAttack(AActor *t1, DAngle angle, double distance,
+ 	if (t1->player != NULL && t1->player->mo->OverrideAttackPosDir)
+ 	{
+ 		fromPos = t1->player->mo->AttackPos;
++		if (!(flags & LAF_ISMELEEATTACK)) P_OneHandedScatter(t1, angle, pitch);
+ 		direction = t1->player->mo->AttackDir(t1, angle, pitch);
+ 	}
+ 	else
+diff --git a/src/playsim/p_mobj.cpp b/src/playsim/p_mobj.cpp
+index bdf8737..b856405 100644
+--- a/src/playsim/p_mobj.cpp
++++ b/src/playsim/p_mobj.cpp
+@@ -100,6 +100,7 @@
+ #include "a_dynlight.h"
+ #include "fragglescript/t_fs.h"
+ #include "hwrenderer/data/hw_vrmodes.h"
++#include "p_handrules.h"
+ #include "shadowinlines.h"
+ #include "model.h"
+ #include "d_net.h"
+@@ -7385,6 +7386,7 @@ AActor *P_SpawnPlayerMissile (AActor *source, double x, double y, double z,
+ 	if (source->player != NULL && source->player->mo->OverrideAttackPosDir)
+ 	{
+ 		pos = source->player->mo->AttackPos;
++		if (defaultobject->flags & MF_MISSILE) P_OneHandedScatter(source, angle, pitch);	// a real shot, not the smoke or casing spawners
+ 		DVector3 dir = source->player->mo->AttackDir(source, angle, pitch);
+ 		DVector3 xoffsetDir = source->player->mo->AttackDir(source, source->Angles.Yaw, source->Angles.Pitch);
+ 		DVector3 yoffsetDir = source->player->mo->AttackDir(source, source->Angles.Yaw - DAngle::fromDeg(90.), source->Angles.Pitch);
+diff --git a/src/playsim/p_pspr.cpp b/src/playsim/p_pspr.cpp
+index ac463e0..fe52c3f 100644
+--- a/src/playsim/p_pspr.cpp
++++ b/src/playsim/p_pspr.cpp
+@@ -36,6 +36,7 @@
+ #include "s_sound.h"
+ #include "doomstat.h"
+ #include "p_pspr.h"
++#include "p_handrules.h"
+ 
+ #include "g_level.h"
+ #include "d_player.h"
+@@ -500,6 +501,7 @@ void DPSprite::SetState(FState *newstate, bool pending)
+ 
+ 	processPending = pending;
+ 
++	bool reloadAsked = false;
+ 	do
+ 	{
+ 		if (newstate == nullptr)
+@@ -508,6 +510,17 @@ void DPSprite::SetState(FState *newstate, bool pending)
+ 			return;
+ 		}
+ 
++		// VR: a reload waits for the off hand (p_handrules.h). Asked once per call, so a weapon whose Ready leads
++		// straight into its Reload cannot go round for ever.
++		if (ID == PSP_WEAPON && !reloadAsked)
++		{
++			if (FState *instead = P_InsteadOfReload(Owner, Caller, newstate))
++			{
++				newstate = instead;
++				reloadAsked = true;
++			}
++		}
++
+ 		if (!(newstate->UseFlags & (SUF_OVERLAY|SUF_WEAPON)))	// Weapon and overlay are mostly the same, the main difference is that weapon states restrict the self pointer to class Actor.
+ 		{
+ 			Printf(TEXTCOLOR_RED "State %s not flagged for use in overlays or weapons\n", FState::StaticGetStateName(newstate).GetChars());
+@@ -727,6 +740,7 @@ static void P_CheckWeaponButtons (player_t *player)
+ 		if ((player->WeaponState & ButtonChecks[i].StateFlag) &&
+ 			(player->cmd.ucmd.buttons & ButtonChecks[i].ButtonFlag))
+ 		{
++			if (ButtonChecks[i].ButtonFlag == BT_RELOAD && P_ReloadRefused(player)) continue;	// VR: waits for the off hand; the gun is left as it is
+ 			FState *state = weapon->FindState(ButtonChecks[i].StateName);
+ 			// [XA] don't change state if still null, so if the modder
+ 			// sets WRF_xxx to true but forgets to define the corresponding
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
+index 10492c6..512aaff 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.cpp
++++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
+@@ -94,6 +94,12 @@ static bool evpGripRuns = false;			// the zones block ran this frame, so evpGrip
+ static bool evpGripHeld = false;
+ static double evpGripDock[3] = { 0, 0, 0 };	// the grip zone's middle, in the room
+ static double evpGripDockGap = 0;			// how far the reported off hand is from the real one, metres
++// For the hand rules (p_handrules.cpp): is the hold running this frame, and does the off hand hold the weapon?
++void VR_HoldState(bool& holdRuns, bool& offHandHolds)
++{
++	holdRuns = vr_grip_hold && evpGripRuns;
++	offHandHolds = evpGripHeld;
++}
+ static int evpHipSwaps = 0;
+ CVAR(Bool, vr_evp_debug, false, 0)												// print the link's state once a second
+ CVAR(Bool, vr_body_debug, false, 0)												// print the rig's joints to the console, throttled
+diff --git a/src/rendering/gl/stereo3d/hand_rules.h b/src/rendering/gl/stereo3d/hand_rules.h
+new file mode 100644
+index 0000000..5bc86f2
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/hand_rules.h
+@@ -0,0 +1,62 @@
++// hand_rules.h -- what a gun may do while the off hand is off it: the numbers, with no engine in them.
++// Tefa's Ashes hand rules, 2026-12-17: a long gun fired without the left hand on it has "20% accuracy" (ASH-058), and
++// "reload can only happen when both hands are on the gun" (ASH-060). The engine's side is p_handrules.cpp.
++// Tested by hand_rules_test.cpp (run_hand_rules_test.bat), no game needed.
++#pragma once
++#include <cmath>
++
++namespace handrules
++{
++	// "20% accuracy" needs a target and a distance to mean anything. A man in Ashes is about 32 units wide and 56 tall
++	// (PistolThug: radius 15, height 58), and 512 units is 15 m at the engine's 34 units to the metre.
++	static const double kManHalfWidth = 16.0;
++	static const double kManHalfHeight = 28.0;
++	static const double kRange = 512.0;
++	static const double kWidest = 60.0;			// degrees; a setting near 0 % stops here instead of firing backwards
++
++	// ---- is the off hand off the gun? Only when the hold is running, the hand is tracked, and it is not holding. A
++	// controller that is asleep or out of sight never counts as letting go: that would lock the reload. ----
++	inline bool HandIsOff(bool holdRuns, bool offHandTracked, bool offHandHolds)
++	{
++		return holdRuns && offHandTracked && !offHandHolds;
++	}
++
++	// ---- the chance that one axis of a shot stays within `edge` degrees, when the spread is Doom's own (one random
++	// byte minus another: a triangle, most likely in the middle, zero at `spread`). ----
++	inline double AxisChance(double edge, double spread)
++	{
++		if (spread <= edge) return 1.0;
++		const double miss = 1.0 - edge / spread;
++		return 1.0 - miss * miss;
++	}
++
++	// ---- how many percent of well-aimed shots hit the man, with this spread each way (degrees) ----
++	inline double AccuracyFor(double spread)
++	{
++		const double kDeg = 180.0 / 3.14159265358979323846;
++		const double ax = std::atan(kManHalfWidth / kRange) * kDeg;
++		const double ay = std::atan(kManHalfHeight / kRange) * kDeg;
++		return 100.0 * AxisChance(ax, spread) * AxisChance(ay, spread);
++	}
++
++	// ---- the other way round: the spread that gives this accuracy. 100 % and more: none. ----
++	inline double SpreadFor(double accuracyPercent)
++	{
++		if (!(accuracyPercent < 100.0)) return 0.0;		// also a setting that is not a number
++		if (AccuracyFor(kWidest) >= accuracyPercent) return kWidest;
++		double lo = 0.0, hi = kWidest;
++		for (int i = 0; i < 60; i++)
++		{
++			const double mid = 0.5 * (lo + hi);
++			if (AccuracyFor(mid) > accuracyPercent) lo = mid; else hi = mid;
++		}
++		return 0.5 * (lo + hi);
++	}
++
++	// ---- a refusal repeats every tic while the button stays down; only the first one of a press is worth a click ----
++	static const int kNewPressGap = 10;			// tics
++	inline bool IsNewPress(int nowTic, int lastRefusedTic)
++	{
++		return lastRefusedTic < 0 || nowTic < lastRefusedTic || nowTic - lastRefusedTic > kNewPressGap;
++	}
++}

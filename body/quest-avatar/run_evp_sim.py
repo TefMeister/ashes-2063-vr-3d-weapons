@@ -5,6 +5,8 @@
     python run_evp_sim.py zones      -> also the zone spheres, the grip zone and the right hip's weapon swap (ASH-065)
     python run_evp_sim.py hold       -> also the off hand's hold on the weapon: starts in the grip zone, the left grip lets go,
                                         the hand reported on the weapon, a long gun two-handed only while held (ASH-054, ASH-055)
+    python run_evp_sim.py rules      -> also the hand rules with a real Ashes shotgun: one-handed it sprays (ASH-058), and it
+                                        reloads only with both hands on, by B and by the trigger on an empty gun (ASH-060)
 What it checks, in order:
   1. the state file: nothing written before the window's file is there, then four a second, with the weapon's name
   2. the fly camera: with FLY on the head is moved 50 cm and turned 40 degrees; the body pack's own debug line (the arm's
@@ -63,6 +65,46 @@ class AvatarSimHandler : EventHandler
 		}
 		if (other) { Console.Printf("SIM: second weapon %s", other.GetClassName()); p.player.PendingWeapon = other; }
 		else Console.Printf("SIM: no second weapon found");
+	}
+}
+'''
+
+RULES_ZS = '''version "4.12"
+// A TEST helper, never shipped: it hands the pretend player the real pump shotgun and pistol, sets how many rounds are
+// loaded when asked, and prints what is in hand and loaded. Which gun is long is said by the real add-on (handrules/).
+class AvatarSimHandler : EventHandler
+{
+	int lastAsk;
+	override void WorldTick()
+	{
+		let pl = players[consoleplayer];
+		PlayerPawn p = pl.mo;
+		if (!p) return;
+		if (Level.maptime == 2)
+		{
+			pl.cheats |= CF_NOTARGET | CF_GODMODE;
+			p.GiveInventory("pumpaction", 1);
+			p.GiveInventory("Glock", 1);
+			p.GiveInventory("Shotgunammo", 40);
+			p.GiveInventory("NineMilAmmo", 40);
+		}
+		// sim_ask: a running number * 1000 + the gun (0 pump shotgun, 1 pistol) * 100 + rounds loaded
+		let cv = CVar.FindCVar('sim_ask');
+		int ask = cv ? cv.GetInt() : 0;
+		if (ask != lastAsk)
+		{
+			lastAsk = ask;
+			bool pistol = (ask / 100) % 10 == 1;
+			int rounds = ask % 100;
+			class<Inventory> loaded = pistol ? "GlockLoaded" : "grizzlyfired";
+			p.TakeInventory(loaded, 999);
+			if (rounds > 0) p.GiveInventory(loaded, rounds);
+			let w = Weapon(p.FindInventory(pistol ? "Glock" : "pumpaction"));
+			if (w && w != pl.ReadyWeapon) pl.PendingWeapon = w;
+		}
+		if (Level.maptime % 9 == 0 && pl.ReadyWeapon)
+			Console.Printf("SIM: gun %s long %d on %d shells %d rounds %d", pl.ReadyWeapon.GetClassName(), p.TwoHandedAim, p.OffhandOnWeapon,
+				p.CountInv("grizzlyfired"), p.CountInv("GlockLoaded"));
 	}
 }
 '''
@@ -332,11 +374,109 @@ def hold_check(win, state, console, h, out, proc, res):
     res["hold"] = hd
 
 
+def rules_check(console, h, out, proc, res):
+    """7. the hand rules, with the real shotgun. Every one-handed step has the same step with both hands on as its control."""
+    rl = {"steps": []}
+    away = HANDS[1]
+    asked = [0]
+
+    def press(let_go=False, trigger=0.0, b=False):
+        inp = B.I.Input().mode(poses="set", buttons="set")
+        for hand, pos in ((B.S.HAND_RIGHT, HANDS[0]), (B.S.HAND_LEFT, away)):
+            pose = B.I.pose_from_ypr(B.turned(pos), B.FACE, 0, 0)
+            right = hand == B.S.HAND_RIGHT
+            inp.hand(hand, grip=pose, aim=pose, trigger=trigger if right else 0.0, squeeze=0.0 if right else float(let_go), b=b and right)
+        B.I.write(inp)
+
+    def now():
+        m = re.search(r"SIM: gun (\S+) long (\d) on (\d) shells (\d+) rounds (\d+)", (last_lines(console, "SIM: gun", 1) or [""])[0])
+        return {"gun": m.group(1).lower(), "long": m.group(2) == "1", "on": m.group(3) == "1", "shells": int(m.group(4)), "rounds": int(m.group(5))} if m else {}
+
+    def load(gun, rounds, let_go):
+        """The gun in hand with this many rounds, the left hand as asked, no button down."""
+        press(let_go)
+        asked[0] += 1
+        pipe_ask(proc.pid, ["set sim.ask %d" % (asked[0] * 1000 + gun * 100 + rounds)])
+        time.sleep(2.5)
+        return now()
+
+    def count(key):
+        return len(last_lines(console, key, 100000))
+
+    def step(name, ok, seen):
+        rl["steps"].append({"step": name, "ok": bool(ok), "seen": seen})
+        print("   %-62s %s  %s" % (name, "ok  " if ok else "FAIL", seen))
+
+    print("7. the hand rules:")
+    pipe_ask(proc.pid, ["set vr.handrules_debug 1"])
+    B.head(EYE, 0, 0)
+
+    # who is long, and does the left grip let go of it
+    s = load(0, 6, False)
+    step("the shotgun: long, both hands on", s.get("gun") == "pumpaction" and s["long"] and s["on"] and s["shells"] == 6, s)
+    s = load(0, 6, True)
+    step("left grip held: the hand is off", s.get("long") and not s["on"], s)
+
+    # ASH-058: one trigger pull each way; six pellets a shot
+    def shot(gun, let_go):
+        before = load(gun, 6, let_go)
+        n = count("One-handed: shot turned")
+        press(let_go, trigger=1.0)
+        time.sleep(0.25)
+        press(let_go)
+        time.sleep(1.5)
+        lines = last_lines(console, "One-handed: shot turned", 100000)[n:]
+        turned = [tuple(float(x) for x in re.search(r"turned (-?[\d.]+), (-?[\d.]+)", l).groups()) for l in lines]
+        after = now()
+        fired = (before.get("shells", 0) - after.get("shells", 0)) + (before.get("rounds", 0) - after.get("rounds", 0))
+        return fired, turned
+
+    fired, turned = shot(0, True)
+    widest = max((max(abs(a), abs(b)) for a, b in turned), default=0)
+    step("shotgun one-handed: every pellet scattered, none past 9.2 degrees", fired >= 1 and len(turned) == 6 * fired and 0 < widest <= 9.2,
+         {"fired": fired, "pellets": len(turned), "widest": widest, "turned": turned[:6]})
+    B.mirror_shot(h, os.path.join(out, "15-one-handed-shot.png"))
+    fired, turned = shot(0, False)
+    step("CONTROL both hands on: no scatter", fired >= 1 and not turned, {"fired": fired, "scattered": len(turned)})
+    fired, turned = shot(1, True)
+    step("the pistol one-handed: fully accurate", fired >= 1 and not turned, {"fired": fired, "scattered": len(turned)})
+
+    # ASH-060: B, then the trigger on an empty gun; a pump reload adds its first shell within about two seconds
+    def reload(let_go, rounds, **button):
+        load(0, rounds, let_go)
+        n = count("Reload: waits")
+        press(let_go, **button)
+        time.sleep(0.4)
+        press(let_go)
+        time.sleep(3.0)
+        return now().get("shells"), count("Reload: waits") - n
+
+    got, _ = reload(True, 2, b=True)
+    step("B one-handed: nothing loaded", got == 2, {"shells": got})
+    got, _ = reload(False, 2, b=True)
+    step("CONTROL B with both hands on: it reloads", got is not None and got > 2, {"shells": got})
+    got, waits = reload(True, 0, trigger=1.0)
+    step("trigger on an empty gun, one-handed: one click, stays empty", got == 0 and waits == 1, {"shells": got, "refusals logged": waits})
+    got, waits = reload(False, 0, trigger=1.0)
+    step("CONTROL the same with both hands on: it reloads", got is not None and got > 0 and waits == 0, {"shells": got, "refusals logged": waits})
+    pipe_ask(proc.pid, ["set vr.reload_two_hands 0"])
+    time.sleep(1.2)
+    got, _ = reload(True, 2, b=True)
+    step("the reload setting off: B one-handed reloads", got is not None and got > 2, {"shells": got})
+    pipe_ask(proc.pid, ["set vr.reload_two_hands 1", "set vr.handrules_debug 0"])
+    press()
+    B.head(EYE, 0, -30)
+    rl["all_ok"] = all(s["ok"] for s in rl["steps"])
+    print("   THE HAND RULES:", "PASS" if rl["all_ok"] else "FAIL")
+    res["rules"] = rl
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     with_app = mode != "noapp"
     zones = mode == "zones"
     hold = mode == "hold"
+    rules = mode == "rules"
     out = os.path.join(HERE, "build", "sim-evp")
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
@@ -352,12 +492,19 @@ def main():
     shutil.rmtree(evp_dir, ignore_errors=True)          # so "the engine makes the folder" is part of the check
     simpack = os.path.join(HERE, "build", "avatarsim.pk3")
     with zipfile.ZipFile(simpack, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("zscript.txt", ZONES_ZS if (zones or hold) else A.SIM_PACK_ZS)
-        z.writestr("cvarinfo.txt", "server bool sim_long = false;\n")
+        z.writestr("zscript.txt", RULES_ZS if rules else ZONES_ZS if (zones or hold) else A.SIM_PACK_ZS)
+        z.writestr("cvarinfo.txt", "server bool sim_long = false;\nserver int sim_ask = 0;\n")
         z.writestr("mapinfo.txt", 'GameInfo\n{\n\tAddEventHandlers = "AvatarSimHandler"\n}\n')
     files = [os.path.join(B.RES, n) for n in ("AshesSAMenu.pk3", "lightmodepatch.pk3", "Ashes2063Enriched2_23.pk3",
                                                 "Ashes2063EnrichedFDPatch.pk3")]
-    files += [os.path.join(A.FIT, "QuestAvatar_body_fit.pk3"), simpack]
+    files += [os.path.join(A.FIT, "QuestAvatar_body_fit.pk3")]
+    if rules:
+        sys.path.insert(0, os.path.join(HERE, "..", "..", "handrules"))
+        import build_handrules
+        longguns = os.path.join(HERE, "build", "Ashes2063_hand_rules_test.pk3")
+        print("long guns:", ", ".join(build_handrules.build(longguns)))
+        files += [longguns]
+    files += [simpack]
     cfg = os.path.join(B.DEV, "ashes-sim-questavatar.ini")
     console = os.path.join(out, "console.log")
     if os.path.exists(console):
@@ -488,6 +635,8 @@ def main():
             zones_check(win, evp_dir, state, console, h, out, proc, res)
         if hold:
             hold_check(win, state, console, h, out, proc, res)
+        if rules:
+            rules_check(console, h, out, proc, res)
 
         # 4. the real window
         win.stop = True

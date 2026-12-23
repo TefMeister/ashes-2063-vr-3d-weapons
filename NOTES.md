@@ -704,7 +704,7 @@ Tefa's Meshy app models of the night (its project folder; copied with game names
   probe `D:/Ashes 2063/blackwater map12 tests/bw-menuprobe.pk3` (StaticEventHandler: main menu open at ui-tic 280,
   closed at 385) makes MAP12 draw flat and on the pretend headset, both eyes `[verified-live 2026-12-15, n=1 each]`.
   gl_debug shows "No active program" right after the map title on MAP11 too, so that line alone is not it. Reader's
-  hypothesis (`engine-research/inbox/2026-12-15-lm-reader-blackwater-map12.md`, its geometry file superseded):
+  hypothesis (`engine-research/2026-12-15-blackwater-map12-opengl.md`):
   FShaderManager::mActiveShader drifts from the real GL program (three direct glUseProgram paths); the menu's blur
   pass resets it `[hypothesis]`; untested splits: probe with gl_menu_blur 0, plain +map with wipetype 0. Launcher
   `Play Ashes Blackwater VR.bat` starts at the title screen, so New Game goes through the menu `[inferred-static]`.
@@ -730,3 +730,18 @@ Tefa's Meshy app models of the night (its project folder; copied with game names
   Presence's finger joints, gun markers, the VR budget) and `body/SCAVENGER-PLAN.md` (a stand-in body through the
   whole chain first; the hand as its own master joined at the cuff; free 3D route first).
 - Trap: test actors with the sprite name `PLAY` and `+NOBLOCKMAP +NOINTERACTION` were not drawn at all `[measured, n=3]`.
+
+## 2026-12-23 (/pd, no game started): one-handed long guns spray, a reload waits for both hands (ASH-058, ASH-060)
+
+- Both rules are written in our engine and build; the numbers are tested on their own (16 checks); nothing has run.
+  Full write-up, the hit table and what is not established: `engine/HAND-RULES.md`.
+- "20% accuracy" became 9.16 degrees each way = 1 shot in 5 on a man at 15 m `[verified-numerically 2026-12-23]`. Up close a long gun
+  still hits (95% at 4 m).
+- Every gun of all four episodes reloads by itself when fired empty (`Fire` goes to `Reload`)
+  `[measured 2026-12-23, the weapon scripts]`; so the rule sits on the weapon's Reload state, not on the B button.
+- `handrules/`: a small add-on that names the long guns for launchers without our 3D guns.
+- The next run is one command, after Tefa's yes: `python body/quest-avatar/run_evp_sim.py rules`.
+- Inbox drained: the Blackwater MAP12 reading moved to `engine-research/2026-12-15-blackwater-map12-opengl.md` (cause
+  known since 2026-12-15, above); its superseded geometry file, the two OPEN-heading notes and the Run 5 note (already
+  in the control profile's KNOWN.md) are done. From the Run 5 note, worth keeping: the home PC's NVIDIA driver went
+  from 617.42 to 621.14 between 2026-11-02 and 2026-11-06 `[measured 2026-11-06]`.
