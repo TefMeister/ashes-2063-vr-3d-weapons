@@ -19,6 +19,7 @@ sys.path[:0] = [HERE, SPRITE3D]
 import m2_make as M  # noqa: E402
 
 M.OUT = SET
+M.SIZE_TUNE["classic_shotgun"] = M.SIZE_TUNE["pump_shotgun"]      # the same gun with a better pump: the same size in the hand
 
 
 def design(gun):
