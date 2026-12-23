@@ -52,6 +52,9 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
   wood-coloured streaks show when it slides back (`pose_look.py` found them).
 - **Handgun** (try 1, 0.186 m) `[compile-verified 2026-12-23]`: the game's rust patches, hooked trigger guard and pale grip panel; the barrel
   stays put when the slide goes back; the magazine leans like the grip.
+- **Junker musket** (try 1, 1.10 m) `[compile-verified 2026-12-23]`: replaces the November one (another gun). Skulls scratched into the
+  scope, red strap, yellow cloth, dark glass in the scope; the bone handle is a bolt that uncovers a port on the right; the maker's trigger was
+  a second hoop in the guard, so the blade is built from cubes.
 - **What is painted twice in a row shows as a pattern:** filling a hole with the colours of a five-cube patch gave rows of dots; use
   `noise` at the real spot instead.
 - **Weight** `[measured 2026-12-23]`: most new guns have fewer triangles in the hand than the November ones (battle rifle 158,140
