@@ -15,6 +15,7 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 | 3d. crowbar | `crowbar_master.py` | built by code: picture makers cannot draw one |
 | 4. cubes | `e1_make.py all <gun>` with a design `e1_<gun>.py` (`e1_kit.py` loads the master) | one pack per gun, the same smudge look as the November set |
 | 4a. look inside | `slice_cubes.py <gun> <x> <y0:y1> <z0:z1>` | one slice of the finished cubes in letters and in brightness |
+| 4b. look at it moving | `pose_look.py <gun.pk3> <out.png> REVG:A REVR:D` | the packed gun in the game's own frames, no game needed: a part that moves wrong shows here (it caught the jackhammer's upright handle going along with the hammer) |
 | body | `../tools/iqm_export.py` | a body with bones, from Blender to the game's file, checked against `../body/STANDARDS.md` |
 
 ## Found out so far
@@ -38,6 +39,8 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
   or the cube step lost them: the Ultra's strap (too thin for cubes), the rifle's open sight, the jackhammer's cover slots and
   its plate with the two yellow marks. The jackhammer's hammer shoots 16 cubes out of its collar. The older jackhammer
   (`m2_jackhammer`) is Tefa's own Stun Ram and stays; Tefa chooses.
+- **.45 revolver** (try 1, 0.26 m) `[compile-verified 2026-12-23]`: replaces the November one, which has a long barrel and light
+  metal where the game has a short dark one. The cylinder swings out to the left with six brass rims, the hammer drops on a shot.
 - **Weight** `[measured 2026-12-23]`: the new guns have fewer triangles in the hand than the November ones (battle rifle 158,140
   against 312,420; classic shotgun 150,882 / 244,038; Ultra 107,042 / 181,202; jackhammer 357,266 / 371,888; crowbar 59,650 / 65,382).
 - **Where a gun sits in the hand:** the exporter puts the middle of the part named `"grip"` at the controller, so every gun lines

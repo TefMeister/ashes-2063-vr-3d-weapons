@@ -17,6 +17,7 @@ NAME = "e1_jackhammer"
 LENGTH_M = 0.85
 TUBE_Z, CORE_R = -85.8, 10.0
 COLLAR_X, STROKE = 164, 16
+HANDLE_FOOT_Z = -71.5                               # the hammer's top is at -73; above this is the upright handle
 TRIGGER = (66.5, 76, -5, 5, -110.6, -98.6)
 GRIP = (18, 60, -141, -96)
 FACE_Y = 20.5
@@ -92,7 +93,7 @@ def build():
         m.box(PLATE[0], PLATE[1], *ys(18.5, 24), PLATE[2], PLATE[3], None, size=0.5, carve=True)
         m.box(PLATE[0], PLATE[1], a, b, PLATE[2], PLATE[3], plate(side), size=0.5)
 
-    set_part(m, lambda x, y, z: x >= COLLAR_X, "chisel")
+    set_part(m, lambda x, y, z: x >= COLLAR_X and z < HANDLE_FOOT_Z, "chisel")          # the upright handle stays put
     set_part(m, lambda x, y, z: COLLAR_X - STROKE - 1 <= x < COLLAR_X and math.hypot(y, z - TUBE_Z) < CORE_R, "chisel",
              recolour=lambda x, y, z: mul(STEEL, 0.75 + 0.2 * hash01(math.floor(x), math.floor(y), math.floor(z), 94)))
     a0, a1, b0, b1, c0, c1 = TRIGGER
