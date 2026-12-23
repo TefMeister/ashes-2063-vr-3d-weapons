@@ -5,6 +5,8 @@
 A long gun (TwoHandedAim) follows the line between the two hands while the left hand holds it, and sprays when it does
 not (vr_onehand_accuracy, ASH-058). The weapons kit's shotgun pk3 says the same for its own launchers; this small file
 says it for a launcher that has no 3D guns, such as the whole-body test. The two agree, so loading both is harmless.
+It also takes "run" off the left grip where the weapons kit has put it (running is a click of the left stick, ASH-068),
+so load it AFTER the 3D guns.
 The list of guns is read from kit/gz_shotgun.py, its one home. Needs our engine (TwoHandedAim, OffhandValid).
 The two rules themselves are in the engine (engine/HAND-RULES.md); this file holds no rule.
 """
@@ -39,6 +41,12 @@ class AshesLongGunsHandler : EventHandler
 '''
 
 
+# the kit's own alias does "+speed; +user2" on the left grip; the grip only lets go of the gun now
+KEYCONF = '''alias +tefagrip "+user2"
+alias -tefagrip "-user2"
+'''
+
+
 def long_guns():
     with open(KIT, encoding="utf-8") as f:
         m = re.search(r"^LONG_GUNS = (\[.*?\])", f.read(), re.M | re.S)
@@ -55,6 +63,7 @@ def build(out):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("zscript.txt", ZSCRIPT % ", ".join("'%s'" % g for g in guns))
+        z.writestr("keyconf.asheshandrules", KEYCONF)
         z.writestr("mapinfo.asheshandrules", 'GameInfo { AddEventHandlers = "AshesLongGunsHandler" }\n')
     return guns
 

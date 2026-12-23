@@ -6,7 +6,9 @@
     python run_evp_sim.py hold       -> also the off hand's hold on the weapon: starts in the grip zone, the left grip lets go,
                                         the hand reported on the weapon, a long gun two-handed only while held (ASH-054, ASH-055)
     python run_evp_sim.py rules      -> also the hand rules with a real Ashes shotgun: one-handed it sprays (ASH-058), and it
-                                        reloads only with both hands on, by B and by the trigger on an empty gun (ASH-060)
+                                        reloads only with both hands on, by B and by the trigger on an empty gun (ASH-060),
+                                        and running by a click of the left stick, the left grip no longer running (ASH-068)
+    python run_evp_sim.py zones hold noapp   -> modes add up in one start of the game ("rules" has its own helper: alone)
 What it checks, in order:
   1. the state file: nothing written before the window's file is there, then four a second, with the weapon's name
   2. the fly camera: with FLY on the head is moved 50 cm and turned 40 degrees; the body pack's own debug line (the arm's
@@ -75,6 +77,11 @@ RULES_ZS = '''version "4.12"
 class AvatarSimHandler : EventHandler
 {
 	int lastAsk;
+	override bool InputProcess(InputEvent e)
+	{
+		if (e.Type == InputEvent.Type_KeyDown && e.KeyScan == InputEvent.Key_Pad_LThumb) Console.Printf("SIM: the stick click reached its key");
+		return false;
+	}
 	override void WorldTick()
 	{
 		let pl = players[consoleplayer];
@@ -88,6 +95,9 @@ class AvatarSimHandler : EventHandler
 			p.GiveInventory("Shotgunammo", 40);
 			p.GiveInventory("NineMilAmmo", 40);
 		}
+		if (Level.maptime % 9 == 0)
+			Console.Printf("SIM: move fwd %d run %d user2 %d always %d speed %.1f on %d", pl.cmd.forwardmove, (pl.cmd.buttons & BT_RUN) != 0,
+				(pl.cmd.buttons & BT_USER2) != 0, CVar.FindCVar('cl_run').GetBool(), p.Vel.XY.Length(), p.OffhandOnWeapon);
 		// sim_ask: a running number * 1000 + the gun (0 pump shotgun, 1 pistol) * 100 + rounds loaded
 		let cv = CVar.FindCVar('sim_ask');
 		int ask = cv ? cv.GetInt() : 0;
@@ -431,6 +441,10 @@ def rules_check(console, h, out, proc, res):
         fired = (before.get("shells", 0) - after.get("shells", 0)) + (before.get("rounds", 0) - after.get("rounds", 0))
         return fired, turned
 
+    n = count("One-handed: shot turned")
+    time.sleep(1.5)
+    n = count("One-handed: shot turned") - n
+    step("one-handed, not firing: the laser sight's ray stays straight", s.get("long") and not s.get("on") and n == 0, {"rays turned": n})
     fired, turned = shot(0, True)
     widest = max((max(abs(a), abs(b)) for a, b in turned), default=0)
     step("shotgun one-handed: every pellet scattered, none past 9.2 degrees", fired >= 1 and len(turned) == 6 * fired and 0 < widest <= 9.2,
@@ -471,12 +485,86 @@ def rules_check(console, h, out, proc, res):
     res["rules"] = rl
 
 
+def run_check(console, res):
+    """8. running by a click of the left stick; the left grip only lets go of the gun."""
+    rn = {"steps": []}
+
+    def put(stick=0.0, click=False, let_go=False, wait=0.9):
+        inp = B.I.Input().mode(poses="set", buttons="set")
+        for hand, pos in ((B.S.HAND_RIGHT, HANDS[0]), (B.S.HAND_LEFT, HANDS[1])):
+            pose = B.I.pose_from_ypr(B.turned(pos), B.FACE, 0, 0)
+            left = hand == B.S.HAND_LEFT
+            inp.hand(hand, grip=pose, aim=pose, trigger=0.0, squeeze=float(let_go and left), stick=(0.0, stick if left else 0.0),
+                     stick_click=click and left)
+        B.I.write(inp)
+        time.sleep(wait)
+
+    def now():
+        m = re.search(r"SIM: move fwd (-?\d+) run (\d) user2 (\d) always (\d) speed ([\d.]+) on (\d)", (last_lines(console, "SIM: move", 1) or [""])[0])
+        return dict(zip(("fwd", "run", "user2", "always", "speed", "on"), (float(x) if "." in x else int(x) for x in m.groups()))) if m else {}
+
+    def step(name, ok, seen):
+        rn["steps"].append({"step": name, "ok": bool(ok), "seen": seen})
+        print("   %-62s %s  %s" % (name, "ok  " if ok else "FAIL", seen))
+
+    def keys():
+        return len(last_lines(console, "SIM: the stick click reached its key", 100000))
+
+    print("8. running by the left stick:")
+    put()
+    k0 = keys()
+    put(1.0)
+    walk = now()
+    step("stick forward, no click: walks", walk.get("fwd", 0) > 0 and not walk["run"], walk)
+    put(1.0, click=True, wait=0.15)
+    put(1.0)
+    s = now()
+    step("clicked, then the click let go: runs, twice the push", s.get("run") and s["fwd"] >= 1.8 * walk.get("fwd", 1e9) and not s["always"], s)
+    step("  and both hands are still on the gun", s.get("on") == 1, s.get("on"))
+    put()
+    put(1.0)
+    s = now()
+    step("stick let go, forward again: walks", s.get("fwd", 0) > 0 and not s["run"], s)
+    put(1.0, let_go=True)
+    s = now()
+    step("the left grip: lets go of the gun, does NOT run (its key is seen)", s.get("fwd", 0) > 0 and not s["run"] and not s["on"] and s["user2"], s)
+    put(1.0)
+    put(1.0, click=True, wait=0.6)
+    put()
+    put(1.0)
+    s = now()
+    step("click held: always-run on, runs without a click", s.get("run") and s["always"], s)
+    put(1.0, click=True, wait=0.6)
+    put(1.0)
+    s = now()
+    step("held again: off, walks", s.get("fwd", 0) > 0 and not s["run"] and not s["always"], s)
+    step("no click reached the key it is bound to (use item)", keys() == k0, keys() - k0)
+    pipe_ask(CONTROL_PID[0], ["set vr.stick_run 0"])
+    put(1.0, wait=1.2)
+    put(1.0, click=True, wait=0.15)
+    put(1.0)
+    s = now()
+    step("CONTROL the setting off: the click is its old key, no running", s.get("fwd", 0) > 0 and not s["run"] and keys() == k0 + 1, dict(s, keys=keys() - k0))
+    pipe_ask(CONTROL_PID[0], ["set vr.stick_run 1"])
+    put(wait=1.2)
+    B.hands(*HANDS)
+    rn["log"] = last_lines(console, "Always run:", 6)
+    rn["all_ok"] = all(s["ok"] for s in rn["steps"])
+    print("   RUNNING:", "PASS" if rn["all_ok"] else "FAIL")
+    res["run"] = rn
+
+
+CONTROL_PID = [0]
+
+
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    with_app = mode != "noapp"
-    zones = mode == "zones"
-    hold = mode == "hold"
-    rules = mode == "rules"
+    modes = set(sys.argv[1:])
+    if modes - {"noapp", "zones", "hold", "rules"} or ("rules" in modes and modes & {"zones", "hold"}):
+        sys.exit("modes: noapp, zones, hold (these add up), rules (with noapp only)")
+    with_app = "noapp" not in modes
+    zones = "zones" in modes
+    hold = "hold" in modes
+    rules = "rules" in modes
     out = os.path.join(HERE, "build", "sim-evp")
     os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
@@ -503,7 +591,11 @@ def main():
         import build_handrules
         longguns = os.path.join(HERE, "build", "Ashes2063_hand_rules_test.pk3")
         print("long guns:", ", ".join(build_handrules.build(longguns)))
-        files += [longguns]
+        # the weapons kit's own keys (kit/gz_shotgun.py) come first, as they would with our 3D guns loaded: there the left grip runs
+        kitkeys = os.path.join(HERE, "build", "kitkeys.pk3")
+        with zipfile.ZipFile(kitkeys, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("keyconf.shotgun", 'alias +tefagrip "+speed; +user2"\nalias -tefagrip "-speed; -user2"\ndefaultbind LShoulder +tefagrip\n')
+        files += [kitkeys, longguns]
     files += [simpack]
     cfg = os.path.join(B.DEV, "ashes-sim-questavatar.ini")
     console = os.path.join(out, "console.log")
@@ -637,6 +729,8 @@ def main():
             hold_check(win, state, console, h, out, proc, res)
         if rules:
             rules_check(console, h, out, proc, res)
+            CONTROL_PID[0] = proc.pid
+            run_check(console, res)
 
         # 4. the real window
         win.stop = True

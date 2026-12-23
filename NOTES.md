@@ -745,3 +745,17 @@ Tefa's Meshy app models of the night (its project folder; copied with game names
   known since 2026-12-15, above); its superseded geometry file, the two OPEN-heading notes and the Run 5 note (already
   in the control profile's KNOWN.md) are done. From the Run 5 note, worth keeping: the home PC's NVIDIA driver went
   from 617.42 to 621.14 between 2026-11-02 and 2026-11-06 `[measured 2026-11-06]`.
+
+## 2026-12-23 afternoon (/pd, the pretend headset with Tefa's yes): the hand rules run, and running moves to the left stick (ASH-068)
+
+- `run_evp_sim.py rules noapp`: all 12 hand-rule steps and all 9 running steps pass on engine 394a971; `zones hold noapp` passes on it too
+  `[verified-live 2026-12-23, simulator, n=1 on the final engine]`. Pages: `engine/HAND-RULES.md`, `engine/STICK-RUN.md`.
+- **Two faults found by the first runs, both fixed:** the one-handed spray also turned the laser sight's ray (its dot would have danced)
+  and the pump's shell casing. Rule now: only what does damage scatters. The test first expected 6 pellets and counted 70, then 7:
+  the count was right to complain both times.
+- Tefa's answers: run on the left stick click, yes (ASH-068); zero spread with both hands on, no (ASH-067, out).
+- Installed for Tefa's wear: the engine, the ini without `LShoulder=+speed`, and the hand-rules add-on in "Ashes 2063 VR - Koopa body
+  test" (and "... with holsters", the same file). What was there is kept beside it in `before-hand-rules-2026-12-23/`. Both launchers
+  dry-checked (every file they name is there); not started on Tefa's own headset.
+- The runner's modes add up now (`zones hold noapp` in one start), and the game crashes on closing on the pretend headset as
+  before (known, KNOWN.md).

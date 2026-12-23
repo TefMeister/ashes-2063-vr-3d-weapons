@@ -1,0 +1,184 @@
+diff --git a/src/g_game.cpp b/src/g_game.cpp
+index 220a70c..752fe0e 100644
+--- a/src/g_game.cpp
++++ b/src/g_game.cpp
+@@ -594,6 +594,8 @@ ticcmd_t* G_BaseTiccmd()
+ // or reads it from the demo buffer.
+ // If recording a demo, write it out
+ //
++bool VR_StickRuns();		// gl_openvr.cpp: running by a click of the movement stick
++
+ void G_BuildTiccmd (ticcmd_t *cmd)
+ {
+ 	int 		strafe;
+@@ -611,6 +613,8 @@ void G_BuildTiccmd (ticcmd_t *cmd)
+ 
+ 	strafe = buttonMap.ButtonDown(Button_Strafe);
+ 	speed = buttonMap.ButtonDown(Button_Speed) ^ (int)cl_run;
++	const bool stickRuns = VR_StickRuns();
++	if (stickRuns) speed = 1;			// never turned around by "always run", as the button is
+ 
+ 	forward = side = fly = 0;
+ 
+@@ -695,7 +699,7 @@ void G_BuildTiccmd (ticcmd_t *cmd)
+ 	if (buttonMap.ButtonDown(Button_User3))			cmd->ucmd.buttons |= BT_USER3;
+ 	if (buttonMap.ButtonDown(Button_User4))			cmd->ucmd.buttons |= BT_USER4;
+ 
+-	if (buttonMap.ButtonDown(Button_Speed))			cmd->ucmd.buttons |= BT_SPEED;
++	if (buttonMap.ButtonDown(Button_Speed) || (stickRuns && !cl_run))	cmd->ucmd.buttons |= BT_SPEED;
+ 	if (buttonMap.ButtonDown(Button_Strafe))		cmd->ucmd.buttons |= BT_STRAFE;
+ 	if (buttonMap.ButtonDown(Button_MoveRight))		cmd->ucmd.buttons |= BT_MOVERIGHT;
+ 	if (buttonMap.ButtonDown(Button_MoveLeft))		cmd->ucmd.buttons |= BT_MOVELEFT;
+diff --git a/src/playsim/p_map.cpp b/src/playsim/p_map.cpp
+index 308a8fb..5e0e25b 100644
+--- a/src/playsim/p_map.cpp
++++ b/src/playsim/p_map.cpp
+@@ -4694,7 +4694,7 @@ AActor *P_LineAttack(AActor *t1, DAngle angle, double distance,
+ 	if (t1->player != NULL && t1->player->mo->OverrideAttackPosDir)
+ 	{
+ 		fromPos = t1->player->mo->AttackPos;
+-		if (!(flags & LAF_ISMELEEATTACK)) P_OneHandedScatter(t1, angle, pitch);
++		if (damage > 0 && !(flags & LAF_ISMELEEATTACK)) P_OneHandedScatter(t1, angle, pitch);	// no damage: a laser sight looking for its dot
+ 		direction = t1->player->mo->AttackDir(t1, angle, pitch);
+ 	}
+ 	else
+diff --git a/src/playsim/p_mobj.cpp b/src/playsim/p_mobj.cpp
+index b856405..0b0c81a 100644
+--- a/src/playsim/p_mobj.cpp
++++ b/src/playsim/p_mobj.cpp
+@@ -7386,7 +7386,7 @@ AActor *P_SpawnPlayerMissile (AActor *source, double x, double y, double z,
+ 	if (source->player != NULL && source->player->mo->OverrideAttackPosDir)
+ 	{
+ 		pos = source->player->mo->AttackPos;
+-		if (defaultobject->flags & MF_MISSILE) P_OneHandedScatter(source, angle, pitch);	// a real shot, not the smoke or casing spawners
++		if ((defaultobject->flags & MF_MISSILE) && !defaultobject->IsZeroDamage()) P_OneHandedScatter(source, angle, pitch);	// a real shot, not smoke, a casing or a laser dot
+ 		DVector3 dir = source->player->mo->AttackDir(source, angle, pitch);
+ 		DVector3 xoffsetDir = source->player->mo->AttackDir(source, source->Angles.Yaw, source->Angles.Pitch);
+ 		DVector3 yoffsetDir = source->player->mo->AttackDir(source, source->Angles.Yaw - DAngle::fromDeg(90.), source->Angles.Pitch);
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
+index 512aaff..41d1d8c 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.cpp
++++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
+@@ -53,6 +53,8 @@
+ #include "stepped_glide.h"	// the framey-but-gliding weapon hand
+ #include "two_handed_pose.h"	// two-handed long guns: which way is the gun DRAWN
+ #include "bonecomponents.h"	// the bone table the body rig writes
++#include "stick_run.h"		// running by a click of the movement stick
++#include "i_time.h"
+ #include "evp_link.h"		// the link to the Enhanced VR Presence window: its state file and the fly camera
+ #include "evp_zones.h"		// its zone files, the body's turn, in a zone or not
+ #include "p_effect.h"		// the zone spheres are drawn with the map's own particles
+@@ -101,6 +103,17 @@ void VR_HoldState(bool& holdRuns, bool& offHandHolds)
+ 	offHandHolds = evpGripHeld;
+ }
+ static int evpHipSwaps = 0;
++// Running by a click of the movement stick (ASH-068, stick_run.h): click while pushing forward = run until the stick is
++// let go, click held 0.3 s = "Always run" (cl_run, the same setting as in the menu) switched over. While it is on, the
++// click does not reach the key it is bound to ("use item" by default, which the X button does too).
++EXTERN_CVAR(Bool, cl_run)
++CVAR(Bool, vr_stick_run, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)
++static stickrun::State stickRun;
++static uint64_t stickRunSeen = 0;				// when the stick was last read; an old answer is no answer
++bool VR_StickRuns()
++{
++	return vr_stick_run && stickRun.running && I_msTime() - stickRunSeen < 250;
++}
+ CVAR(Bool, vr_evp_debug, false, 0)												// print the link's state once a second
+ CVAR(Bool, vr_body_debug, false, 0)												// print the rig's joints to the console, throttled
+ CVAR(Float, vr_body_preview, 0.f, 0)											// > 0: draw the body this many metres ahead, turned to face you (a look at yourself)
+@@ -1787,6 +1800,21 @@ namespace s3d
+ 		bool dominantGripPushedNew = vr_alternate_mappings ?
+ 			(pPrimaryTrackedRemoteNew->ulButtonPressed & ButtonMaskFromId(openvr::vr::k_EButton_Grip)) : false;
+ 
++		static bool stickRunHadClick = false;		// last frame's click was ours, so its key was never pressed
++		const bool stickRunHasClick = vr_stick_run && axisJoystick != -1 && menuactive == MENU_Off;
++		if (stickRunHasClick)
++		{
++			stickRunSeen = I_msTime();
++			const auto& stick = pSecondaryTrackedRemoteNew->rAxis[axisJoystick];
++			const bool click = (pSecondaryTrackedRemoteNew->ulButtonPressed & ButtonMaskFromId(openvr::vr::k_EButton_Axis0)) != 0;
++			if (stickrun::Update(stickRun, click, stick.x, stick.y, I_msTimeF() / 1000.0))
++			{
++				cl_run = !cl_run;
++				Printf("Always run: %s\n", cl_run ? "ON" : "off");
++			}
++		}
++		else stickRun = stickrun::State();
++
+ 		auto threshold = 0.9f;
+ 		if (CurrentMenu != nullptr && menuactive != MENU_Off && menuactive != MENU_WaitKey)
+ 		{
+@@ -1892,7 +1920,8 @@ namespace s3d
+ 
+ 		//Inventory use
+ 		HandleVRButton(*pSecondaryTrackedRemoteOld, *pSecondaryTrackedRemoteNew, openvr::vr::k_EButton_Axis0, KEY_PAD_LTHUMB,
+-			!dominantGripPushedOld, !dominantGripPushedNew);
++			!dominantGripPushedOld && !stickRunHadClick, !dominantGripPushedNew && !stickRunHasClick);
++		stickRunHadClick = stickRunHasClick;
+ 		//Alt fire
+ 		HandleVRButton(*pSecondaryTrackedRemoteOld, *pSecondaryTrackedRemoteNew, openvr::vr::k_EButton_Axis1, KEY_PAD_LTRIGGER,
+ 			!dominantGripPushedOld, !dominantGripPushedNew);
+diff --git a/src/rendering/gl/stereo3d/stick_run.h b/src/rendering/gl/stereo3d/stick_run.h
+new file mode 100644
+index 0000000..f872e4a
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/stick_run.h
+@@ -0,0 +1,45 @@
++// stick_run.h -- running by a click of the movement stick: the rule, with no engine in it.
++// Tefa: "run with a lthumb click while holding LS forward, let go to walk, hold 0.3 sec to always run" (ASH-068).
++// The engine's side is in gl_openvr.cpp (VR_StickRuns). Tested by stick_run_test.cpp (run_stick_run_test.bat), no game needed.
++#pragma once
++#include <cmath>
++
++namespace stickrun
++{
++	static const double kForward = 0.30;		// how far forward the stick must be for a click to mean "run"
++	static const double kLetGo = 0.25;			// the stick is let go below this (the engine's own dead zone)
++	static const double kHold = 0.30;			// seconds the click is held to switch "always run"
++
++	struct State
++	{
++		bool wasDown = false;
++		bool counted = false;		// this press has already switched "always run": it does nothing more until it is let go
++		bool running = false;		// running until the stick is let go
++		double downSince = 0;
++	};
++
++	// One frame: is the stick clicked in, where is it (x right, y forward, -1..1), the time in seconds.
++	// Returns true when "always run" is to be switched over. s.running says whether to run right now.
++	inline bool Update(State& s, bool down, double x, double y, double now)
++	{
++		bool switchAlways = false;
++		if (!down) s.counted = false;
++		else
++		{
++			if (!s.wasDown) s.downSince = now;
++			if (!s.counted)
++			{
++				if (now - s.downSince >= kHold)
++				{
++					// "always run" decides from here on: switched off means walking at once, stick still forward
++					s.counted = switchAlways = true;
++					s.running = false;
++				}
++				else if (y > kForward) s.running = true;		// also when the push comes just after the click
++			}
++		}
++		if (std::sqrt(x * x + y * y) < kLetGo) s.running = false;
++		s.wasDown = down;
++		return switchAlways;
++	}
++}
+diff --git a/wadsrc/static/engine/commonbinds.txt b/wadsrc/static/engine/commonbinds.txt
+index c33036a..8286f16 100644
+--- a/wadsrc/static/engine/commonbinds.txt
++++ b/wadsrc/static/engine/commonbinds.txt
+@@ -56,7 +56,7 @@ pad_y togglemap
+ rtrigger +attack
+ rtrigger_alt +altattack
+ ltrigger +altattack
+-lshoulder +speed
++// the left grip only lets go of the gun (vr_grip_hold); running is a click of the left stick (vr_stick_run)
+ dpaddown invprev
+ dpadup invnext
+ rthumb crouch
