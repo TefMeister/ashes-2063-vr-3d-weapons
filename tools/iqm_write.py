@@ -7,6 +7,7 @@ gathers the same lists from a scene and calls write_iqm().
     joints: list of dicts {name, parent (index or -1), t (x, y, z), q (x, y, z, w)}   rest pose, LOCAL to the parent
     verts:  list of (pos, uv, normal, bone_indexes(4), bone_weights(4, summing to 255))
     tris:   list of (a, b, c)
+    parts:  more pieces with a picture of their own, list of (name, material, verts, tris), beside the first one
     anims:  list of (name, frames, framerate) where frames is a list of per-joint quaternion lists; None = one
             animation "rest" of one frame holding the rest pose (the engine needs a frame to stand on)
 
@@ -16,7 +17,7 @@ File space is the game's: +X forward, +Y left, +Z up, metres (body/STANDARDS.md)
 import struct
 
 
-def write_iqm(path, mesh_name, material, verts, tris, joints, anims=None, reach=None):
+def write_iqm(path, mesh_name, material, verts, tris, joints, anims=None, reach=None, parts=()):
     for i, j in enumerate(joints):
         if j["parent"] >= i:
             raise ValueError(f"joint {j['name']}: its parent must come before it")
@@ -29,7 +30,12 @@ def write_iqm(path, mesh_name, material, verts, tris, joints, anims=None, reach=
         text.extend(s.encode() + b"\x00")
         return o
 
-    mesh = struct.pack("<6I", name(mesh_name), name(material), 0, len(verts), 0, len(tris))
+    mesh, all_v, all_t = b"", [], []
+    for n, mat, v, t in [(mesh_name, material, verts, tris), *parts]:
+        mesh += struct.pack("<6I", name(n), name(mat), len(all_v), len(v), len(all_t), len(t))
+        all_t += [tuple(i + len(all_v) for i in tri) for tri in t]
+        all_v += v
+    verts, tris = all_v, all_t
     jblob = b""
     poses = b""
     for j in joints:
@@ -99,7 +105,7 @@ def write_iqm(path, mesh_name, material, verts, tris, joints, anims=None, reach=
     o = {k: v[0] for k, v in blocks.items()}
     header = b"INTERQUAKEMODEL\x00" + struct.pack(
         "<27I", 2, cur, 0,
-        len(text), o["text"], 1, o["meshes"], 5, len(verts), o["va"], len(tris), o["tri"], o["adj"],
+        len(text), o["text"], 1 + len(parts), o["meshes"], 5, len(verts), o["va"], len(tris), o["tri"], o["adj"],
         len(joints), o["joints"], len(joints), o["poses"], len(anims), o["anims"], n_frames, 4 * len(joints),
         o["frames"], o["bounds"], 0, 0, 0, 0)
     with open(path, "wb") as f:
