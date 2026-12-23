@@ -61,6 +61,8 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
   words the picture maker drew a revolver six times out of six; from a clean flat drawing of the icon's outline (`sawed_off_picture.py`) it drew
   the right gun four times out of four. The maker's gun has one barrel: the design copies it to both sides and stretches the block and the
   fore-end to carry two (`e1_kit.load(shape=...)` changes what is solid before the cubes are filled). Breaks open, two brass shells inside.
+- **In the game:** `sprite3d/m2_launchers.py ep1new` writes the launcher with all fourteen; `tools/m2_flatcheck.py ep1new` starts the game flat, takes
+  every gun in hand once, photographs it and lists load problems (not run yet: Tefa is asked before every start of the game).
 - **What is painted twice in a row shows as a pattern:** filling a hole with the colours of a five-cube patch gave rows of dots; use
   `noise` at the real spot instead.
 - **Weight** `[measured 2026-12-23]`, triangles in the hand, new against November:

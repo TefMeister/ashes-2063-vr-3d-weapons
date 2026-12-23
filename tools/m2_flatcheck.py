@@ -1,5 +1,5 @@
 """Flat load check of the 2026-11-27 Meshy set, one episode per run (Build PC):
-    python tools/m2_flatcheck.py ep1|afterglow|hardreset
+    python tools/m2_flatcheck.py ep1|afterglow|hardreset|ep1new
 Starts the episode exactly as its "meshy set" launcher does, but flat and windowed, selects every first-version weapon
 in turn, takes a picture of each in the hand, quits through the console (so the log is written) and lists every line
 of the log that looks like a load problem. It proves the packs load and the models show; it cannot judge VR placement
@@ -22,10 +22,9 @@ def main(ep):
     e = dict(L.EPISODES[ep])
     if os.environ.get("M2_ONLY"):               # check a few weapons on their own: M2_ONLY="Thumper Xbow"
         e["give"] = os.environ["M2_ONLY"]
-    out = os.path.join(L.OUT, "flatcheck", ep)
+    out = os.path.join(e.get("out", L.OUT), "flatcheck", ep)
     os.makedirs(out, exist_ok=True)
-    packs = L.HELPERS + [L.LANTERN] + sorted(
-        os.path.join(L.OUT, "pk3", ep, f) for f in os.listdir(os.path.join(L.OUT, "pk3", ep)))
+    packs = L.HELPERS + [L.LANTERN] + L.packs_of(ep)
     files = [r"Resources\AshesSAMenu.pk3", r"Resources\lightmodepatch.pk3"] + [f.lstrip(".\\") for f in e["files"]] + packs
     args = ["-iwad", r"Resources\freedoom-0.12.1\freedoom2.wad", "-file", *files,
             "-config", r"gzdoomvr-tefa\ashes-flat-test.ini", "+vr_mode", "0", "+vid_fullscreen", "0",

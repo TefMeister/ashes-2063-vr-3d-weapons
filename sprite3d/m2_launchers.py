@@ -1,6 +1,7 @@
 """Writes the three test launchers for the 2026-11-27 Meshy set (one per episode) into the game folder, and their
 shortcuts into the desktop "ashes tests" folder (Tefa: every new Ashes test launcher gets one there).
-    python m2_launchers.py
+    python m2_launchers.py [ep1 afterglow hardreset ep1new]        (nothing named: the first three)
+ep1new = the Episode 1 weapons remade on 2026-12-23 (ep1forge/, ASH-069), every one of them, in their own launcher.
 Tefa: "remove all weapons from the game that we have used before, lantern as well": each launcher loads only the new
 packs of its own episode (pk3/<episode>/), the new lantern, and the helpers that are not guns (fire lights, VR fixes,
 two-handed aim), on our GZDoomVR build (the off-hand lantern needs it). Every first-version weapon of the episode is
@@ -8,6 +9,7 @@ given at the start (no upgrades), with plenty of ammunition."""
 import glob
 import os
 import subprocess
+import sys
 
 OUT = os.path.join("D:" + os.sep, "Ashes 2063", "3D blender", "meshy set 2026-11-27")
 GAME = os.path.join("C:" + os.sep, "NonSteam", "Ashes 2063 VR")
@@ -32,19 +34,33 @@ EPISODES = {
                       ammo="NineMilammo Hollowpointammo Shotgunammo rifleammo XbowAmmo thumperammo thumperloaded "
                            "BowlingAmmo NapalmAmmo PipeAmmo"),
 }
+EP1NEW = os.path.join("D:" + os.sep, "Ashes 2063", "3D blender", "ep1 forge 2026-12-23")
+EPISODES["ep1new"] = dict(
+    EPISODES["ep1"], packs=os.path.join(EP1NEW, "pk3", "ep1"), out=EP1NEW, start="SawedOff",
+    give="Crowbar Glock revolver pumpaction pumpaction2 SawedOff Ingram Ingram2 Ingram3 JunkerMusket FAL JACKHAMMER NapalmGun "
+         "pipebomb Lantern LanternFound",
+    bat="Play Ashes 2063 VR (new Episode 1 guns)", lnk="Ashes 2063 VR - new Episode 1 guns", icon="Ashes2063_VR.ico",
+    heading="ALL FOURTEEN EPISODE 1 GUNS, REMADE (2026-12-23)",
+    about=["Every gun made again from the game's own pictures, in cubes; no hands yet.",
+           "You start with the sawed-off; the others are on their usual slots."],
+    extra="+snd_musicvolume 0 ")
+
+
+def packs_of(ep):
+    """The weapon packs of an episode's set."""
+    return sorted(glob.glob(os.path.join(EPISODES[ep].get("packs") or os.path.join(OUT, "pk3", ep), "*.pk3")))
 
 
 def bat(ep, e):
-    packs = HELPERS + [LANTERN] + sorted(glob.glob(os.path.join(OUT, "pk3", ep, "*.pk3")))
-    names = sorted(os.path.splitext(os.path.basename(p))[0][3:].replace("_", " ") for p in
-                   glob.glob(os.path.join(OUT, "pk3", ep, "*.pk3")))
+    packs = HELPERS + [LANTERN] + packs_of(ep)
+    names = sorted(os.path.splitext(os.path.basename(p))[0][3:].replace("_", " ") for p in packs_of(ep))
     lines = ["@echo off", 'cd /d "%~dp0"', "setlocal enabledelayedexpansion",
              "echo ============================================================",
-             "echo  %s VR - MESHY SET TEST (2026-11-27)" % e["title"].upper(),
-             "echo.",
-             "echo  Only the new Meshy cube guns and the new lantern, no hands.",
-             "echo  First versions only; the upgrades come later.",
-             "echo  In here: " + ", ".join(names) + ".",
+             "echo  %s VR - %s" % (e["title"].upper(), e.get("heading", "MESHY SET TEST (2026-11-27)")),
+             "echo."]
+    lines += ["echo  " + t for t in e.get("about", ["Only the new Meshy cube guns and the new lantern, no hands.",
+                                                    "First versions only; the upgrades come later."])]
+    lines += ["echo  In here: " + ", ".join(names) + ".",
              "echo.", "echo  PUT THE HEADSET ON AND CONNECT IT FIRST.",
              "echo ============================================================", "echo.", 'set "MISSING="']
     for p in packs:
@@ -58,25 +74,26 @@ def bat(ep, e):
     lines.append(r'".\gzdoomvr-tefa\gzdoomvr.exe" -iwad ".\Resources\freedoom-0.12.1\freedoom2.wad" -file %s '
                  r'-config ".\gzdoomvr-tefa\ashes-vr-3dtest.ini" +set language "enu" +vr_mode 10 -skill 3 +map MAP01 '
                  r'%s +use %s +set vr_two_handed_min_sep 0 +set vr_two_handed_max_disagree 180 +set vr_weapon_glide 0 '
-                 r'%%*' % (files, gives, e["start"]))
+                 r'%s%%*' % (files, gives, e["start"], e.get("extra", "")))
     lines.append("endlocal")
     return "\r\n".join(lines) + "\r\n"
 
 
-def shortcut(target, name):
+def shortcut(target, name, icon=None):
     lnk = os.path.join(TESTS, name + ".lnk")
     ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut('%s'); $s.TargetPath='%s'; "
-          "$s.WorkingDirectory='%s'; $s.Save()" % (lnk, target, GAME))
+          "$s.WorkingDirectory='%s'; %s$s.Save()"
+          % (lnk, target, GAME, "$s.IconLocation='%s,0'; " % os.path.join(GAME, icon) if icon else ""))
     subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True)
     return lnk
 
 
 if __name__ == "__main__":
-    for ep, e in EPISODES.items():
-        if not glob.glob(os.path.join(OUT, "pk3", ep, "*.pk3")):
+    for ep in sys.argv[1:] or ["ep1", "afterglow", "hardreset"]:
+        e = EPISODES[ep]
+        if not packs_of(ep):
             continue
-        name = "Play %s VR (meshy set 27-11)" % e["title"]
-        path = os.path.join(GAME, name + ".bat")
+        path = os.path.join(GAME, e.get("bat", "Play %s VR (meshy set 27-11)" % e["title"]) + ".bat")
         with open(path, "w", newline="") as f:
             f.write(bat(ep, e))
-        print(path, "->", shortcut(path, "meshy set - " + e["title"]))
+        print(path, "->", shortcut(path, e.get("lnk", "meshy set - " + e["title"]), e.get("icon")))
