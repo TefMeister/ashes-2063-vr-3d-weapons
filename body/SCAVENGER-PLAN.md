@@ -139,3 +139,15 @@ so nothing of it is copied or described in detail here. What matters for our pla
 - Also sent by Tefa the same morning, purpose not yet said: his `RSQ_UBQSeries` folder `Gore`, his
   `RSQ_EngineSurvey` folder `QZD_17.3` (what a mod can build on QuestZDoom 17.3; its reports on grabbing, input, the
   VR layer and the gameplay classes bear on the hand rules ASH-054 to ASH-059), and the pack `RSQ_GlowInTheDark.pk3`.
+
+## 2026-12-23: the body's tools are ready before the body is (ASH-069)
+
+- `../tools/iqm_export.py`: Blender to the game's file, checked against `STANDARDS.md` (7 of 7 checks; the stand-in body goes
+  through and comes out the same) `[compile-verified]`.
+- `fit_body.py` (step 2 of the plan, without Blender): the joints are read off a front and side picture on a 10 cm grid, the
+  points are tied to the bones by the distance THROUGH the body, and the model is moved onto the agreed skeleton. Tried on a
+  thug that stands wide-legged with uneven arms: he ends in our rest pose, soles at 0.000 m, and arms forward, a step and a
+  crouch bend without anything dragging along `[verified-numerically 2026-12-23, n=1 model]`; seen in pictures only, never in
+  the game. Not in it yet: cutting the head off at the neck, the hand (its own master), hood and backpack boxes untried.
+- `../ep1forge/ep1_people.py`: the Scavenger's pictures (front, back, side, back of the hand, palm) from the game's own
+  sprites. Not run yet. They go to Tefa before any 3D, as agreed.
