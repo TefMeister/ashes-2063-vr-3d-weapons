@@ -55,11 +55,23 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 - **Junker musket** (try 1, 1.10 m) `[compile-verified 2026-12-23]`: replaces the November one (another gun). Skulls scratched into the
   scope, red strap, yellow cloth, dark glass in the scope; the bone handle is a bolt that uncovers a port on the right; the maker's trigger was
   a second hoop in the guard, so the blade is built from cubes.
+- **Pipe bomb** (try 1, 0.30 m) `[compile-verified 2026-12-23]`: replaces the November one, which has no hook and no lamp. Grey-green pipe,
+  taped bands with thin red rings, red lamp, knob, hook; a red and a yellow wire from the tape to the lamp's foot.
 - **What is painted twice in a row shows as a pattern:** filling a hole with the colours of a five-cube patch gave rows of dots; use
   `noise` at the real spot instead.
-- **Weight** `[measured 2026-12-23]`: most new guns have fewer triangles in the hand than the November ones (battle rifle 158,140
-  against 312,420; classic shotgun 150,882 / 244,038; Ultra 107,042 / 181,202; jackhammer 357,266 / 371,888; crowbar 59,650 / 65,382;
-  revolver 39,710 / 46,766). The machine pistols are heavier (110,046 / 97,580, silenced 132,312 / 111,810).
+- **Weight** `[measured 2026-12-23]`, triangles in the hand, new against November:
+
+  | gun | new | November | | gun | new | November |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | battle rifle | 158,140 | 312,420 | | revolver | 39,710 | 46,766 |
+  | classic shotgun | 150,882 | 244,038 | | pipe bomb | 45,192 | 63,422 |
+  | junker musket | 240,270 | 384,024 | | pump shotgun | 181,510 | 141,792 |
+  | Michonne Ultra | 107,042 | 181,202 | | machine pistol | 110,046 | 97,580 |
+  | jackhammer | 355,974 | 371,888 | | silenced | 132,312 | 111,810 |
+  | flamethrower | 361,974 | 366,172 | | handgun | 36,584 | 32,382 |
+  | crowbar | 59,650 | 65,382 | | | | |
+
+  Four are a little heavier (pump shotgun, handgun, both machine pistols), the other nine lighter.
 - **Where a gun sits in the hand:** the exporter puts the middle of the part named `"grip"` at the controller, so every gun lines
   up by itself. That part must be only the grip the hand holds, never the stock with it.
 - **`METAL_LUM` is measured on the master that is used**, not on another try: too low a number makes every shade the same and the
