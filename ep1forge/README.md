@@ -6,11 +6,15 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 | Step | Script | What comes out |
 | --- | --- | --- |
 | 1. what each gun is | `picture_specs.py` | every gun in words, read off the game's frames, and its best in-hand frame |
-| 2. pictures | `comfy_lean.sh`, then `ep1_redraw.py` (guns), `ep1_people.py` (the Scavenger) | choices beside the game's own picture |
+| 2. pictures | `comfy_lean.sh`, then `ep1_redraw.py` (guns), `ep1_people.py` (the Scavenger: front, hood, back, side) | choices beside the game's own picture |
+| 2a. one change | `ep1_fix.py <gun> <picture> "<the change>"` | the picked picture with one thing altered; the picks go in `picks.json` |
 | 3. 3D master | `ep1_models.py` (three tries a gun, each checked), `model_views.py` (six sides in one picture) | `models/<gun>/try1..3.glb` |
 | 3a. new or old | `model_views_cpu.py` (no graphics card) | each model beside the game's own picture |
-| 3b. crowbar | `crowbar_master.py` | built by code: picture makers cannot draw one |
+| 3b. outer skin | `skin_master.py <try.glb> <master.glb>` | the model turned like its picture, its hidden insides gone, or a warning that the try has a hole |
+| 3c. measure | `grid_views.py <master.glb> <metres> <out.png> --top --cut x,x` | both sides, above and slices on a grid in main cubes: the design's numbers are read off this |
+| 3d. crowbar | `crowbar_master.py` | built by code: picture makers cannot draw one |
 | 4. cubes | `e1_make.py all <gun>` with a design `e1_<gun>.py` (`e1_kit.py` loads the master) | one pack per gun, the same smudge look as the November set |
+| 4a. look inside | `slice_cubes.py <gun> <x> <y0:y1> <z0:z1>` | one slice of the finished cubes in letters and in brightness |
 | body | `../tools/iqm_export.py` | a body with bones, from Blender to the game's file, checked against `../body/STANDARDS.md` |
 
 ## Found out so far
@@ -18,8 +22,16 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 - **FLUX.1 schnell ignores the game's picture** `[measured 2026-12-23, 10 guns]`: the sawed-off came out as a pump gun, the
   machine pistol as rifles, the crowbar as axes. Usable from that batch: revolver, handgun, pump and classic shotgun.
   `ep1_pictures.py` is that old step; its memory guard and picture sheet are still used. **FLUX.2 klein 4B** (Apache 2.0)
-  redraws from reference pictures instead; downloaded, checksums the official ones, not run yet `[hypothesis]` that it holds
-  the layout better.
+  redraws from the game's icon and its in-hand frame instead and keeps the gun `[measured 2026-12-23, 12 guns]`: 25 to 60 s
+  a gun, 13.6 GB of memory left at the least. It reads "no ..." badly: say what IS there. Three things it could not do: the
+  battle rifle's open sight (painted out with `../tools/erase_parts.py`, to be built from cubes), the sawed-off (it drew a
+  revolver's cylinder; the November one stays), the machine pistol with its stock folded away.
+- **TRELLIS.2 builds real insides** `[measured, 5 models]`: a receiver is a shell with a cavity, a magazine tube runs inside the
+  pump. The cube kit then sees hollow metal and builds a skeleton. `skin_master.py` floods the space around the gun and keeps
+  only what the flood can see; a crack in the skin would let the flood in, so cracks up to a few grid cells count as closed,
+  and a try that needs more is reported as a HOLE.
+- **Classic shotgun** `[compile-verified 2026-12-23]`: built from try 1 (port on the right only, open muzzle), packed, not run,
+  not worn. A bore as wide as 3.6 cubes in a barrel of 5.2 darkened its outside in two lines; 2.9 is clean.
 - **Memory:** the picture maker with its normal settings held 28.7 GB and left the PC 2.0 GB `[measured 2026-12-23, n=1]`.
   `comfy_lean.sh` left 12.6 GB free. Every batch now reads free memory and stops itself; the picture maker and the 3D maker
   never run together.
