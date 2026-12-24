@@ -16,6 +16,7 @@
 //     "guns":    { "<gun>": { "keep": 1,                                                 stays in the hand on frames without a picture
 //                             "r": { "pos", "rot", "bends": [45] }, "l": { ... },
 //                             "bends":  { "<name>": [45] },
+//                             "reload": { "pics": ["GLKED", ..], "tics": [1, ..], "alias": { "GLOK": "GLKE" } },   its order
 //                             "frames": { "GLKEB": { "r": [6], "l": [6], "lb": "<name>", "snap": 1 } } } } }
 //   rot: degrees, turned about x first, then y, then z. 45 = thumb, index .. little finger, three joints each, curl spread twist.
 //   A frame's "r" / "l" (place, turn) take the place of the gun's own while that picture of the weapon shows: the recoil, and
@@ -29,6 +30,8 @@
 #include <map>
 #include <string>
 #include <cctype>
+#include <utility>
+#include <vector>
 
 namespace hho {
 
@@ -87,9 +90,43 @@ inline Hold mirrored(Hold h) { h.at = mirrored(h.at); h.bends = mirrored(h.bends
 
 struct Key { bool hasR = false, hasL = false, snapR = false, snapL = false; Place r, l; std::string rb, lb; };
 
+// The pictures of a weapon's reload in the order and for as long as they play: a point of the reload 0..60 is a picture and back.
+struct Reload
+{
+	std::vector<std::pair<std::string, double>> pics;		// picture, where it begins (0..60)
+	std::map<std::string, std::string> alias;				// the same moment in other pictures: a whole set ("GLOK" as "GLKE") or one ("FFARF" as "FFARK")
+	bool Ok() const { return !pics.empty(); }
+	std::string At(double step) const
+	{
+		size_t i = 0;
+		while (i + 1 < pics.size() && pics[i + 1].second <= step + 1e-9) i++;
+		return pics.empty() ? "" : pics[i].first;
+	}
+	// Where picture `pic` is; the first one at or after `last` when it comes more than once. -1 = not of the reload.
+	double Of(const std::string& pic, double last) const
+	{
+		for (int turn = 0; turn < 2; ++turn)
+		{
+			std::string p = pic;
+			if (turn)
+			{
+				auto a = alias.find(pic);
+				if (a != alias.end()) p = a->second;
+				else if ((a = alias.find(pic.substr(0, 4))) != alias.end()) p = a->second + pic.substr(4);
+				else return -1;
+			}
+			double first = -1;
+			for (const auto& k : pics) if (k.first == p) { if (k.second >= last - 1e-9) return k.second; if (first < 0) first = k.second; }
+			if (first >= 0) return first;
+		}
+		return -1;
+	}
+};
+
 struct Gun
 {
 	bool keep = false;
+	Reload reload;
 	Hold r, l;
 	std::map<std::string, Bends> bends;
 	std::map<std::string, Key> frames;
@@ -134,6 +171,17 @@ public:
 					key.snapL = (sn->isNum && sn->num != 0) || (sn->isStr && sn->str == "l");
 				}
 				gun.frames[upper(e.first)] = key;
+			}
+			if (const evpz::Node* r = k.second->Kid("reload"))
+			{
+				const evpz::Node* pics = r->Kid("pics"); const evpz::Node* tics = r->Kid("tics");
+				if (pics && tics && pics->isList && tics->isList && pics->list.size() == tics->list.size() && !pics->list.empty())
+				{
+					double all = 0, at = 0;
+					for (const auto& t : tics->list) all += t->num;
+					for (size_t i = 0; i < pics->list.size() && all > 0; ++i) { gun.reload.pics.push_back({ upper(pics->list[i]->str), 60.0 * at / all }); at += tics->list[i]->num; }
+				}
+				if (const evpz::Node* a = r->Kid("alias")) for (const auto& e : a->kids) gun.reload.alias[upper(e.first)] = upper(e.second->str);
 			}
 			guns[k.first] = gun;
 			count++;

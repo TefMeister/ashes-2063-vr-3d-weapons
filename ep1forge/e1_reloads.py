@@ -197,6 +197,42 @@ GUNS = {
 }
 
 
+# The longest reload of each gun from start to end, by the names of the game's own states: what the posing window's slider runs
+# through (0..60). ALIAS: other pictures that show the same moment (another sprite's same letter, or one picture for another).
+ORDER = {
+    "e1_handgun": ("Glock.txt", "Glock", ("Work1", "ReloadDone"), {"GLOK": "GLKE"}),
+    "e1_revolver": ("Revolver.txt", "revolver", ("Work1", "ReloadDone"), {}),
+    "e1_machine_pistol": ("Ingram.txt", "Ingram", ("Workempty", "EmptyDone"), {"INGR": "INGE"}),
+    "e1_silenced_mp": ("Ingram.txt", "Ingram2", ("Workempty", "EmptyDone"), {"ING2": "I2E2"}),
+    "e1_michonne_ultra": ("Ingram.txt", "Ingram3", ("Workempty", "EmptyDone"), {"ING3": "I3E2"}),
+    "e1_sawed_off": ("Sawedoff.txt", "SawedOff", ("work3", "ReloadDone2"), {"SAWS": "SAWR", "SAWH": "SAWR"}),
+    "e1_pump_shotgun": ("Shotgun.txt", "pumpaction", ("Reloadpump", "Reloadloop", "ReloadDone"), {}),
+    "e1_classic_shotgun": ("Shotgun.txt", "pumpaction2", ("Reloadpump", "Reloadloop", "ReloadDone"), {}),
+    "e1_battle_rifle": ("FAL.txt", "FAL", ("Work1", "ReloadDone"), dict(zip(("FFARF", "FFARG", "FFARH", "FFARI", "FFARJ"), ("FFARK", "FFARL", "FFARM", "FFARN", "FFARO")))),
+    "e1_junker_musket": ("Musket.txt", "JunkerMusket", ("Work1",), {}),
+    "e1_flamethrower": ("MBlaster.txt", "NapalmGun", ("Work1", "ReloadDone"), {}),
+}
+
+
+def order(gun, there):
+    """{"pics", "tics", "alias"} for HANDHOLD.json, from the first picture of the table on; `there(pic)`: the pack has it."""
+    import m2_anim as A
+    wfile, cls, labels, alias = ORDER[gun]
+    st = dict((n.lower(), f) for n, f in A.states(A.source("ep1", wfile), cls))
+    run = [(f[0] + f[1], f[2]) for n in labels for f in st[n.lower()]]
+    first = next(i for i, (p, _) in enumerate(run) if p in GUNS[gun]["steps"])
+    pics, tics = [], []
+    for p, t in run[first:]:
+        if not there(p):
+            continue
+        if pics and pics[-1] == p:
+            tics[-1] += t
+        else:
+            pics.append(p)
+            tics.append(t)
+    return {"pics": pics, "tics": tics, "alias": alias}
+
+
 def shift_of(gun, part, value):
     """A magazine's or a shell's shift in millimetres: right, up, back."""
     n, more = value if isinstance(value, tuple) else (value, (0, 0, 0))

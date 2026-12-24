@@ -144,6 +144,9 @@ def gun(name):
                 e["snap"] = 1 if len(snap) == 2 else snap
             frames[pic] = e
     out["frames"] = frames
+    if name in e1_reloads.ORDER:
+        there = {s_ + l_ for s_, l_ in w.m.gun.frames()}
+        out["reload"] = e1_reloads.order(name, lambda p: p in there)
     out["bends"] = {k: flat(w.X[k]["bends"]) if k != "open" else flat(FREE["open"]) for k in sorted(used)}
     return out, w.m.gun.classes, len(w.m.gun.frames()), off
 

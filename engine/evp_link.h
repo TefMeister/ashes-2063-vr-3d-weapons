@@ -109,6 +109,9 @@ namespace evp
 		Pose gun, rhand, lhand;			// the weapon hand's controller, the right and the left controller
 		std::string zones;				// the weapon's zones, ready as json rows ({"id":..,"w":[..],"r":..}, comma between), "" = none
 		std::string spots;				// the body's spots (the right hip), the same shape
+		bool puppet = false, lg = false;	// the window has the off hand; its grip button counts as held
+		std::string zone;				// the row that hand is on
+		std::string more;				// the hands' spots, poses and bends and the weapon's moves, ready as json ("key":value, ...,)
 	};
 
 	inline std::string PoseJson(const char* key, const Pose& p)
@@ -123,12 +126,13 @@ namespace evp
 	// world-to-room map is the room itself (the same choice as The Darkness's part made).
 	inline std::string StateJson(const State& st)
 	{
-		char head[400];
+		char head[600];
 		std::snprintf(head, sizeof(head),
-			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\",\"zones\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
-			"\"hands\":true,\"lg\":false,\"mag\":0,\"dock\":0,\"zone\":\"\",",
-			GunNumber(st.gunname), Escaped(st.gunname).c_str(), st.fly ? "true" : "false");
+			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\",\"zones\",\"poses\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":%s,\"fly\":%s,"
+			"\"hands\":true,\"lg\":%s,\"mag\":0,\"dock\":0,\"zone\":\"%s\",",
+			GunNumber(st.gunname), Escaped(st.gunname).c_str(), st.puppet ? "true" : "false", st.fly ? "true" : "false", st.lg ? "true" : "false", Escaped(st.zone).c_str());
 		std::string out = head;
+		out += st.more;
 		out += PoseJson("cam_w", st.head_kept);
 		out += PoseJson("hmd_room", st.head_kept);
 		out += PoseJson("fly_w", st.head_real);
