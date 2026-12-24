@@ -113,6 +113,8 @@ the top of each script if you clone elsewhere.
 - **Ashes 2063** by Vostyok and contributors, the game these designs are based on.
 - **Blender** (Blender Foundation), used for all modelling, animation and rendering.
 - **GZDoom / GZDoom VR** and the Doom modding community, the engine these are meant for.
+- **[presidentkoopa](https://github.com/presidentkoopa)**, whose **Forge2** workshop and painter shaped the cube jackhammer, and whose public work on bodies in VR
+  gave us ideas for ours.
 - Design direction, drawings and screenshots: Tefa. Modelling and scripting: made with Claude (Anthropic).
 
 If you should be credited here and aren't, open an issue on this repository and we'll fix it as soon as

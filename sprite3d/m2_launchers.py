@@ -53,6 +53,20 @@ EPISODES["ep1cubes"] = dict(
     heading="ALL FOURTEEN EPISODE 1 GUNS IN MIXED CUBES (2026-12-24)",
     about=["The same guns as the launcher new Episode 1 guns, in bigger cubes of four sizes; no hands yet.",
            "You start with the sawed-off; the others are on their usual slots."])
+HANDS = os.path.join("D:" + os.sep, "Ashes 2063", "3D blender", "hand rules")
+# The Scavenger, the first gun set, the hand rules and the hands' holds in one game (ASH-053, ASH-069). Its settings file is the body
+# test's, with the gun's tilt Tefa tuned in the headset (-50; the body test still had -40) and the two-handed settings on.
+EPISODES["ep1body"] = dict(
+    EPISODES["ep1new"], packs=EPISODES["ep1new"]["packs"], bat="Play Ashes 2063 VR (Scavenger and new Episode 1 guns)",
+    lnk="Ashes 2063 VR - Scavenger and new Episode 1 guns", engine="gzdoomvr-quest", ini="ashes-vr-scavenger.ini",
+    ini_from=("ashes-vr-questavatar.ini", {"openvr_weaponRotate": "-50", "vr_two_handed_draw": "true", "vr_two_handed_max_disagree": "180",
+                                           "vr_two_handed_min_sep": "0", "vr_weapon_glide": "false", "snd_musicvolume": "0"}),
+    after=[os.path.join(EP1NEW, "body", "pack", "scavenger.pk3"), os.path.join(HANDS, "Ashes2063_hand_rules_test.pk3"),
+           os.path.join(HANDS, "Ashes2063_hand_holds_test.pk3")],
+    heading="THE SCAVENGER'S BODY AND THE NEW EPISODE 1 GUNS (2026-12-24)",
+    about=["Your own body, both hands on every gun, and the hands go along with each reload.",
+           "The holds are only a start: the finger poses are yours to make, in Enhanced VR Presence (Hand poses).",
+           "Left grip lets go of the gun. Click the left stick while pushing forward to run."])
 
 
 def packs_of(ep):
@@ -61,7 +75,7 @@ def packs_of(ep):
 
 
 def bat(ep, e):
-    packs = HELPERS + [LANTERN] + packs_of(ep)
+    packs = HELPERS + [LANTERN] + packs_of(ep) + e.get("after", [])
     names = sorted(os.path.splitext(os.path.basename(p))[0][3:].replace("_", " ") for p in packs_of(ep))
     lines = ["@echo off", 'cd /d "%~dp0"', "setlocal enabledelayedexpansion",
              "echo ============================================================",
@@ -80,10 +94,11 @@ def bat(ep, e):
         " ".join("+give %s 999" % a for a in e["ammo"].split())
     files = " ".join('"%s"' % f for f in [r".\Resources\AshesSAMenu.pk3", r".\Resources\lightmodepatch.pk3"]
                      + e["files"] + packs)
-    lines.append(r'".\gzdoomvr-tefa\gzdoomvr.exe" -iwad ".\Resources\freedoom-0.12.1\freedoom2.wad" -file %s '
-                 r'-config ".\gzdoomvr-tefa\ashes-vr-3dtest.ini" +set language "enu" +vr_mode 10 -skill 3 +map MAP01 '
+    engine, ini = e.get("engine", "gzdoomvr-tefa"), e.get("ini", "ashes-vr-3dtest.ini")
+    lines.append(r'".\%s\gzdoomvr.exe" -iwad ".\Resources\freedoom-0.12.1\freedoom2.wad" -file %s '
+                 r'-config ".\%s\%s" +set language "enu" +vr_mode 10 -skill 3 +map MAP01 '
                  r'%s +use %s +set vr_two_handed_min_sep 0 +set vr_two_handed_max_disagree 180 +set vr_weapon_glide 0 '
-                 r'%s%%*' % (files, gives, e["start"], e.get("extra", "")))
+                 r'%s%%*' % (engine, files, engine, ini, gives, e["start"], e.get("extra", "")))
     lines.append("endlocal")
     return "\r\n".join(lines) + "\r\n"
 
@@ -97,11 +112,30 @@ def shortcut(target, name, icon=None):
     return lnk
 
 
+def settings(e):
+    """The launcher's own settings file, made once from another one; Tefa's changes in it are never overwritten."""
+    folder = os.path.join(GAME, e["engine"])
+    out = os.path.join(folder, e["ini"])
+    if os.path.exists(out):
+        return "kept " + e["ini"]
+    lines, left = open(os.path.join(folder, e["ini_from"][0]), encoding="utf-8").read().splitlines(), dict(e["ini_from"][1])
+    for i, line in enumerate(lines):
+        k = line.partition("=")[0]
+        if k in left:
+            lines[i] = "%s=%s" % (k, left.pop(k))
+    at = next(i for i, line in enumerate(lines) if line.startswith("openvr_weaponRotate=")) + 1
+    lines[at:at] = ["%s=%s" % kv for kv in left.items()]
+    open(out, "w", encoding="utf-8", newline="\r\n").write("\n".join(lines) + "\n")
+    return "made " + e["ini"]
+
+
 if __name__ == "__main__":
     for ep in sys.argv[1:] or ["ep1", "afterglow", "hardreset"]:
         e = EPISODES[ep]
         if not packs_of(ep):
             continue
+        if e.get("ini_from"):
+            print(settings(e))
         path = os.path.join(GAME, e.get("bat", "Play %s VR (meshy set 27-11)" % e["title"]) + ".bat")
         with open(path, "w", newline="") as f:
             f.write(bat(ep, e))
