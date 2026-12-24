@@ -86,6 +86,9 @@ class Way:
         shift, glide = (0, 0, 0), True
         if isinstance(tag, tuple):
             tag, shift = tag
+            # what it brings shows in this very picture: a hand still on its way would leave a round hanging in the air
+            glide = not any((v[1] if isinstance(v, tuple) else (0, 0, 0)) == tuple(shift)
+                            for p, v in st["parts"].items() if v is not None and p in LOOSE)
         key, _, part = tag.partition("@")
         if part:
             glide = part.endswith("~")
@@ -126,6 +129,9 @@ class Way:
 
     def home(self, part):
         return next(p for p, st in self.steps.items() if st["parts"].get(part, 0 if part in self.table.get("carried", {}) else 1) in (0, (0, (0, 0, 0))) and self.m.gun.index.get((p[:4], p[4], self.m.part[part])))
+
+
+LOOSE = ("rounds", "leftshell", "rightshell", "slug", "shell")
 
 
 def gun(name):

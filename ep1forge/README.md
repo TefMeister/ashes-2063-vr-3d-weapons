@@ -140,3 +140,10 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
   front-back (front is -), z = up. The script puts the right directions in while it runs; the add-on itself is not changed. The
   chest then listens 95 % to the front picture and the back 95 % to the back picture `[verified-numerically 2026-12-23]`. About 210 s a
   try with two views, 265 s with three. Worth it for anything whose back matters: with one picture the back is made up.
+
+## Loose parts of their own (2026-12-24)
+
+The revolver has six drilled chambers with rounds and empty cases, the sawed-off two shells, the junker musket its slug, the flamethrower its valve, the Michonne
+Ultra its knob. `Rig.loose` in the gun's own file names the parts that get a model of their own; `e1_reloads.py` says where each is in every picture, and which part
+carries it (`"carried"`). A cube cell holds one part only, so the empty cases are built 90 cubes ahead of the muzzle (`Rig.park`) and the table brings them back.
+All parts within 0.1 mm of the table `[measured, holds/build_holds.py]`. The packs from before are in `pk3/before loose shells 2026-12-24`.

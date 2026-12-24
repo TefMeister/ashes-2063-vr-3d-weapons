@@ -228,6 +228,43 @@ inline Basis turned(const Basis& now_b, const Basis& rest_b, const Basis& rest_g
 	return g;
 }
 
+// A palm turned up or down is a turn of the whole arm about its length. All of it at one joint wrings the sleeve out like a
+// cloth (seen at the elbow 2026-12-24: 150 to 160 degrees on every long gun), so shoulder, elbow and wrist share it.
+constexpr double kTwistShoulder = 0.2, kTwistElbow = 0.4;	// the wrist gets the rest
+constexpr double kTwistMiddle = 90;		// degrees from the rest pose (palms down) to the middle of what an arm can do, thumb up
+constexpr double kTwistFull = 115;		// shared in full this far to either side of the middle, less and less up to the far side, where left and right meet
+
+inline Vec turn_about(Vec v, Vec axis, double rad)
+{
+	return v * std::cos(rad) + brg::cross(axis, v) * std::sin(rad) + axis * (brg::dot(axis, v) * (1 - std::cos(rad)));
+}
+inline Basis rolled(const Basis& b, double deg)		// about its own length (z)
+{
+	const double a = deg * brg::kPi / 180;
+	Basis r; r.z = b.z; r.x = turn_about(b.x, b.z, a); r.y = turn_about(b.y, b.z, a);
+	return r;
+}
+// How far limb `to` is turned about its own length against what limb `from` alone would do to it, degrees about its z.
+inline double twist_between(const Basis& from, const Basis& from_rest, const Basis& to, const Basis& to_rest)
+{
+	const Basis d = mul(from, transpose(from_rest));
+	Vec y = apply(d, to_rest.y);
+	const Vec z = apply(d, to_rest.z);
+	const Vec ax = brg::cross(z, to.z);
+	const double s = brg::len(ax);
+	if (s > 1e-9) y = turn_about(y, ax * (1 / s), std::atan2(s, brg::dot(z, to.z)));
+	return std::atan2(brg::dot(brg::cross(y, to.y), to.z), brg::dot(y, to.y)) * 180 / brg::kPi;
+}
+// The part of a twist that shoulder and elbow take together times 1 (they get their shares of it), degrees; 0 at the far side.
+inline double shared_twist(double t, bool right)
+{
+	const double mid = right ? -kTwistMiddle : kTwistMiddle;		// about z, which points BACK along the limb
+	double off = brg::wrap_deg(t - mid);
+	const double over = (std::fabs(off) - kTwistFull) / (180 - kTwistFull);
+	const double w = over <= 0 ? 1 : 1 - over * over * (3 - 2 * over);
+	return (mid + off) * w;
+}
+
 inline void solve(const Skeleton& s, const brg::Rig& rig, double floor_y, const Extra& ex, std::vector<BoneOut>& out,
 	std::vector<Vec>* posed_p = nullptr, std::vector<Basis>* posed_g = nullptr)
 {
@@ -271,8 +308,15 @@ inline void solve(const Skeleton& s, const brg::Rig& rig, double floor_y, const 
 		const bool r = side == brg::Right;
 		const int ua = r ? UpperArmR : UpperArmL, fa = r ? ForearmR : ForearmL, ha = r ? HandR : HandL;
 		const int th = r ? ThighR : ThighL, sh = r ? ShinR : ShinL, ft = r ? FootR : FootL;
-		const Basis ua_b = basis_b(f, rig.parts[r ? brg::UpperArmR : brg::UpperArmL].b);
-		const Basis fa_b = basis_b(f, rig.parts[r ? brg::ForearmR : brg::ForearmL].b);
+		Basis ua_b = basis_b(f, rig.parts[r ? brg::UpperArmR : brg::UpperArmL].b);
+		Basis fa_b = basis_b(f, rig.parts[r ? brg::ForearmR : brg::ForearmL].b);
+		if (ex.hand_valid[side])
+		{
+			const double t = twist_between(ua_b, s.rest_frame[ua], fa_b, s.rest_frame[fa]);
+			const double share = shared_twist(t, r);
+			ua_b = rolled(ua_b, share * kTwistShoulder);
+			fa_b = rolled(fa_b, share * (kTwistShoulder + kTwistElbow) - t);
+		}
 		target(ua, M(rig.shoulder[side]), turned(ua_b, s.rest_frame[ua], s.rest_g[s.bone[ua]]));
 		target(fa, M(rig.elbow[side]), turned(fa_b, s.rest_frame[fa], s.rest_g[s.bone[fa]]));
 		if (ex.hand_valid[side])

@@ -138,3 +138,14 @@ New settings from these runs: `vr_body_preview` (metres ahead, 0 = off) and `vr_
   ours. presidentkoopa's holster rig (QUEST-COMPAT.md) will then have a body to hang the guns on.
 - QuestZDoom's `player.PlayInVR` is what the pack checks; its off-hand weapon (step 2b) and this rig are
   independent, both on branch `quest-compat`.
+
+## Three things the first guns in the hands showed (2026-12-24, pretend headset, n=1)
+
+1. **A hand further away than the arm is long** (every long gun): the wrist bone stayed at the arm's end while the fingers sat on the gun, and the glove was
+   pulled out long and thin. Now the shoulder comes along by up to 9 cm (`shoulder_reach`), and what is still missing is a gap at the ELBOW, inside the sleeve.
+   Seen whole on six long guns. `[verified-live 2026-12-24, n=1]`
+2. **The gun was painted over the arm in front of it.** The engine clears the depth before it draws a weapon model. With a body it no longer does
+   (`vr_weapon_in_world`, on): the arm hides the gun. The other side of it: a wall now hides a gun pushed into it, as it hides the hand. `[verified-live 2026-12-24, n=1]`
+3. **The sleeve wrung thin at the elbow** with the palm up under a long gun: 150 to 160 degrees of twist, all at the elbow `[measured, all fourteen guns]`. Now
+   the shoulder takes a fifth, the elbow two fifths, the wrist two fifths (`body_bones.h`, `shared_twist`), fading out on the far side where no arm can go, so nothing
+   jumps when a hand is turned all the way round `[verified-numerically]`. Not seen in the game yet.

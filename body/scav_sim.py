@@ -77,6 +77,11 @@ class ScavSimHandler : EventHandler
 			lastAsk = ask;
 			class<Inventory> c = guns[ask - 1];
 			let w = c ? Weapon(p.FindInventory(c)) : null;
+			if (!w && c)		// a better model of the same gun took this one out of the bag
+			{
+				p.GiveInventory(c, 1);
+				w = Weapon(p.FindInventory(c));
+			}
 			if (w && w != pl.ReadyWeapon) pl.PendingWeapon = w;
 			if (!w) Console.Printf("SIM: no weapon %%s", guns[ask - 1]);
 		}
@@ -167,7 +172,7 @@ SIDES = {"right": (1, 0.1, 0), "left": (-1, 0.1, 0), "front": (0.15, 0.1, -1), "
 
 
 class Run:
-    at, letgo = (RIGHT, LEFT), False
+    at, letgo, press = (RIGHT, LEFT), False, 0.12
 
     def __init__(self):
         got = json.load(open(STATE))
@@ -186,7 +191,14 @@ class Run:
         what, rest = words[0], words[1:]
         if what == "gun":
             self.ask("set sim.gun %d" % ([g.lower() for g in GUNS].index(rest[0].lower()) + 1))
-            time.sleep(2.2)
+            t0, held = time.time(), ""
+            while held.lower() != rest[0].lower() and time.time() - t0 < 6 * self.press / 0.12:
+                time.sleep(0.3)
+                said = V.last_lines(CONSOLE, "SIM: t", 1)
+                held = said[-1].split()[3] if said else ""
+            if held.lower() != rest[0].lower():
+                raise SystemExit("the game holds %s, not %s: %s" % (held or "nothing", rest[0], V.last_lines(CONSOLE, "SIM: no", 1)))
+            time.sleep(0.8 * self.press / 0.12)
         elif what == "hands":
             flags = {w for w in rest if w in ("letgo", "trigger", "b")}
             n = [float(w) for w in rest if w not in flags]
@@ -211,6 +223,8 @@ class Run:
         elif what == "set":
             say = "set %s %s" % (rest[0].replace("_", ".", 1), rest[1])
             print("  ", rest[0], "->", (self.ask(say, say) or [["no answer"]])[0][-1])      # twice: it is carried out at the next word
+            if rest[0] == "vr_test_slow":
+                self.press = 0.12 / float(rest[1])              # a press must last one of the game's ticks. Set it once per start: the game's clock stutters after a change back to 1
             time.sleep(0.4)
         elif what == "sheet":
             sheet(rest[1:], rest[0])
@@ -218,7 +232,7 @@ class Run:
             keys = {"trigger": float(rest[0] == "trigger"), "b": rest[0] == "b"}
             for _ in range(int(rest[1]) if len(rest) > 1 else 1):
                 set_hands(*self.at, letgo=self.letgo, **keys)
-                time.sleep(0.12)
+                time.sleep(self.press)
                 set_hands(*self.at, letgo=self.letgo)
                 time.sleep(float(rest[2]) if len(rest) > 2 else 0.5)
         elif what == "pose":

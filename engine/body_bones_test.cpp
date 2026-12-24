@@ -182,6 +182,56 @@ int main()
 		check(left_is_left, "the left shoulder is on the body's left in every pose");
 	}
 
+	// 2b. A PALM TURNED ALL THE WAY ROUND, the arm bent and straight: no joint is wrung, and nothing jumps.
+	{
+		double worst_elbow = 0, worst_wrist = 0, worst_step = 0;
+		for (int side = 0; side < 2; ++side) for (int straight = 0; straight < 2; ++straight)
+		{
+			const bool r = side == Right;
+			const int ua = r ? bbn::UpperArmR : bbn::UpperArmL, fa = r ? bbn::ForearmR : bbn::ForearmL, ha = r ? bbn::HandR : bbn::HandL;
+			Basis was[3]; bool have = false;
+			for (int deg = 0; deg <= 720; ++deg)
+			{
+				const double a = (deg * 0.5) * (r ? 1 : -1);		// from palms facing each other: a right palm turns up with +
+				Input in;
+				in.head_pos = vec(0, 1.62, 0); in.head = identity_basis(); in.floor_y = 0; in.speed = 0; in.move_dir = vec(0, 0, -1);
+				for (int k = 0; k < 2; ++k) in.hand[k].valid = false;
+				in.hand[side].valid = true; in.hand[side].b = bbn::rolled(identity_basis(), a);
+				in.hand[side].pos = vec(r ? 0.2 : -0.2, 1.3, straight ? -0.9 : -0.35);
+				bbn::Extra ex; ex.hand[side] = in.hand[side].b; ex.hand_valid[side] = true;
+				State st; Rig rig; update(in, p, 1.0 / 90, st, rig);
+				std::vector<bbn::BoneOut> out; bbn::solve(s, rig, 0, ex, out);
+				std::vector<Vec> wp; std::vector<Basis> wg; walk(s, out, wp, wg);
+				Basis now[3]; const int b[3] = { ua, fa, ha };
+				for (int k = 0; k < 3; ++k) { const Basis m = bbn::mul(wg[s.bone[b[k]]], bbn::transpose(s.rest_g[s.bone[b[k]]])); now[k] = m; }
+				auto length = [&](int k) { Vec d = k == 0 ? wp[s.bone[fa]] - wp[s.bone[ua]] : wp[s.bone[ha]] - wp[s.bone[fa]]; return unit(d); };
+				auto twist = [&](int k)		// joint k (1 = elbow, 2 = wrist): the turn about the forearm that is left between its two bones
+				{
+					const Vec ax = length(1);
+					const Basis q = bbn::mul(now[k], bbn::transpose(now[k - 1]));
+					Vec z = bbn::apply(bbn::transpose(q), ax);
+					Vec y = unit(cross(z, std::fabs(z.x) < 0.9 ? vec(1, 0, 0) : vec(0, 1, 0)));		// carried over by the swing alone, against carried by the turn
+					Vec sw = cross(z, ax); const double sl = len(sw);
+					const Vec y0 = sl > 1e-9 ? bbn::turn_about(y, sw * (1 / sl), std::atan2(sl, dot(z, ax))) : y;
+					const Vec y1 = bbn::apply(q, y);
+					return std::fabs(std::atan2(dot(cross(y0, y1), ax), dot(y0, y1))) * 180 / kPi;
+				};
+				if (std::fabs(wrap_deg(a)) <= 90)		// palm down over thumb up to palm up: all an arm can do
+				{
+					worst_elbow = std::fmax(worst_elbow, twist(1)); worst_wrist = std::fmax(worst_wrist, twist(2));
+				}
+				if (have) for (int k = 0; k < 3; ++k) worst_step = std::fmax(worst_step, basis_diff(now[k], was[k]) * 180 / kPi);
+				for (int k = 0; k < 3; ++k) was[k] = now[k];
+				have = true;
+			}
+		}
+		char line[160];
+		std::snprintf(line, sizeof(line), "a palm turned from down to up wrings neither elbow (%.0f degrees) nor wrist (%.0f): under 90", worst_elbow, worst_wrist);
+		check(worst_elbow < 90 && worst_wrist < 90 && worst_elbow > 60, line);
+		std::snprintf(line, sizeof(line), "a hand turned all the way round by half a degree at a time never makes the arm jump (most %.1f degrees)", worst_step);
+		check(worst_step < 5, line);
+	}
+
 	// 3. FINGERS: a curl closes the finger towards the palm.
 	{
 		Input in; in.head = identity_basis(); in.head_pos = vec(0, 1.65, -0.08); in.floor_y = 0; in.speed = 0; in.move_dir = vec(0, 0, -1);

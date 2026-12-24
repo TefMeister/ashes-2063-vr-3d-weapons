@@ -59,3 +59,21 @@ shell. `sh redo.sh <gun> ...` fits a gun's reload holds again and writes the dat
 `build_holds.py` stops when a pack is more than 2 mm off the table.
 
 State 2026-12-24 17:28: engine built, 28 + 23 + 18 checks pass, all eleven packs within 0.1 mm of the table; NOT yet seen in the game.
+
+## Seen in the game (pretend headset, 2026-12-24, n=1 each)
+
+- Both hands sit on all fourteen guns. All eleven reloads were filmed as they really play (fire, press B, a quarter of the speed), and nine were also walked
+  through with the Reload slider. Magazines, shells, slug, rounds, valve and knob travel with the hand. `[verified-live 2026-12-24, n=1]`
+- The gun stays in the hand on the game's empty frames (F-570): seen on the handgun, both of its empty moments.
+- Letting go with the left grip: the gun turns back to one hand, the hand goes to its own place, and it takes hold again. Seen on the battle rifle.
+- Found there and changed (second look owed): a hand that brings a round, a shell or a slug now JUMPS with it (`build_holds.py`, `LOOSE`); before, the round
+  showed first and the hand glided after it. The handgun's reload ends with the pictures of its beginning, so the table names the picture with which the
+  hands' work is over (`"done": "GLOKT"`).
+- Holds of the kind `pinch` (`specs.py`) are placed by where the fingertips meet, the thumb and two fingers solved to stand 17 mm apart (`pinched()`).
+
+### Looking at it: `body/scav_sim.py`
+
+`strip` = the slider, one picture per step; `film` = a real reload. The camera takes one picture a second, so slow the game first: `set vr_test_slow 0.25`,
+ONCE after a start. The game's clock stands still for up to 40 seconds after a change, then runs steadily; going back to 1 makes it stutter, so start again instead.
+`gun <class>` now stops with an error when the game holds another gun: Ashes takes the plain pump shotgun and machine pistol out of the bag when
+their better models are there, and two sheets of the first round showed the wrong gun because of it.
