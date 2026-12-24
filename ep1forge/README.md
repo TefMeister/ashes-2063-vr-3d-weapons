@@ -22,6 +22,10 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 
 ## Found out so far
 
+- **First run in the game** `[verified-live 2026-12-24, flat, n=1]`: all fourteen of the first set show in the hand. A gun whose own
+  frames carry a sprite name other guns borrow (`m2_anim.FOREIGN`) must name it in `OWN`, or the game shows its flat picture: run
+  `../tools/frame_holes.py ep1new` after every export. The game itself hides a gun for up to 8 ticks inside a reload (TNT1 frames).
+
 - **The second, blockier set** (ASH-071) `[compile-verified 2026-12-24]`: all fourteen guns packed as `ck_<gun>`, not run, not worn.
   Every gun has the same frames as the first set and its parts travel the same way (outline within 1.1 % of the gun's length); 25 to 74 % fewer
   triangles there `[measured 2026-12-24]`. Launcher "Episode 1 guns in mixed cubes" (`../sprite3d/m2_launchers.py ep1cubes`).

@@ -3,7 +3,8 @@
 Starts the episode exactly as its "meshy set" launcher does, but flat and windowed, selects every first-version weapon
 in turn, takes a picture of each in the hand, quits through the console (so the log is written) and lists every line
 of the log that looks like a load problem. It proves the packs load and the models show; it cannot judge VR placement
-or the moving parts in the hand (that is the headset's job)."""
+or the moving parts in the hand (that is the headset's job). M2_ACT=1 also takes pictures while each gun fires and reloads;
+M2_ONLY="Glock JACKHAMMER" runs a few guns only. tools/frame_holes.py finds frames without a model with no game at all."""
 import os
 import subprocess
 import sys
@@ -16,6 +17,12 @@ import m2_launchers as L  # noqa: E402
 from draw_test_helpers import game_window  # noqa: E402
 
 BAD = ("error", "unknown", "not found", "invalid", "couldn't", "could not", "missing", "warning", "bad ")
+
+
+def mouse(flag):
+    """2 = left button down, 4 = up; only while the game is in front. The pointer does not move."""
+    if g.game_in_front() or flag == 4:
+        g.u32.mouse_event(flag, 0, 0, 0, 0)
 
 
 def main(ep):
@@ -50,6 +57,14 @@ def main(ep):
         g.console("use " + w)
         time.sleep(2.2)
         g.shot(h, os.path.join(out, w + ".png"))
+        if os.environ.get("M2_ACT"):            # M2_ACT=1: also a burst of pictures while it fires and while it reloads
+            for name, down, up in (("fire", lambda: mouse(2), lambda: mouse(4)), ("reload", lambda: g.key("r"), lambda: None)):
+                down()
+                for i in range(6 if name == "fire" else 12):
+                    g.shot(h, os.path.join(out, "%s_%s%02d.png" % (w, name, i)))
+                    time.sleep(0.03 if name == "fire" else 0.12)
+                up()
+                time.sleep(0.6)
     g.quit(proc)
     try:
         proc.wait(timeout=60)

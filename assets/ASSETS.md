@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-3275 items. Per kind: picture 1109, 3D model (before cubes) 673, cube model 1478, sound 2, animation 13.
+3277 items. Per kind: picture 1109, 3D model (before cubes) 673, cube model 1480, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1167,9 +1167,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-1767 | ASH-MDL-0673 | m2_handgun_ep1_body.md3 | Voxel CubeKit |
-| ASH-CUB-1768 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1769 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1780 | ASH-MDL-0673 | m2_handgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1782 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1784 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
 
 ## ep1 cubekit 2026-12-24 / export / ck_jackhammer
 
@@ -1260,6 +1260,13 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-MDL-0603 |  | glove_slim.glb |  |
 
+## ep1 forge 2026-12-23 / dropped / red jackhammer 2026-12-23
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1778 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1779 | ASH-MDL-0673 | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+
 ## ep1 forge 2026-12-23 / export / e1_battle_rifle
 
 | ID | from | file | made by |
@@ -1294,9 +1301,9 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-1726 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
-| ASH-CUB-1727 | ASH-MDL-0673 | m2_handgun_ep1_body.md3 | Voxel CubeKit |
-| ASH-CUB-1728 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1781 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1783 | ASH-MDL-0673 | m2_handgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1785 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_jackhammer
 

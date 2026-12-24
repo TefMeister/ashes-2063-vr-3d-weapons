@@ -29,6 +29,7 @@ FRAME, PANEL_RGB, PANEL_RED, RUST = (58, 55, 51), (100, 95, 89), (104, 66, 58), 
 SLIDE_RUST, SCUFFS, CUTS = 0.20, 0.04, 8
 
 CLASSES = {"ep1": ("Glock.txt", ["Glock"])}
+OWN = ("GLOK",)                          # its own frames; other guns only borrow them (m2_anim.FOREIGN)
 RIG = Rig(recoil={"slide": 7}, mags={"mag": 25}, trigger="trigger", trigger_back=1.0, kick=0.6)
 _rust = rust_tint(221, SLIDE_RUST)
 

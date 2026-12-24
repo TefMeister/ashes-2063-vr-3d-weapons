@@ -45,8 +45,13 @@ KICK_SHOT = (0.012, 2.5)
 KICK_AFTER = [(0.006, 1.2), (0.003, 0.5)]
 
 
+SMALL = re.compile(r'(?m)^(\s*(?:"[A-Z0-9]{4}"|[A-Z0-9]{4})\s+"?)([A-Za-z\[\]\\]+)(?="?\s+-?\d)')
+
+
 def source(ep, wfile):
-    return zipfile.ZipFile(os.path.join(GAME, EPISODES[ep])).read("Actors/Weapons/" + wfile).decode("latin-1")
+    """A weapon's script. The game does not care about "ING2 o 2" or "ING2 O 2"; weapon_sprites.STATE does (2026-12-24)."""
+    t = zipfile.ZipFile(os.path.join(GAME, EPISODES[ep])).read("Actors/Weapons/" + wfile).decode("latin-1")
+    return SMALL.sub(lambda m: m.group(1) + m.group(2).upper(), t)
 
 
 def states(src, cls):
