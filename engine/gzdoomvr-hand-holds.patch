@@ -1,0 +1,746 @@
+From 51c8075dad3edaac6b8a5fd7bf6023ef0f51f04a Mon Sep 17 00:00:00 2001
+From: Tefa
+Date: Thu, 24 Dec 2026 16:46:04 +0200
+Subject: [PATCH] Both hands sit on the weapon and follow its recoil; a marked
+ weapon stays in the hand on empty frames; a test zoom
+
+---
+ src/r_data/models.cpp                        |  15 +-
+ src/r_data/models.h                          |   3 +
+ src/rendering/gl/stereo3d/body_bones.h       |  17 +-
+ src/rendering/gl/stereo3d/body_rig.h         |   4 +-
+ src/rendering/gl/stereo3d/evp_zones.h        |   9 +-
+ src/rendering/gl/stereo3d/gl_openvr.cpp      | 195 ++++++++++++++-
+ src/rendering/gl/stereo3d/gl_openvr.h        |   3 +
+ src/rendering/gl/stereo3d/hand_holds.h       | 236 +++++++++++++++++++
+ src/rendering/hwrenderer/scene/hw_weapon.cpp |   4 +-
+ 9 files changed, 467 insertions(+), 19 deletions(-)
+ create mode 100644 src/rendering/gl/stereo3d/hand_holds.h
+
+diff --git a/src/r_data/models.cpp b/src/r_data/models.cpp
+index 4f4b53f..6b4d86a 100644
+--- a/src/r_data/models.cpp
++++ b/src/r_data/models.cpp
+@@ -1178,6 +1178,19 @@ FSpriteModelFrame * FindModelFrame(const AActor * thing, int sprite, int frame,
+ //
+ //===========================================================================
+ 
++bool (*HUDModelKeep)(const PClass * weapon) = nullptr;
++
++FSpriteModelFrame * FindHUDModelFrame(DPSprite * psp)
++{
++	static FSpriteModelFrame * last = nullptr;
++	static const PClass * lastOf = nullptr;
++	FSpriteModelFrame * smf = FindModelFrame(psp->Caller, psp->GetSprite(), psp->GetFrame(), false);
++	if (psp->GetID() != PSP_WEAPON || psp->Caller == nullptr) return smf;
++	if (smf != nullptr) { last = smf; lastOf = psp->Caller->GetClass(); return smf; }
++	if (last != nullptr && lastOf == psp->Caller->GetClass() && HUDModelKeep != nullptr && strncmp(sprites[psp->GetSprite()].name, "TNT1", 4) == 0 && HUDModelKeep(lastOf)) return last;
++	return nullptr;
++}
++
+ bool IsHUDModelForPlayerAvailable (player_t * player)
+ {
+ 	if (player == nullptr || player->psprites == nullptr)
+@@ -1186,7 +1199,7 @@ bool IsHUDModelForPlayerAvailable (player_t * player)
+ 	// [MK] check that at least one psprite uses models
+ 	for (DPSprite *psp = player->psprites; psp != nullptr && psp->GetID() < PSP_TARGETCENTER; psp = psp->GetNext())
+ 	{
+-		if ( FindModelFrame(psp->Caller, psp->GetSprite(), psp->GetFrame(), false) != nullptr ) return true;
++		if ( FindHUDModelFrame(psp) != nullptr ) return true;
+ 	}
+ 	return false;
+ }
+diff --git a/src/r_data/models.h b/src/r_data/models.h
+index 4a71544..887fd75 100644
+--- a/src/r_data/models.h
++++ b/src/r_data/models.h
+@@ -65,6 +65,9 @@ enum
+ FSpriteModelFrame * FindModelFrame(const AActor * thing, int sprite, int frame, bool dropped);
+ FSpriteModelFrame * FindModelFrameRaw(const PClass * ti, int sprite, int frame, bool dropped);
+ bool IsHUDModelForPlayerAvailable(player_t * player);
++// The model for a weapon layer. On a frame without any picture (TNT1) a weapon that HUDModelKeep names goes on showing its last one.
++FSpriteModelFrame * FindHUDModelFrame(class DPSprite * psp);
++extern bool (*HUDModelKeep)(const PClass * weapon);
+ 
+ // Check if circle potentially intersects with node AABB
+ inline bool CheckBBoxCircle(float *bbox, float x, float y, float radiusSquared)
+diff --git a/src/rendering/gl/stereo3d/body_bones.h b/src/rendering/gl/stereo3d/body_bones.h
+index 70a3fe0..838c12a 100644
+--- a/src/rendering/gl/stereo3d/body_bones.h
++++ b/src/rendering/gl/stereo3d/body_bones.h
+@@ -99,6 +99,11 @@ inline Basis rot_x(double deg)      // a turn about the frame's own x
+ 	const double a = deg * brg::kPi / 180.0, c = std::cos(a), s = std::sin(a);
+ 	Basis m; m.x = vec(1, 0, 0); m.y = vec(0, c, s); m.z = vec(0, -s, c); return m;
+ }
++inline Basis rot_y(double deg)
++{
++	const double a = deg * brg::kPi / 180.0, c = std::cos(a), s = std::sin(a);
++	Basis m; m.x = vec(c, 0, -s); m.y = vec(0, 1, 0); m.z = vec(s, 0, c); return m;
++}
+ inline Basis rot_z(double deg)
+ {
+ 	const double a = deg * brg::kPi / 180.0, c = std::cos(a), s = std::sin(a);
+@@ -197,6 +202,8 @@ struct Extra
+ 	bool hand_valid[2] = { false, false };
+ 	double hand_pitch = 0.0;            // the hand tipped about the controller's own x, degrees: how the glove sits on the controller
+ 	double curl[2][5][3] = {};          // finger joint curls, degrees, + = closing
++	double spread[2][5][3] = {};        // the same joints sideways (about their own z)...
++	double twist[2][5][3] = {};         // ...and round their own length (y)
+ };
+ 
+ // rig -> body space
+@@ -283,12 +290,12 @@ inline void solve(const Skeleton& s, const brg::Rig& rig, double floor_y, const
+ 		target(ft, M(rig.ankle[side]), s.rest_g[s.bone[ft]]);       // the boot stays flat, facing the body's way
+ 	}
+ 
+-	// fingers: a curl about the bone's own x, on top of its rest turn
+-	std::vector<double> curl(s.count, 0.0);
++	// fingers: spread, twist and curl about the bone's own z, y and x, on top of its rest turn
++	std::vector<double> curl(s.count, 0.0), spread(s.count, 0.0), twist(s.count, 0.0);
+ 	for (int side = 0; side < 2; ++side) for (int fi = 0; fi < 5; ++fi) for (int j = 0; j < 3; ++j)
+ 	{
+ 		const int i = s.finger[side][fi][j];
+-		if (i >= 0) curl[i] = ex.curl[side][fi][j];
++		if (i >= 0) { curl[i] = ex.curl[side][fi][j]; spread[i] = ex.spread[side][fi][j]; twist[i] = ex.twist[side][fi][j]; }
+ 	}
+ 
+ 	// walk the bones in order, parents first, keeping where each one ends up
+@@ -308,9 +315,9 @@ inline void solve(const Skeleton& s, const brg::Rig& rig, double floor_y, const
+ 		else
+ 		{
+ 			Basis local = s.rest_r[i];
+-			if (curl[i] != 0.0)
++			if (curl[i] != 0.0 || spread[i] != 0.0 || twist[i] != 0.0)
+ 			{
+-				local = mul(local, rot_x(curl[i]));
++				local = mul(local, mul(mul(rot_z(spread[i]), rot_y(twist[i])), rot_x(curl[i])));
+ 				out[i].set_q = true; out[i].q = to_quat(local);
+ 			}
+ 			pg[i] = mul(par_g, local);
+diff --git a/src/rendering/gl/stereo3d/body_rig.h b/src/rendering/gl/stereo3d/body_rig.h
+index a8dd1e4..d4b330e 100644
+--- a/src/rendering/gl/stereo3d/body_rig.h
++++ b/src/rendering/gl/stereo3d/body_rig.h
+@@ -64,7 +64,7 @@ struct Pose { bool valid; Vec pos; Basis b; };
+ inline Basis identity_basis() { Basis b; b.x = vec(1, 0, 0); b.y = vec(0, 1, 0); b.z = vec(0, 0, 1); return b; }
+ inline Vec forward_of(const Basis& b) { return b.z * -1.0; }
+ 
+-struct Hand { bool valid; Vec pos; Basis b; };
++struct Hand { bool valid; Vec pos; Basis b; bool wrist_set = false; Vec wrist = { 0, 0, 0 }; };	// wrist_set: the wrist is given (a hand on a gun, hand_holds.h), and b is the HAND's own frame
+ 
+ struct Input {
+ 	Vec head_pos;       // the HMD's own origin (between the eyes, in front of the head's centre)
+@@ -270,7 +270,7 @@ inline void update(const Input& in, const Params& p, double dt, State& st, Rig&
+ 		Vec hand_up = up;
+ 		if (h.valid)
+ 		{
+-			out.wrist[side] = h.pos + h.b.z * (p.wrist_back_of_controller * s) - h.b.y * (p.wrist_below_controller * s);
++			out.wrist[side] = h.wrist_set ? h.wrist : h.pos + h.b.z * (p.wrist_back_of_controller * s) - h.b.y * (p.wrist_below_controller * s);
+ 			hand_up = h.b.y;
+ 		}
+ 		else
+diff --git a/src/rendering/gl/stereo3d/evp_zones.h b/src/rendering/gl/stereo3d/evp_zones.h
+index 29fe87f..386bcb0 100644
+--- a/src/rendering/gl/stereo3d/evp_zones.h
++++ b/src/rendering/gl/stereo3d/evp_zones.h
+@@ -20,16 +20,18 @@
+ #include <sstream>
+ #include <string>
+ #include <system_error>
++#include <vector>
+ 
+ namespace evpz
+ {
+-	// ---- a very small reader for the window's json: objects, numbers and texts are kept; the rest is stepped over ----
++	// ---- a very small reader for the window's json: objects, lists, numbers and texts are kept; the rest is stepped over ----
+ 	struct Node
+ 	{
+-		bool isNum = false, isObj = false, isStr = false;
++		bool isNum = false, isObj = false, isStr = false, isList = false;
+ 		double num = 0;
+ 		std::string str;
+ 		std::map<std::string, std::unique_ptr<Node>> kids;
++		std::vector<std::unique_ptr<Node>> list;
+ 		const Node* Kid(const std::string& k) const
+ 		{
+ 			auto it = kids.find(k);
+@@ -71,12 +73,13 @@ namespace evpz
+ 			}
+ 			else if (c == '[')
+ 			{
++				n->isList = true;
+ 				at++;
+ 				Space();
+ 				if (at < s.size() && s[at] == ']') { at++; return n; }
+ 				while (ok)
+ 				{
+-					Value(depth + 1);
++					n->list.push_back(Value(depth + 1));
+ 					Space();
+ 					if (at < s.size() && s[at] == ',') { at++; continue; }
+ 					if (at < s.size() && s[at] == ']') { at++; break; }
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
+index 41d1d8c..ad27a62 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.cpp
++++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
+@@ -57,6 +57,7 @@
+ #include "i_time.h"
+ #include "evp_link.h"		// the link to the Enhanced VR Presence window: its state file and the fly camera
+ #include "evp_zones.h"		// its zone files, the body's turn, in a zone or not
++#include "hand_holds.h"		// where the hands sit on the weapon, and how their fingers bend
+ #include "p_effect.h"		// the zone spheres are drawn with the map's own particles
+ #include <map>
+ #include <vector>
+@@ -120,6 +121,9 @@ CVAR(Float, vr_body_preview, 0.f, 0)											// > 0: draw the body this many m
+ CVAR(Float, vr_body_preview_angle, 180.f, 0)									// how far the preview body is turned: 180 faces you, 90 shows its side
+ // The body as ONE model with bones (BodyPart 11, body_bones.h):
+ CVAR(Float, vr_body_hand_pitch, 0.f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)		// the hand tipped about the controller's own x, degrees: how the glove sits on the controller
++CVAR(Bool, vr_body_holds, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// the hands sit on the weapon where HANDHOLD.json says (hand_holds.h); off = at the bare controllers
++CVAR(Bool, vr_keep_weapon, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// a weapon the file marks "keep" stays in the hand on frames the game leaves empty
++CVAR(Float, vr_test_zoom, 1.f, 0)											// testing: the headset picture enlarged round its middle (1 = as it is)
+ CVAR(Bool, vr_body_fingers, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// fingers close with the grip, the index finger with the trigger
+ // How fast the measured walking speed follows the player (per second); it smooths the frame-to-frame steps of a
+ // tic-rate position. A teleport or a level change reads faster than this and is ignored.
+@@ -862,6 +866,14 @@ namespace s3d
+ 	{
+ 		// Ignore those arguments and get the projection from the SDK
+ 		// VSMatrix vs1 = ShiftedEyePose::GetProjection(fov, aspectRatio, fovRatio);
++		if (vr_test_zoom > 1.f)
++		{
++			VSMatrix z;
++			z.loadIdentity();
++			z.scale(vr_test_zoom, vr_test_zoom, 1.f);
++			z.multMatrix(projectionMatrix);
++			return z;
++		}
+ 		return projectionMatrix;
+ 	}
+ 
+@@ -1051,6 +1063,8 @@ namespace s3d
+ 		}
+ 	}
+ 
++	static bool KeepWeaponInHand(const PClass* cls);
++
+ 	OpenVRMode::OpenVRMode(OpenVREyePose eyes[2])
+ 		: VRMode(2, 1.f, 1.f, 1.f, eyes)
+ 		, vrSystem(nullptr)
+@@ -1063,6 +1077,7 @@ namespace s3d
+ 	{
+ 		//eye_ptrs.Push(&leftEyeView); // initially default behavior to Mono non-stereo rendering
+ 
++		HUDModelKeep = KeepWeaponInHand;
+ 		leftEyeView = &eyes[0];
+ 		rightEyeView = &eyes[1];
+ 		mEyes[0] = &eyes[0];
+@@ -1245,7 +1260,7 @@ namespace s3d
+ 	//
+ 	// Anything missing at all means "return false", and the caller falls back to the one-handed
+ 	// transform, so the worst case here is exactly the behaviour the engine had before.
+-	bool OpenVRMode::TwoHandedWeaponTransform(VSMatrix* out) const
++	bool OpenVRMode::TwoHandedRoomPose(HmdMatrix34_t& pose) const
+ 	{
+ 		const int rearHand = openvr_rightHanded ? 1 : 0;
+ 		const int frontHand = openvr_rightHanded ? 0 : 1;
+@@ -1262,7 +1277,6 @@ namespace s3d
+ 
+ 		thp::Result r;
+ 		r.used = false;
+-		HmdMatrix34_t pose;
+ 
+ 		if (refused == nullptr)
+ 		{
+@@ -1318,10 +1332,13 @@ namespace s3d
+ 			}
+ 		}
+ 
+-		if (refused != nullptr || !r.used)
+-			return false;
++		return refused == nullptr && r.used;
++	}
+ 
+-		if (!GetPoseTransform(pose, out))
++	bool OpenVRMode::TwoHandedWeaponTransform(VSMatrix* out) const
++	{
++		HmdMatrix34_t pose;
++		if (!TwoHandedRoomPose(pose) || !GetPoseTransform(pose, out))
+ 			return false;
+ 		if (!openvr_rightHanded)
+ 			out->scale(-1.0f, 1.0f, 1.0f);
+@@ -1348,6 +1365,167 @@ namespace s3d
+ 		return b;
+ 	}
+ 
++	// ---- the hands on the weapon (hand_holds.h) ----
++	static hho::Book& HoldBook()
++	{
++		static hho::Book book;
++		static bool read = false;
++		if (!read)
++		{
++			read = true;
++			int lump, last = 0;
++			while ((lump = fileSystem.FindLump("HANDHOLD", &last)) != -1)
++			{
++				auto data = fileSystem.ReadFile(lump);
++				const int guns = book.Add(std::string(data.string(), data.size()));
++				if (guns < 0) Printf("Hands: %s cannot be read\n", fileSystem.GetFileFullName(lump));
++				else Printf("Hands: holds for %d weapons read, the empty hand %s\n", guns, book.hasFree ? "too" : "NOT");
++			}
++		}
++		return book;
++	}
++
++	// F-570: some weapons have moments without a picture inside a reload, which empties the hand in VR.
++	static bool KeepWeaponInHand(const PClass* cls)
++	{
++		if (!vr_keep_weapon || cls == nullptr) return false;
++		const hho::Gun* g = HoldBook().Find(cls->TypeName.GetChars());
++		return g != nullptr && g->keep;
++	}
++
++	// The weapon's own frame in the room, as it is drawn this frame: x right, y up, z back (hand_holds.h).
++	bool OpenVRMode::WeaponRoomFrame(brg::Basis& b, brg::Vec& p) const
++	{
++		HmdMatrix34_t pose;
++		if (vr_two_handed_draw && TwoHandedRoomPose(pose))
++		{
++			b = basisFromPose(pose);
++			p = brg::vec(pose.m[0][3], pose.m[1][3], pose.m[2][3]);
++			return true;
++		}
++		const int hand = openvr_rightHanded ? 1 : 0;
++		if (!controllers[hand].active) return false;
++		const HmdMatrix34_t& m = (WeaponHandHeld() ? controllers[hand].heldPose : controllers[hand].pose).mDeviceToAbsoluteTracking;
++		b = hho::tilted(basisFromPose(m), openvr_weaponRotate);
++		p = brg::vec(m.m[0][3], m.m[1][3], m.m[2][3]);
++		return true;
++	}
++
++	// Where the off hand's controller is when that hand, as it is drawn empty, would sit on the weapon: the weapon's grip zone.
++	static bool GripZoneFromHold(const char* weapon, evpz::Zone& z)
++	{
++		const hho::Book& book = HoldBook();
++		const hho::Gun* g = vr_body_holds && book.hasFree ? book.Find(weapon) : nullptr;
++		if (g == nullptr || !g->l.ok) return false;
++		const brg::Vec p = g->l.at.p - hho::mirrored(book.free).p;
++		z.x = -p.x; z.y = p.y; z.z = -p.z;		// the window's axes: +x left, z forward
++		return true;
++	}
++
++	// Both hands for this frame: the weapon hand on the weapon, the off hand on it while it holds, else in its own place.
++	// Gives the rig the wrists and the hands' frames, and the fingers' bends. False = no file: the hands stay at the controllers.
++	bool OpenVRMode::HandsOnWeapon(brg::Input& in, double dt) const
++	{
++		const hho::Book& book = HoldBook();
++		if (!vr_body_holds || !book.hasFree) return false;
++		const int gunHand = openvr_rightHanded ? 1 : 0, offHand = 1 - gunHand;
++		auto player = (r_viewpoint.camera != nullptr) ? r_viewpoint.camera->player : nullptr;
++
++		const hho::Gun* gun = nullptr;
++		static const hho::Gun* gunWas = nullptr;
++		static std::string frameWas;
++		static hho::Mover onGun[2];			// [the weapon hand], [the off hand], in the weapon's frame
++		static double holds[2] = { 0, 0 };	// 0 = the hand's own place, 1 = on the weapon
++		std::string frame = frameWas;
++		double stateSec = 0;
++		if (player != nullptr && player->ReadyWeapon != nullptr)
++		{
++			gun = book.Find(player->ReadyWeapon->GetClass()->TypeName.GetChars());
++			DPSprite* psp = player->FindPSprite(PSP_WEAPON);
++			if (psp != nullptr && psp->GetState() != nullptr)
++			{
++				const char* spr = sprites[psp->GetSprite()].name;
++				if (strncmp(spr, "TNT1", 4) != 0) frame = std::string(spr, 4) + (char)('A' + psp->GetFrame());
++				stateSec = psp->GetState()->GetTics() / (double)TICRATE;
++			}
++		}
++		if (gun != gunWas) { onGun[0].Forget(); onGun[1].Forget(); }
++		const bool anew = frame != frameWas;
++		gunWas = gun; frameWas = frame;
++
++		brg::Basis gunB; brg::Vec gunP;
++		const bool haveGun = gun != nullptr && WeaponRoomFrame(gunB, gunP);
++		for (int k = 0; k < 2; ++k)
++		{
++			const int h = k == 0 ? gunHand : offHand;
++			const bool left = h == 0;
++			if (!in.hand[h].valid) { holds[k] = 0; continue; }
++
++			// the hand by itself: a gun-holding hand's place in its own controller's frame, so it does not jump when it lets go
++			const hho::Place own = left ? hho::mirrored(book.free) : book.free;
++			hho::Place at = hho::in_frame(hho::tilted(in.hand[h].b, openvr_weaponRotate), in.hand[h].pos, own);
++			const VRControllerState_t& st = controllers[h].lastState;
++			double trig = st.rAxis[1].x, grip = st.rAxis[2].x;
++			if (st.ulButtonPressed & ButtonMaskFromId(openvr::vr::k_EButton_Grip)) grip = 1;
++			trig = trig < 0 ? 0 : trig > 1 ? 1 : trig; grip = grip < 0 ? 0 : grip > 1 ? 1 : grip;
++			if (!vr_body_fingers) trig = grip = 0;
++			if (k == 0 && gun == nullptr && player != nullptr && player->ReadyWeapon != nullptr) grip = 1;		// something without a hold of its own is in it
++			hho::Bends bends;
++			for (int f = 0; f < 5; ++f)
++			{
++				const double shut = f == 0 ? (trig > grip ? trig : grip) : f == 1 ? (trig > grip * 0.3 ? trig : grip * 0.3) : grip;
++				for (int j = 0; j < 3; ++j) for (int a = 0; a < 3; ++a)
++					bends.a[f][j][a] = book.freeOpen.a[f][j][a] + (book.freeShut.a[f][j][a] - book.freeOpen.a[f][j][a]) * shut;
++			}
++
++			const hho::Want want = haveGun ? hho::wanted(*gun, k == 1, frame) : hho::Want();
++			const bool holding = want.ok && (k == 0 || !vr_grip_hold || !evpGripRuns || evpGripHeld);
++			const double was = holds[k];
++			holds[k] += (holding ? 1 : -1) * dt / hho::kLetGoSec;
++			if (holds[k] < 0) holds[k] = 0;
++			if (holds[k] > 1) holds[k] = 1;
++			if (k == 0) holds[k] = want.ok ? 1 : 0;				// the weapon hand is simply on it
++			if (want.ok)
++			{
++				if (was <= 0 && holds[k] > 0) onGun[k].Forget();	// taking hold: straight to where the hold is now
++				onGun[k].Go(want, anew, stateSec, dt);
++			}
++			if (want.ok && holds[k] > 0)
++			{
++				hho::Place g = onGun[k].now;
++				hho::Bends b = onGun[k].b;
++				if (k == 0) { b.a[1][1][0] += 16 * trig; b.a[1][2][0] += 10 * trig; }		// the trigger finger pulls
++				if (!openvr_rightHanded) { g = hho::mirrored(g); b = hho::mirrored(b); }		// the weapon is drawn mirrored too
++				const double t = hho::ease(holds[k]);
++				at = hho::blend(at, hho::in_frame(gunB, gunP, g), t);
++				if (left) bends = hho::mirrored(bends);
++				bends = hho::blend(bends, b, t);
++			}
++			else if (left) bends = hho::mirrored(bends);
++
++			in.hand[h].wrist_set = true;
++			in.hand[h].wrist = at.p;
++			in.hand[h].b = bbn::to_basis(at.q);
++			for (int f = 0; f < 5; ++f) for (int j = 0; j < 3; ++j)
++			{
++				bodyExtra.curl[h][f][j] = bends.a[f][j][0];
++				bodyExtra.spread[h][f][j] = bends.a[f][j][1];
++				bodyExtra.twist[h][f][j] = bends.a[f][j][2];
++			}
++		}
++		if (vr_body_debug)
++		{
++			static int log = 0;
++			if (++log >= 30)
++			{
++				log = 0;
++				Printf("hands: %s picture %s, off hand on it %.2f, wrists L (%.3f %.3f %.3f) R (%.3f %.3f %.3f)\n", gun != nullptr ? "a weapon with holds," : "no holds,", frame.c_str(), holds[1],
++					in.hand[0].wrist.x, in.hand[0].wrist.y, in.hand[0].wrist.z, in.hand[1].wrist.x, in.hand[1].wrist.y, in.hand[1].wrist.z);
++			}
++		}
++		return true;
++	}
++
+ 	void OpenVRMode::UpdateBodyRig(const HmdMatrix34_t& hmdPose) const
+ 	{
+ 		if (!vr_body)
+@@ -1415,17 +1593,21 @@ namespace s3d
+ 		p.stride = vr_body_stride > 0.1f ? vr_body_stride : 0.1f;
+ 		p.step_height = vr_body_step_height;
+ 
++		for (int h = 0; h < 2; ++h) for (int f = 0; f < 5; ++f) for (int j = 0; j < 3; ++j) bodyExtra.spread[h][f][j] = bodyExtra.twist[h][f][j] = 0;
++		const bool handsPlaced = HandsOnWeapon(in, dt);
++
+ 		brg::update(in, p, dt, bodyState, bodyRig);
+ 
+ 		// What the bones of a whole-body model need beside the joints (body_bones.h): each controller's own frame for
+ 		// the hand, how far the head is turned from the chest for the neck, and how far the fingers are closed.
+ 		bodyFloorY = in.floor_y;
+ 		bodyExtra.head_yaw_rel = brg::wrap_deg(brg::yaw_of(brg::horizontal(brg::forward_of(in.head))) - bodyRig.body_yaw);
+-		bodyExtra.hand_pitch = vr_body_hand_pitch;
++		bodyExtra.hand_pitch = handsPlaced ? 0.0 : (double)vr_body_hand_pitch;
+ 		for (int h = 0; h < 2; ++h)
+ 		{
+ 			bodyExtra.hand[h] = in.hand[h].b;
+ 			bodyExtra.hand_valid[h] = in.hand[h].valid;
++			if (handsPlaced) continue;			// the fingers are given too (HandsOnWeapon)
+ 			// Fingers, until pose files drive them: relaxed when nothing is pressed, the index finger closing with the
+ 			// trigger, the other three with the grip, the thumb with either. Degrees per joint, + = closing.
+ 			double trig = 0, grip = 0;
+@@ -2291,6 +2473,7 @@ namespace s3d
+ 					const unsigned gunNo = evp::GunNumber(player->ReadyWeapon->GetClass()->TypeName.GetChars());
+ 					evpz::Zone builtIn;
+ 					builtIn.x = 0; builtIn.y = vr_grip_zone_up; builtIn.z = vr_grip_zone_fwd; builtIn.r = vr_grip_zone_size;
++					GripZoneFromHold(player->ReadyWeapon->GetClass()->TypeName.GetChars(), builtIn);
+ 					const evpz::Zone z = evpz::Lookup(windowHere ? zoneFiles.Zones() : nullptr, gunNo, "grip", builtIn);
+ 					// the window's axes (+x left, z forward) into the hand's (x right, z back), tilted as the weapon is, then into the room
+ 					const double a = DEG2RAD((float)openvr_weaponRotate);
+diff --git a/src/rendering/gl/stereo3d/gl_openvr.h b/src/rendering/gl/stereo3d/gl_openvr.h
+index 5985cdd..7c22d65 100644
+--- a/src/rendering/gl/stereo3d/gl_openvr.h
++++ b/src/rendering/gl/stereo3d/gl_openvr.h
+@@ -126,6 +126,9 @@ public:
+ 	virtual bool GetWeaponTransform(VSMatrix* out) const override;
+ 	virtual bool GetWeaponTransformRaw(VSMatrix* out) const override;
+ 	bool TwoHandedWeaponTransform(VSMatrix* out) const;
++	bool TwoHandedRoomPose(openvr::HmdMatrix34_t& pose) const;		// the two-handed weapon's own frame in the room
++	bool WeaponRoomFrame(brg::Basis& b, brg::Vec& p) const;			// the weapon's own frame as drawn, one hand or two
++	bool HandsOnWeapon(brg::Input& in, double dt) const;			// both hands for this frame (hand_holds.h)
+ 	virtual bool GetBodyPartTransform(int part, VSMatrix* out) const override;
+ 	virtual bool WriteBodyBones(AActor* actor, FModel* mdl, int modelIndex) const override;
+ 	virtual bool RenderPlayerSpritesCrossed() const { return true; }
+diff --git a/src/rendering/gl/stereo3d/hand_holds.h b/src/rendering/gl/stereo3d/hand_holds.h
+new file mode 100644
+index 0000000..f1506f9
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/hand_holds.h
+@@ -0,0 +1,236 @@
++// hand_holds.h -- where the player's hands sit on the weapon, and how their fingers bend (2026-12-24, ASH-069).
++//
++// The guns were tuned in the headset to the player's real palm, which sits about 10 cm below the controller's own zero
++// point; so a hand drawn AT the controller floats beside the gun. Here the hand belongs to the GUN: a file says for every
++// weapon where each wrist sits, how the hand is turned and how every finger bends, in the gun's own frame.
++//
++// THE GUN'S FRAME: the weapon hand's controller tilted by openvr_weaponRotate: x right, y up, z back, metres.
++// THE HAND'S FRAME (body_bones.h, rest_hand_frame): the wrist at 0, -z along the fingers, +y the thumb's side,
++//   +x where the LEFT palm faces (the right palm faces -x).
++// A FINGER JOINT: three angles in degrees over its rest turn: curl (about its own x, + = closing), spread (z), twist (y).
++//
++// THE FILE (lump HANDHOLD.json; every one found is read, a later one wins):
++//   { "free":    { "pos": [x,y,z], "rot": [x,y,z], "open": [45], "shut": [45] },        a RIGHT hand holding nothing, in its own
++//                                                                                       controller's frame, tilted like a gun
++//     "classes": { "<weapon class>": "<gun>" },
++//     "guns":    { "<gun>": { "keep": 1,                                                 stays in the hand on frames without a picture
++//                             "r": { "pos", "rot", "bends": [45] }, "l": { ... },
++//                             "bends":  { "<name>": [45] },
++//                             "frames": { "GLKEB": { "r": [6], "l": [6], "lb": "<name>", "snap": 1 } } } } }
++//   rot: degrees, turned about x first, then y, then z. 45 = thumb, index .. little finger, three joints each, curl spread twist.
++//   A frame's "r" / "l" (place, turn) take the place of the gun's own while that picture of the weapon shows: the recoil, and
++//   the left hand's way through a reload. "snap": the hand jumps with the part it carries instead of gliding there.
++//
++// Pure C++17, no engine types; tested on its own by engine/run_hand_holds_test.bat in the Ashes repo.
++#pragma once
++#include "body_bones.h"
++#include "evp_zones.h"
++#include <map>
++#include <string>
++#include <cctype>
++
++namespace hho {
++
++using brg::Vec;
++using brg::Basis;
++using brg::vec;
++using bbn::Quat;
++
++const double kGlideSec = 0.12;		// a hand's way from one place on the gun to the next, unless the weapon's picture lasts longer
++const double kGlideMostSec = 0.30;
++const double kLetGoSec = 0.16;		// from the gun to the player's own hand, and back
++
++struct Bends { double a[5][3][3] = {}; };		// [finger, 0 = thumb][joint][curl, spread, twist]
++struct Place { Vec p = { 0, 0, 0 }; Quat q = { 0, 0, 0, 1 }; };
++struct Hold { bool ok = false; Place at; Bends bends; };
++
++inline Quat turn_of(double rx, double ry, double rz)		// Rz * Ry * Rx, degrees
++{
++	return bbn::to_quat(bbn::mul(bbn::rot_z(rz), bbn::mul(bbn::rot_y(ry), bbn::rot_x(rx))));
++}
++
++inline Quat blend(const Quat& a, Quat b, double t)
++{
++	double d = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
++	if (d < 0) { b.x = -b.x; b.y = -b.y; b.z = -b.z; b.w = -b.w; d = -d; }
++	double ka = 1 - t, kb = t;
++	if (d < 0.9995) { const double w = std::acos(d), s = std::sin(w); ka = std::sin((1 - t) * w) / s; kb = std::sin(t * w) / s; }
++	Quat q = { a.x * ka + b.x * kb, a.y * ka + b.y * kb, a.z * ka + b.z * kb, a.w * ka + b.w * kb };
++	const double n = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
++	if (n > 1e-12) { q.x /= n; q.y /= n; q.z /= n; q.w /= n; }
++	return q;
++}
++inline Place blend(const Place& a, const Place& b, double t) { Place r; r.p = a.p + (b.p - a.p) * t; r.q = blend(a.q, b.q, t); return r; }
++inline Bends blend(const Bends& a, const Bends& b, double t)
++{
++	Bends r;
++	for (int f = 0; f < 5; ++f) for (int j = 0; j < 3; ++j) for (int k = 0; k < 3; ++k) r.a[f][j][k] = a.a[f][j][k] + (b.a[f][j][k] - a.a[f][j][k]) * t;
++	return r;
++}
++inline double ease(double t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
++
++// The same thing in a mirror (left <-> right): a right hand's hold for the left hand, or a whole gun for a left-handed player.
++inline Place mirrored(const Place& s)
++{
++	Place r;
++	r.p = vec(-s.p.x, s.p.y, s.p.z);
++	r.q = { s.q.x, -s.q.y, -s.q.z, s.q.w };		// the hand's own +x is the left palm's side on both hands, so the mirror keeps the frame right-handed
++	return r;
++}
++inline Bends mirrored(Bends b)
++{
++	for (int f = 0; f < 5; ++f) for (int j = 0; j < 3; ++j) { b.a[f][j][1] = -b.a[f][j][1]; b.a[f][j][2] = -b.a[f][j][2]; }
++	return b;
++}
++inline Hold mirrored(Hold h) { h.at = mirrored(h.at); h.bends = mirrored(h.bends); return h; }
++
++struct Key { bool hasR = false, hasL = false, snap = false; Place r, l; std::string lb; };
++
++struct Gun
++{
++	bool keep = false;
++	Hold r, l;
++	std::map<std::string, Bends> bends;
++	std::map<std::string, Key> frames;
++};
++
++inline std::string lower(std::string s) { for (char& c : s) c = (char)std::tolower((unsigned char)c); return s; }
++inline std::string upper(std::string s) { for (char& c : s) c = (char)std::toupper((unsigned char)c); return s; }
++
++class Book
++{
++public:
++	// One file's text added. Returns how many guns it held, -1 = not readable.
++	int Add(const std::string& text)
++	{
++		auto n = evpz::Parse(text);
++		if (!n) return -1;
++		if (const evpz::Node* f = n->Kid("free"))
++		{
++			hasFree = ReadPlace(f, free) && ReadBends(f->Kid("open"), freeOpen) && ReadBends(f->Kid("shut"), freeShut);
++		}
++		if (const evpz::Node* c = n->Kid("classes"))
++			for (const auto& k : c->kids) if (k.second->isStr) classes[lower(k.first)] = k.second->str;
++		int count = 0;
++		if (const evpz::Node* g = n->Kid("guns")) for (const auto& k : g->kids)
++		{
++			Gun gun;
++			const evpz::Node* keep = k.second->Kid("keep");
++			gun.keep = keep && keep->isNum && keep->num != 0;
++			ReadHold(k.second->Kid("r"), gun.r);
++			ReadHold(k.second->Kid("l"), gun.l);
++			if (const evpz::Node* b = k.second->Kid("bends")) for (const auto& e : b->kids) { Bends v; if (ReadBends(e.second.get(), v)) gun.bends[e.first] = v; }
++			if (const evpz::Node* b = k.second->Kid("frames")) for (const auto& e : b->kids)
++			{
++				Key key;
++				key.hasR = ReadSix(e.second->Kid("r"), key.r);
++				key.hasL = ReadSix(e.second->Kid("l"), key.l);
++				const evpz::Node* lb = e.second->Kid("lb"); if (lb && lb->isStr) key.lb = lb->str;
++				const evpz::Node* sn = e.second->Kid("snap"); key.snap = sn && sn->isNum && sn->num != 0;
++				gun.frames[upper(e.first)] = key;
++			}
++			guns[k.first] = gun;
++			count++;
++		}
++		return count;
++	}
++	const Gun* Find(const std::string& cls) const
++	{
++		auto c = classes.find(lower(cls));
++		if (c == classes.end()) return nullptr;
++		auto g = guns.find(c->second);
++		return g == guns.end() ? nullptr : &g->second;
++	}
++	bool hasFree = false;
++	Place free;
++	Bends freeOpen, freeShut;
++	size_t Guns() const { return guns.size(); }
++
++	static bool Numbers(const evpz::Node* n, size_t count, double* out)
++	{
++		if (n == nullptr || !n->isList || n->list.size() != count) return false;
++		for (size_t i = 0; i < count; ++i) { if (!n->list[i]->isNum) return false; out[i] = n->list[i]->num; }
++		return true;
++	}
++	static bool ReadSix(const evpz::Node* n, Place& out)
++	{
++		double v[6];
++		if (!Numbers(n, 6, v)) return false;
++		out.p = vec(v[0], v[1], v[2]); out.q = turn_of(v[3], v[4], v[5]);
++		return true;
++	}
++	static bool ReadPlace(const evpz::Node* n, Place& out)
++	{
++		double p[3], r[3];
++		if (n == nullptr || !Numbers(n->Kid("pos"), 3, p) || !Numbers(n->Kid("rot"), 3, r)) return false;
++		out.p = vec(p[0], p[1], p[2]); out.q = turn_of(r[0], r[1], r[2]);
++		return true;
++	}
++	static bool ReadBends(const evpz::Node* n, Bends& out)
++	{
++		double v[45];
++		if (!Numbers(n, 45, v)) return false;
++		for (int i = 0; i < 45; ++i) out.a[i / 9][(i / 3) % 3][i % 3] = v[i];
++		return true;
++	}
++	static void ReadHold(const evpz::Node* n, Hold& out) { out.ok = n != nullptr && ReadPlace(n, out.at) && ReadBends(n->Kid("bends"), out.bends); }
++
++private:
++	std::map<std::string, std::string> classes;
++	std::map<std::string, Gun> guns;
++};
++
++// What a hand on the gun should be while the weapon shows picture `frame` ("GLKEB"): the frame's own, or the gun's.
++struct Want { bool ok = false, snap = false; Place at; Bends bends; };
++inline Want wanted(const Gun& g, bool left, const std::string& frame)
++{
++	Want w;
++	const Hold& h = left ? g.l : g.r;
++	w.ok = h.ok; w.at = h.at; w.bends = h.bends;
++	auto k = g.frames.find(upper(frame));
++	if (!w.ok || k == g.frames.end()) return w;
++	const Key& key = k->second;
++	if (left ? key.hasL : key.hasR) w.at = left ? key.l : key.r;
++	w.snap = key.snap;
++	if (left && !key.lb.empty()) { auto b = g.bends.find(key.lb); if (b != g.bends.end()) w.bends = b->second; }
++	return w;
++}
++
++// One hand on the gun, moving between those: glides over `sec` seconds, or jumps ("snap", or the first time on this gun).
++class Mover
++{
++public:
++	void Forget() { have = false; }
++	void Go(const Want& w, bool anew, double sec, double dt)
++	{
++		if (!have) { now = from = to = w.at; b = bFrom = bTo = w.bends; have = true; at = len = 1; return; }
++		if (anew)
++		{
++			from = now; bFrom = b; to = w.at; bTo = w.bends; at = 0;
++			len = sec < kGlideSec ? kGlideSec : sec > kGlideMostSec ? kGlideMostSec : sec;
++			if (w.snap) { from = to; len = kGlideSec; }				// the place jumps with the part, the fingers still close smoothly
++		}
++		at += dt;
++		const double t = ease(at / len);
++		now = blend(from, to, t);
++		b = blend(bFrom, bTo, t);
++	}
++	Place now; Bends b;
++private:
++	bool have = false;
++	Place from, to; Bends bFrom, bTo;
++	double at = 1, len = 1;
++};
++
++// A place in a frame (the gun, the controller) into the room.
++inline Place in_frame(const Basis& b, const Vec& origin, const Place& p)
++{
++	Place r;
++	r.p = origin + bbn::apply(b, p.p);
++	r.q = bbn::to_quat(bbn::mul(b, bbn::to_basis(p.q)));
++	return r;
++}
++// The controller's frame tilted about its own x: the gun's frame when one hand holds it.
++inline Basis tilted(const Basis& controller, double deg) { return bbn::mul(controller, bbn::rot_x(deg)); }
++
++} // namespace hho
+diff --git a/src/rendering/hwrenderer/scene/hw_weapon.cpp b/src/rendering/hwrenderer/scene/hw_weapon.cpp
+index b5a8d30..0a563d6 100644
+--- a/src/rendering/hwrenderer/scene/hw_weapon.cpp
++++ b/src/rendering/hwrenderer/scene/hw_weapon.cpp
+@@ -879,7 +879,7 @@ void HWDrawInfo::PreparePlayerSprites2D(sector_t * viewsector, area_t in_area)
+ 	{
+ 		if (!psp->GetState()) continue;
+ 		
+-		FSpriteModelFrame *smf = FindModelFrame(psp->Caller, psp->GetSprite(), psp->GetFrame(), false);
++		FSpriteModelFrame *smf = FindHUDModelFrame(psp);
+ 
+ 		// This is an 'either-or' proposition. This maybe needs some work to allow overlays with weapon models but as originally implemented this just won't work.
+ 		if (smf) continue;
+@@ -964,7 +964,7 @@ void HWDrawInfo::PreparePlayerSprites3D(sector_t * viewsector, area_t in_area)
+ 	for (DPSprite *psp = player->psprites; psp != nullptr && psp->GetID() < PSP_TARGETCENTER; psp = psp->GetNext())
+ 	{
+ 		if (!psp->GetState()) continue;
+-		FSpriteModelFrame *smf = FindModelFrame(psp->Caller, psp->GetSprite(), psp->GetFrame(), false);
++		FSpriteModelFrame *smf = FindHUDModelFrame(psp);
+ 
+ 		// This is an 'either-or' proposition. This maybe needs some work to allow overlays with weapon models but as originally implemented this just won't work.
+ 		if (!smf) continue;

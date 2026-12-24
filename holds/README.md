@@ -41,3 +41,12 @@ What had to be learned:
 - A finger that starts inside the gun must be opened first, or it stays straight.
 
 Still rough: right thumb and trigger finger on the battle rifle (20 mm off the trigger), and the jackhammer's right-hand fingers.
+
+## Into the engine
+
+`build_holds.py <out.pk3>` writes `HANDHOLD.json`, read by the engine's `hand_holds.h` (`engine/`, its own test beside it; patch
+`gzdoomvr-hand-holds.patch`). `parts.py` reads how each part of a gun moves in every picture of the weapon straight from the packed
+model, so both hands go along with the recoil and the left one with the pump, and cannot drift off the part they are on.
+Weapons marked `keep` in `specs.py` stay in the hand on the pictures the game leaves empty inside a reload (F-570).
+
+State 2026-12-24: compiles, 21 of 21 checks pass; NOT yet seen in the game. Next: the left hand's way through each reload.

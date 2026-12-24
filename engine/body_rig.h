@@ -64,7 +64,7 @@ struct Pose { bool valid; Vec pos; Basis b; };
 inline Basis identity_basis() { Basis b; b.x = vec(1, 0, 0); b.y = vec(0, 1, 0); b.z = vec(0, 0, 1); return b; }
 inline Vec forward_of(const Basis& b) { return b.z * -1.0; }
 
-struct Hand { bool valid; Vec pos; Basis b; };
+struct Hand { bool valid; Vec pos; Basis b; bool wrist_set = false; Vec wrist = { 0, 0, 0 }; };	// wrist_set: the wrist is given (a hand on a gun, hand_holds.h), and b is the HAND's own frame
 
 struct Input {
 	Vec head_pos;       // the HMD's own origin (between the eyes, in front of the head's centre)
@@ -270,7 +270,7 @@ inline void update(const Input& in, const Params& p, double dt, State& st, Rig& 
 		Vec hand_up = up;
 		if (h.valid)
 		{
-			out.wrist[side] = h.pos + h.b.z * (p.wrist_back_of_controller * s) - h.b.y * (p.wrist_below_controller * s);
+			out.wrist[side] = h.wrist_set ? h.wrist : h.pos + h.b.z * (p.wrist_back_of_controller * s) - h.b.y * (p.wrist_below_controller * s);
 			hand_up = h.b.y;
 		}
 		else

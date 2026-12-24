@@ -20,16 +20,18 @@
 #include <sstream>
 #include <string>
 #include <system_error>
+#include <vector>
 
 namespace evpz
 {
-	// ---- a very small reader for the window's json: objects, numbers and texts are kept; the rest is stepped over ----
+	// ---- a very small reader for the window's json: objects, lists, numbers and texts are kept; the rest is stepped over ----
 	struct Node
 	{
-		bool isNum = false, isObj = false, isStr = false;
+		bool isNum = false, isObj = false, isStr = false, isList = false;
 		double num = 0;
 		std::string str;
 		std::map<std::string, std::unique_ptr<Node>> kids;
+		std::vector<std::unique_ptr<Node>> list;
 		const Node* Kid(const std::string& k) const
 		{
 			auto it = kids.find(k);
@@ -71,12 +73,13 @@ namespace evpz
 			}
 			else if (c == '[')
 			{
+				n->isList = true;
 				at++;
 				Space();
 				if (at < s.size() && s[at] == ']') { at++; return n; }
 				while (ok)
 				{
-					Value(depth + 1);
+					n->list.push_back(Value(depth + 1));
 					Space();
 					if (at < s.size() && s[at] == ',') { at++; continue; }
 					if (at < s.size() && s[at] == ']') { at++; break; }

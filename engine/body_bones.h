@@ -99,6 +99,11 @@ inline Basis rot_x(double deg)      // a turn about the frame's own x
 	const double a = deg * brg::kPi / 180.0, c = std::cos(a), s = std::sin(a);
 	Basis m; m.x = vec(1, 0, 0); m.y = vec(0, c, s); m.z = vec(0, -s, c); return m;
 }
+inline Basis rot_y(double deg)
+{
+	const double a = deg * brg::kPi / 180.0, c = std::cos(a), s = std::sin(a);
+	Basis m; m.x = vec(c, 0, -s); m.y = vec(0, 1, 0); m.z = vec(s, 0, c); return m;
+}
 inline Basis rot_z(double deg)
 {
 	const double a = deg * brg::kPi / 180.0, c = std::cos(a), s = std::sin(a);
@@ -197,6 +202,8 @@ struct Extra
 	bool hand_valid[2] = { false, false };
 	double hand_pitch = 0.0;            // the hand tipped about the controller's own x, degrees: how the glove sits on the controller
 	double curl[2][5][3] = {};          // finger joint curls, degrees, + = closing
+	double spread[2][5][3] = {};        // the same joints sideways (about their own z)...
+	double twist[2][5][3] = {};         // ...and round their own length (y)
 };
 
 // rig -> body space
@@ -283,12 +290,12 @@ inline void solve(const Skeleton& s, const brg::Rig& rig, double floor_y, const 
 		target(ft, M(rig.ankle[side]), s.rest_g[s.bone[ft]]);       // the boot stays flat, facing the body's way
 	}
 
-	// fingers: a curl about the bone's own x, on top of its rest turn
-	std::vector<double> curl(s.count, 0.0);
+	// fingers: spread, twist and curl about the bone's own z, y and x, on top of its rest turn
+	std::vector<double> curl(s.count, 0.0), spread(s.count, 0.0), twist(s.count, 0.0);
 	for (int side = 0; side < 2; ++side) for (int fi = 0; fi < 5; ++fi) for (int j = 0; j < 3; ++j)
 	{
 		const int i = s.finger[side][fi][j];
-		if (i >= 0) curl[i] = ex.curl[side][fi][j];
+		if (i >= 0) { curl[i] = ex.curl[side][fi][j]; spread[i] = ex.spread[side][fi][j]; twist[i] = ex.twist[side][fi][j]; }
 	}
 
 	// walk the bones in order, parents first, keeping where each one ends up
@@ -308,9 +315,9 @@ inline void solve(const Skeleton& s, const brg::Rig& rig, double floor_y, const 
 		else
 		{
 			Basis local = s.rest_r[i];
-			if (curl[i] != 0.0)
+			if (curl[i] != 0.0 || spread[i] != 0.0 || twist[i] != 0.0)
 			{
-				local = mul(local, rot_x(curl[i]));
+				local = mul(local, mul(mul(rot_z(spread[i]), rot_y(twist[i])), rot_x(curl[i])));
 				out[i].set_q = true; out[i].q = to_quat(local);
 			}
 			pg[i] = mul(par_g, local);
