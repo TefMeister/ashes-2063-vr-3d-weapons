@@ -17,7 +17,7 @@ bends. The final finger poses are Tefa's, made in the Enhanced VR Presence windo
 The weapon hand's controller tilted by `openvr_weaponRotate` (-40 degrees): x right, y up, z **back**, metres, the controller at 0.
 From an MD3's raw numbers (X, Y, Z) and its MODELDEF Offset/Scale:
 
-    x = 0.01 * (xoff + xs*Y)        y = 0.01 * (5 + yoff + zs*Z)        z = 0.01 * (30 + zoff - ys*X)
+    x = 0.01 * (xoff + xs*Y)        y = 0.01 * (5 + zoff + zs*Z)        z = 0.01 * (30 + yoff - ys*X)
 
 The middle of every gun's grip is the model's own point (20, 0, -16).
 
