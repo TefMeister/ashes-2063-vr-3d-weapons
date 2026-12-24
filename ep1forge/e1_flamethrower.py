@@ -21,6 +21,7 @@ OLD_GAUGE = (32, 60.5, -4, 17, -44.8, -16)
 TRIGGER = (40.5, 48.6, -3, 3, -84, -70.5)
 GRIP = (10.5, 40, -105.8, -67)
 WHEEL = (105, 133, 14.6, -72, -43)                  # x0, x1, farther out than y, z0, z1
+WHEEL_AT, WHEEL_TURN = (119.2, 17.5, -57.5), 72.0      # its axle; one of its five spokes on
 STEM = (119.2, -57.5, 1.8, 10, 18)                  # x, z, radius, y from, y to
 GAUGE_Y, GAUGE_Z, GAUGE_R, FACE_R = -9.5, -33.5, 9.0, 7.6
 GAUGE_X = (47.0, 48.0, 52.5)                        # the rim's front edge, the face, the back
@@ -37,7 +38,7 @@ SCALE = ((150, 232, (52, 104, 48)), (75, 150, (176, 150, 40)), (-52, 75, (150, 3
 NEEDLE_AT = 38                                      # degrees: 0 = the player's right, 90 = up
 
 CLASSES = {"ep1": ("MBlaster.txt", ["NapalmGun"])}
-RIG = Rig(trigger="trigger", trigger_back=1.5, kick=0.3)
+RIG = Rig(open_hinge={"valve": (WHEEL_TURN, WHEEL_AT, 0)}, trigger="trigger", trigger_back=1.5, kick=0.3)
 
 
 def tint(x, y, z, rgb):
@@ -94,6 +95,7 @@ def brass(x, y, z):
 
 def build():
     g, m = load(NAME, "flamethrower", LENGTH_M, tint=tint)
+    set_part(m, lambda x, y, z: y >= WHEEL[2] and math.hypot(x - WHEEL_AT[0], z - WHEEL_AT[2]) < 15.0, "valve")
     x0, x1, y0, y1, z0, z1 = OLD_GAUGE
     m.box(x0, x1, y0, y1, z0, z1, None, size=0.25, carve=True)
     front, plane, back = GAUGE_X

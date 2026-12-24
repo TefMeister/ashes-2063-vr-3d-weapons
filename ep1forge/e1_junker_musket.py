@@ -12,6 +12,7 @@ from forge import hash01, mul
 from e1_kit import load, shade
 from m2_anim import Rig
 from m2_kit import bore, cells_in, cut_scratches, dark_silver, darken_box, fill_box, flashes, scuff, set_part
+from meshy_kit import big_shell
 from sharp_kit import noise
 
 NAME = "e1_junker_musket"
@@ -50,7 +51,8 @@ RED, SCOPE, SCOPE_LUM = (88, 26, 30), (33, 34, 38), 46
 CHALK, GLASS = (142, 142, 136), (20, 26, 44)
 
 CLASSES = {"ep1": ("Musket.txt", ["JunkerMusket"])}
-RIG = Rig(cycle={"bolt": STROKE}, cycle_in_reload=True, trigger="trigger", trigger_back=1.5, kick=1.2)
+SLUG = (156.5, -5.7, -54.0, 0.72)                    # the round that lies in the port: its rim, middle, size
+RIG = Rig(rounds={"slug": (0, 0, 0)}, loose=["slug"], cycle={"bolt": STROKE}, cycle_in_reload=True, trigger="trigger", trigger_back=1.5, kick=1.2)
 
 
 def steel(x, y, z, rgb=(118, 118, 124)):
@@ -111,6 +113,8 @@ def build():
     m.box(x0, x1, y0, y1, z0, z1, None, size=1.0, carve=True)
     darken_box(m, (x0 - 1, x1 + 1, y0 + 0.5, y1 + 1, z0 - 1, z1 + 1), 0.55, part="body")
     bore(m, BORE_X0, MUZZLE_X, 0.0, BARREL_Z, BORE_R)
+    big_shell(m, "slug", *SLUG)
+    m.part = "body"
     set_part(m, lambda x, y, z: GRIP[0] <= x < GRIP[1] and GRIP[2] <= z < GRIP[3], "grip")
     cut_scratches(m, 249, CUTS, parts={"body", "grip"})
     flashes(m, MUZZLE_X, BARREL_Z, 0.0, scale=0.9)

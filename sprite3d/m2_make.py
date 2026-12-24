@@ -115,10 +115,12 @@ def job_for(gun, ep):
 
     def pose(spr, L):
         return {p: v for p, v in pose0(spr, L).items() if p in moving}
-    mech = [p for p in moving if p not in rig.flashes]
+    loose = [p for p in moving if p in rig.loose]
+    mech = [p for p in moving if p not in rig.flashes and p not in loose]
     models = {"body": []}
     if mech:
         models["mech"] = mech
+    models.update({p: [p] for p in loose})
     if rig.flashes:
         models["flash"] = list(rig.flashes)
     short = d.NAME[3:]

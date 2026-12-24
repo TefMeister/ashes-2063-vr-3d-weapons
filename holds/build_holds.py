@@ -100,8 +100,8 @@ class Way:
         return pos + np.asarray(shift, float) / 1000, R, key, not glide
 
     def check(self):
-        """The pack against the table: how far each magazine and shell is from where the table has it (mm)."""
-        worst = 0.0
+        """The pack against the table: how far each magazine, shell and round is from where the table has it (mm)."""
+        worst, carried = 0.0, self.table.get("carried", {})
         for pic, st in self.steps.items():
             for part, v in st["parts"].items():
                 if part not in self.m.part or part in ("body", "mech", "flash") or not self.m.gun.index.get((pic[:4], pic[4], self.m.part[part])):
@@ -109,7 +109,14 @@ class Way:
                 r = self.part(part, pic)
                 if (r is None) != (v is None):
                     sys.exit("%s %s: %s is %s in the pack, the table says otherwise: pack the gun again" % (self.name, pic, part, "away" if r is None else "there"))
-                if part in ("mag", "shell") and v is not None:
+                if part in carried and v is not None:              # it lies in another part: that one's own way first
+                    c, h = self.part(carried[part], pic), self.home(part)
+                    (Rh, th, _), (Ch, uh, _) = self.part(part, h), self.part(carried[part], h)
+                    mid = self.m.built(part).mean(0)
+                    in_carrier = Ch.T @ (Rh @ mid + th - uh)
+                    want = c[0] @ in_carrier + c[1] + np.asarray(e1_reloads.shift_of(self.name, part, v), float) / 1000
+                    worst = max(worst, float(np.linalg.norm(r[0] @ mid + r[1] - want)) * 1000)
+                elif part in ("mag", "shell", "slug") and v is not None:
                     home = self.part(part, self.home(part))
                     d = np.linalg.norm((r[1] - home[1]) * 1000 - np.asarray(e1_reloads.shift_of(self.name, part, v), float))
                     worst = max(worst, d)
@@ -118,7 +125,7 @@ class Way:
         return worst
 
     def home(self, part):
-        return next(p for p, st in self.steps.items() if st["parts"].get(part, 1) in (0, (0, (0, 0, 0))) and self.m.gun.index.get((p[:4], p[4], self.m.part[part])))
+        return next(p for p, st in self.steps.items() if st["parts"].get(part, 0 if part in self.table.get("carried", {}) else 1) in (0, (0, (0, 0, 0))) and self.m.gun.index.get((p[:4], p[4], self.m.part[part])))
 
 
 def gun(name):

@@ -4,13 +4,15 @@ Master: 3D try 1, made from a drawing (sawed_off_picture.py), one barrel wide. H
 copied to both sides of the middle, the block and the fore-end are stretched sideways to carry both, the shoulders, the rib and
 the long top lever are built. Measured on grid_views.py, main cubes, 0.48 m: block x 36-61, its walls at y -6 and +6; barrel round
 z -23.6, radius 5.6, x 61-139.9, a plug before it; fore-end x 66-105, z -28..-36.5; triggers x 40-49; guard z -48..-39.
-A break action: on a reload the barrels and the fore-end tip down on a hinge under the breech; two shells sit in them."""
+A break action: on a reload the barrels and the fore-end tip down on a hinge under the breech; a shell sits in each, a part of its
+own since 2026-12-24 (they fly out, new ones go in)."""
 import math
 
+from forge import hash01, mul
 from e1_kit import load, shade
 from m2_anim import Rig
 from m2_kit import bore, cells_in, cut_scratches, dark_silver, fill_box, flashes, scuff, set_part
-from sharp_kit import BRASS, noise
+from sharp_kit import BRASS, HULL, noise
 
 NAME = "e1_sawed_off"
 LENGTH_M = 0.48
@@ -37,7 +39,9 @@ FORE, FORE_LUM = (98, 64, 37), 66
 CHECKER_UNDER, SCREW_OVER, CHECKER_DIM = 47, 85, 0.74                      # darker paint than this is checkering
 
 CLASSES = {"ep1": ("Sawedoff.txt", ["SawedOff"])}
-RIG = Rig(open_hinge={"barrels": (OPEN_DEG, HINGE, 0)}, trigger="trigger", trigger_back=1.0, kick=1.2,
+SHELLS = (("leftshell", BARREL_Y), ("rightshell", -BARREL_Y))
+SHELL_LONG, RIM_R = 20, 4.5                                 # a shell: how long, its rim
+RIG = Rig(rounds={"leftshell": (0, 0, 0), "rightshell": (0, 0, 0)}, loose=["leftshell", "rightshell"], open_hinge={"barrels": (OPEN_DEG, HINGE, 0)}, trigger="trigger", trigger_back=1.0, kick=1.2,
           flashes=["flash_a", "flash_b"])
 
 
@@ -130,12 +134,16 @@ def build():
     g, m = load(NAME, "sawed_off", LENGTH_M, shape=two_barrels)
     fill_box(m, GUARD_PLATE, clean)
     set_part(m, lambda x, y, z: x >= BREECH_X, "barrels")
-    for y in (-BARREL_Y, BARREL_Y):
+    for part, y in SHELLS:
         bore(m, BREECH_X, MUZZLE_X, y, BARREL_Z, BORE_R)
-        # the shell in it: its brass back end, seen when the gun is open
-        m.part = "barrels"
-        m.cyl(BREECH_X, BREECH_X + 2, y, BARREL_Z, BORE_R + 0.2, BRASS, size=0.5)
-        m.cyl(BREECH_X, BREECH_X + 0.5, y, BARREL_Z, 1.0, (92, 90, 88), size=0.5)
+        # the shell in it, a part of its own: brass at the back, seen when the gun is open, then red
+        x = BREECH_X
+        m.cyl(x, x + 1, y, BARREL_Z, RIM_R, None, carve=True, size=0.25, edge=None)
+        m.cyl(x, x + 1, y, BARREL_Z, RIM_R - 0.1, mul(BRASS, 0.85), size=0.25, edge=None, part=part)
+        m.cyl(x, x + 0.5, y, BARREL_Z, 1.0, (92, 90, 88), size=0.25, edge=None, part=part)
+        m.cyl(x + 1, x + 5, y, BARREL_Z, BORE_R - 0.1, BRASS, size=0.5, edge=0.25, part=part)
+        m.cyl(x + 5, x + SHELL_LONG, y, BARREL_Z, BORE_R - 0.15,
+              lambda x, y, z: HULL[0 if hash01(math.floor(x), math.floor(y), math.floor(z), 9) < 0.3 else 1], size=1.0, edge=0.25, part=part)
     m.part = "body"
     # the face behind the barrels was hidden: plain steel with the two firing-pin holes
     for c, v in cells_in(m, (BREECH_X - 1, BREECH_X, -12, 12, -37, -17)):

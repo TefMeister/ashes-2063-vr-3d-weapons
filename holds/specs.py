@@ -105,8 +105,8 @@ EXTRA = {
         "parts": PISTOL_PARTS, "mag": magazine((0, -0.172, -0.071), 0, pic="ING2A"), "push": plate((0, -0.187, -0.071), pic="ING2A"),
         "knob": dict(PISTOL_KNOB, pic="ING2A")},
     "e1_michonne_ultra": {
-        "parts": {"mag": PISTOL_PARTS["mag"]}, "mag": magazine((0, -0.165, -0.065), 0, pic="ING3A"), "push": plate((0, -0.178, -0.065), pic="ING3A"),
-        "knob": dict(PISTOL_KNOB, pic="ING3A", part=None, at=(0, 0.046, -0.055))},
+        "parts": {"mag": PISTOL_PARTS["mag"], "knob": ((-0.012, 0.030, -0.150), (0.012, 0.050, -0.128))}, "mag": magazine((0, -0.165, -0.065), 0, pic="ING3A"), "push": plate((0, -0.178, -0.065), pic="ING3A"),
+        "knob": dict(PISTOL_KNOB, pic="ING3A", at=(0, 0.038, -0.139))},
     "e1_sawed_off": {
         "parts": {"barrels": ((-0.05, -0.08, -0.45), (0.05, 0.03, -0.183))},
         "shells": {"side_": "R", "part": None, "pinch": (0.004, -0.052, -0.190), "rot": [-30, 18, 30], "bends": PINCH}},
@@ -124,6 +124,6 @@ EXTRA = {
         "bolt": {"side_": "R", "part": "bolt", "pic": "MSKTC", "pinch": (0.048, -0.027, -0.245), "rot": [5, 35, 20], "bends": PINCH},
         "port": {"side_": "R", "part": None, "pinch": (0.022, -0.018, -0.272), "rot": [-5, 28, 30], "bends": PINCH}},
     "e1_flamethrower": {
-        "parts": {},
-        "valve": dict(hand({"reach": 0.095, "rolls": (0, 12), "reaches": (0, -0.012)}, (-0.042, 0.0, -0.350), lean=0), side_="L", part=None, pic="NPLMA")},
+        "parts": {"valve": ((-0.075, -0.07, -0.42), (-0.03, 0.05, -0.28))},
+        "valve": dict(hand({"reach": 0.095, "rolls": (0, 12), "reaches": (0, -0.012)}, (-0.055, -0.015, -0.348), lean=0), side_="L", part="valve", pic="NPLMA")},
 }

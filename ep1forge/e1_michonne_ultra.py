@@ -43,7 +43,7 @@ METAL_LUM, BLACK = 68, 0.85               # darker than the dark silver of the o
 SCUFFS, CUTS = 0.05, 24
 
 CLASSES = {"ep1": ("Ingram.txt", ["Ingram3"])}
-RIG = Rig(recoil={"bolt": 10}, mags={"mag": 42}, trigger="trigger", trigger_back=1.2, kick=0.6)
+RIG = Rig(recoil={"bolt": 10, "knob": 10}, mags={"mag": 42}, trigger="trigger", trigger_back=1.2, kick=0.6)
 
 
 def is_mag(x, y, z):
@@ -101,7 +101,7 @@ def build():
     def box_part(box, part):
         a0, a1, b0, b1, c0, c1 = box
         set_part(m, lambda x, y, z: a0 <= x < a1 and b0 <= y < b1 and c0 <= z < c1, part)
-    box_part(KNOB, "bolt")
+    box_part(KNOB, "knob")
     box_part(TRIGGER, "trigger")
     set_part(m, lambda x, y, z: GRIP[0] <= x < GRIP[1] and GRIP[2] <= z < GRIP[3], "grip")
     steel = blocky_steel(4.0)

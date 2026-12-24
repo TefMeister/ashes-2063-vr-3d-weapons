@@ -175,6 +175,9 @@ class Rig:
         self.fire_recoil_frames = kw.get("fire_recoil_frames", 2)
         # steps: {"GLKEH": {part: pose}}: pictures with their own table (ep1forge/e1_reloads.py) go before every rule above
         self.steps = kw.get("steps", {})
+        # loose: parts that get a model of their own, so that two may lie in the same place (a round and its empty case)
+        self.loose = kw.get("loose", [])
+        self.park = kw.get("park", {})                  # {part: cubes along x to bring it back from where it was built}
 
     def parts(self):
         return (list(self.recoil) + list(self.forward) + list(self.cycle) + list(self.cycle_hinge)

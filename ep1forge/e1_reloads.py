@@ -9,7 +9,8 @@ Lengths are millimetres in the gun's own frame as it is held: right, up, back. A
 Parts:  a number      a magazine: how far along its own way out; anything else: its share of the full stroke or swing, 0..1
         (n, (r,u,b))  the same and then that much further (a magazine in the hand)
         None          put away (not drawn)
-        left out      at rest in the gun
+        left out      at rest in the gun (a round or an empty case: not drawn)
+        CARRIED: a part that lies in another one goes along with it, and its shift comes on top
 Hands:  None          on its own hold (on the gun's body, or on RIDES' part)
         "mag@mag"     the hold called mag, going along with the part mag: it JUMPS with the part, as the part does
         "mag@mag~"    the same, but the hand is on its way there: it glides
@@ -70,6 +71,11 @@ def PULL(share, knob):
     return {"knob": share, "bolt": share} if not isinstance(knob(0), tuple) else {"bolt": share}
 
 
+def out(mm):
+    """A shell this far out of the opened sawed-off's barrel, along the barrel (they hang 38 degrees nose down)."""
+    return (0, (0, round(0.616 * mm, 1), round(0.788 * mm, 1)))
+
+
 def pump_gun(s):
     """Shell by shell from below with the right hand; the first one into an empty chamber goes in at the port on the right."""
     return table(
@@ -123,15 +129,18 @@ GUNS = {
         row("GLOK", "S", left="slide@slide", slide=0),
         row("GLOK", "T"))},
     # The cylinder swings out to the left, the empties are pushed out from the front, six new ones go in, and it is closed.
-    "e1_revolver": {"steps": table(
+    "e1_revolver": {"carried": {"rounds": "cylinder", "empties": "cylinder"}, "steps": table(
         row("REVR", "A", left="cyl@cylinder~", cylinder=0),
         row("REVR", "B", left="cyl@cylinder", cylinder=0.5),
         row("REVR", "C", left="cyl@cylinder", cylinder=1),
-        row("REVR", "D", left="eject@cylinder~", cylinder=1),
-        row("REVR", "EFG", left="eject@cylinder~", cylinder=1),
-        row("REVR", "HIJLM", left="hip", cylinder=1),
-        row("REVR", "N", left=("load", (-25, -40, 45)), cylinder=1),
-        row("REVR", "O", left=("load", (0, 0, 22)), cylinder=1),
+        row("REVR", "D", left="eject@cylinder~", cylinder=1, rounds=None, empties=0),
+        row("REVR", "E", left="eject@cylinder~", cylinder=1, rounds=None, empties=(0, (0, 0, 16))),
+        row("REVR", "F", left="eject@cylinder~", cylinder=1, rounds=None, empties=(0, (0, -4, 34))),
+        row("REVR", "G", left="eject@cylinder~", cylinder=1, rounds=None, empties=(0, (0, -45, 58))),
+        row("REVR", "H", left="hip", cylinder=1, rounds=None, empties=(0, (0, -150, 85))),
+        row("REVR", "IJLM", left="hip", cylinder=1, rounds=None),
+        row("REVR", "N", left=("load", (-25, -40, 62)), cylinder=1, rounds=(0, (-25, -40, 62))),
+        row("REVR", "O", left=("load", (0, 0, 40)), cylinder=1, rounds=(0, (0, 0, 40))),
         row("REVR", "P", left="load@cylinder~", cylinder=1),
         row("REVR", "QR", left="cyl@cylinder~", cylinder=1),
         row("REVR", "S", left="cyl@cylinder", cylinder=0.6),
@@ -146,19 +155,33 @@ GUNS = {
         lambda s: "knob@knob")},
     "e1_michonne_ultra": {"way": (0, -1, 0), "steps": machine_pistol(
         ("ING3", "I3E2"), "I3GR", ("C", "D", "E", "F", "GHI", "J", "K", "L", "MNR"), ("OPQ", "STU"),
-        lambda s: ("knob", (0, 0, 16 * s)))},                                    # its knob is one piece with the gun
+        lambda s: "knob@knob")},
     # The left hand stays on the fore-end and tips the barrels; the right one brings two shells.
-    "e1_sawed_off": {"rides": "barrels", "steps": table(
-        row("SAWR", "A", barrels=0),
-        row("SAWR", "B", barrels=0.45),
-        row("SAWR SAWS", "CD", barrels=1),
-        row("SAWR SAWS SAWH", "EFG", barrels=1),
-        row("SAWR SAWH", "H", barrels=1, right="hip"),
-        row("SAWR SAWH", "I", barrels=1, right=("shells", (45, 20, 90))),
-        row("SAWR SAWH", "J", barrels=1, right=("shells", (8, 14, 40))),
-        row("SAWR", "KL", barrels=1, right=("shells", (0, 0, 0))),
-        row("SAWR", "M", barrels=1, right=("shells", (45, -20, 80))),
-        row("SAWR SAWS", "N", barrels=1))},
+    # SAWR = both barrels, SAWS = only the left one has a shell, SAWH = the left one is changed, the right one keeps its own.
+    "e1_sawed_off": {"rides": "barrels", "carried": {"leftshell": "barrels", "rightshell": "barrels"}, "steps": table(
+        row("SAWR", "A", barrels=0, leftshell=0, rightshell=0),
+        row("SAWR", "B", barrels=0.45, leftshell=0, rightshell=0),
+        row("SAWR", "CD", barrels=1, leftshell=0, rightshell=0),
+        row("SAWR", "E", barrels=1, leftshell=out(28), rightshell=out(28)),
+        row("SAWR", "F", barrels=1, leftshell=(0, (50, 95, 85)), rightshell=(0, (75, 70, 95))),
+        row("SAWR", "G", barrels=1, leftshell=(0, (150, 80, 150)), rightshell=(0, (165, 20, 150))),
+        row("SAWR", "H", barrels=1, right="hip"),
+        row("SAWR", "I", barrels=1, right=("shells", (45, 20, 90)), leftshell=(0, (45, 20, 90)), rightshell=(0, (45, 20, 90))),
+        row("SAWR", "J", barrels=1, right=("shells", out(48)[1]), leftshell=out(48), rightshell=out(48)),
+        row("SAWR", "KL", barrels=1, right=("shells", (0, 0, 0)), leftshell=0, rightshell=0),
+        row("SAWR", "M", barrels=1, right=("shells", (45, -20, 80)), leftshell=0, rightshell=0),
+        row("SAWR", "N", barrels=1, leftshell=0, rightshell=0),
+        row("SAWS", "CD", barrels=1, leftshell=0),
+        row("SAWS", "E", barrels=1, leftshell=out(28)),
+        row("SAWS", "F", barrels=1, leftshell=(0, (50, 95, 85))),
+        row("SAWS", "G", barrels=1, leftshell=(0, (150, 80, 150))),
+        row("SAWS", "N", barrels=1, leftshell=0),
+        row("SAWH", "E", barrels=1, leftshell=out(28), rightshell=0),
+        row("SAWH", "F", barrels=1, leftshell=(0, (50, 95, 85)), rightshell=0),
+        row("SAWH", "G", barrels=1, leftshell=(0, (150, 80, 150)), rightshell=0),
+        row("SAWH", "H", barrels=1, right="hip", rightshell=0),
+        row("SAWH", "I", barrels=1, right=("shells", (45, 20, 90)), leftshell=(0, (45, 20, 90)), rightshell=0),
+        row("SAWH", "J", barrels=1, right=("shells", out(48)[1]), leftshell=out(48), rightshell=0))},
     "e1_pump_shotgun": {"rides": "pump", "steps": pump_gun("GRIR")},
     "e1_classic_shotgun": {"rides": "pump", "steps": pump_gun("GR2R")},
     # K..O (an empty gun) and F..J (a round left) draw the same way out.
@@ -183,17 +206,19 @@ GUNS = {
         row("MSKT", "K", bolt=0.6, right="bolt@bolt"),
         row("MSKT", "L", bolt=1, right="bolt@bolt"),
         row("MSKT", "MNO", bolt=1, right="hip"),
-        row("MSKT", "P", bolt=1, right=("port", (60, -45, 80))),
-        row("MSKT", "Q", bolt=1, right=("port", (22, 0, 25))),
-        row("MSKT", "R", bolt=1, right=("port", (0, 0, 0))),
-        row("MSKT", "S", bolt=1, right="bolt@bolt~"),
+        row("MSKT", "P", bolt=1, right=("port", (60, -45, 80)), slug=(0, (60, -45, 80))),
+        row("MSKT", "Q", bolt=1, right=("port", (22, 0, 25)), slug=(0, (22, 0, 25))),
+        row("MSKT", "R", bolt=1, right=("port", (0, 0, 0)), slug=0),
+        row("MSKT", "S", bolt=1, right="bolt@bolt~", slug=0),
         row("MSKT", "WXY", bolt=0))},
-    # The red valve on the left is turned; it is one piece with the gun until the gun is built with it apart.
+    # The red valve on the left is turned by one spoke of its five, so it ends looking as it began.
     "e1_flamethrower": {"steps": table(
         row("NPLM", "MNO"),
         row("NPLM", "P", left=("valve", (-60, -10, 30))),
         row("NPLM", "Q", left=("valve", (-25, 0, 10))),
-        row("NPLM", "RST", left=("valve", (0, 0, 0))))},
+        row("NPLM", "R", left="valve@valve", valve=0.2),
+        row("NPLM", "S", left="valve@valve", valve=0.6),
+        row("NPLM", "T", left="valve@valve", valve=1))},
 }
 
 
@@ -249,10 +274,20 @@ def steps(gun, rig, scale):
         r, u, b = (v / 1000.0 / scale for v in mm)
         return bl(-b, -r, u)
     for pic, st in GUNS[gun]["steps"].items():
-        p = {}
+        p, carried = {}, GUNS[gun].get("carried", {})
         for part in list(rig.mags):
             p[part] = [0.0, 0.0, 0.0]
+        for part, carrier in carried.items():
+            v = st["parts"].get(part, 0 if part in rig.mags else None)
+            p.pop(part, None)
+            if v is not None:
+                deg, h, axis = rig.open_hinge[carrier]
+                p[part] = _hinge(deg, h, axis, st["parts"].get(carrier, 0))
+                back = bl(rig.park.get(part, 0) * CUBE_M, 0.0, 0.0)
+                p[part][:3] = [float(c) + d for c, d in zip(shifted(shift_of(gun, part, v)), back)]
         for part, v in st["parts"].items():
+            if part in carried:
+                continue
             if part in rig.mags or part in rig.rounds:
                 p.pop(part, None)
                 if v is not None:
