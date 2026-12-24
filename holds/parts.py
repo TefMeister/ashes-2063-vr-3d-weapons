@@ -22,10 +22,11 @@ class Moves:
         self.rest = specs.GUNS[name]["frame"]
         self.part = {v: k for k, v in self.gun.names.items()}
 
-    def box(self, name, lo, hi, model="mech"):
-        """A part of its own out of the moving model: its points between two corners at rest (the pump, the magazine)."""
+    def box(self, name, lo, hi, model="mech", at=None):
+        """A part of its own out of the moving model: its points between two corners in picture `at` (else at rest)."""
         i = self.part[model]
-        P = np.concatenate([self.gun.place(v[self.gun.index[(self.rest[0], self.rest[1], i)]]) for _, _, v in self.gun.data[i]])
+        s, l = (at[:4], at[4]) if at else self.rest
+        P = np.concatenate([self.gun.place(v[self.gun.index[(s, l, i)]]) for _, _, v in self.gun.data[i]])
         self.part[name] = i
         self.only = getattr(self, "only", {})
         self.only[name] = np.flatnonzero(((P > np.asarray(lo)) & (P < np.asarray(hi))).all(1))

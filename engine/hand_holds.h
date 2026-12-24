@@ -19,7 +19,8 @@
 //                             "frames": { "GLKEB": { "r": [6], "l": [6], "lb": "<name>", "snap": 1 } } } } }
 //   rot: degrees, turned about x first, then y, then z. 45 = thumb, index .. little finger, three joints each, curl spread twist.
 //   A frame's "r" / "l" (place, turn) take the place of the gun's own while that picture of the weapon shows: the recoil, and
-//   the left hand's way through a reload. "snap": the hand jumps with the part it carries instead of gliding there.
+//   a hand's way through a reload. "lb" / "rb": the fingers for it, by name. "snap": the hand jumps with the part it carries
+//   instead of gliding there (1 = both hands, "l" or "r" = that one).
 //
 // Pure C++17, no engine types; tested on its own by engine/run_hand_holds_test.bat in the Ashes repo.
 #pragma once
@@ -84,7 +85,7 @@ inline Bends mirrored(Bends b)
 }
 inline Hold mirrored(Hold h) { h.at = mirrored(h.at); h.bends = mirrored(h.bends); return h; }
 
-struct Key { bool hasR = false, hasL = false, snap = false; Place r, l; std::string lb; };
+struct Key { bool hasR = false, hasL = false, snapR = false, snapL = false; Place r, l; std::string rb, lb; };
 
 struct Gun
 {
@@ -126,7 +127,12 @@ public:
 				key.hasR = ReadSix(e.second->Kid("r"), key.r);
 				key.hasL = ReadSix(e.second->Kid("l"), key.l);
 				const evpz::Node* lb = e.second->Kid("lb"); if (lb && lb->isStr) key.lb = lb->str;
-				const evpz::Node* sn = e.second->Kid("snap"); key.snap = sn && sn->isNum && sn->num != 0;
+				const evpz::Node* rb = e.second->Kid("rb"); if (rb && rb->isStr) key.rb = rb->str;
+				if (const evpz::Node* sn = e.second->Kid("snap"))
+				{
+					key.snapR = (sn->isNum && sn->num != 0) || (sn->isStr && sn->str == "r");
+					key.snapL = (sn->isNum && sn->num != 0) || (sn->isStr && sn->str == "l");
+				}
 				gun.frames[upper(e.first)] = key;
 			}
 			guns[k.first] = gun;
@@ -191,8 +197,9 @@ inline Want wanted(const Gun& g, bool left, const std::string& frame)
 	if (!w.ok || k == g.frames.end()) return w;
 	const Key& key = k->second;
 	if (left ? key.hasL : key.hasR) w.at = left ? key.l : key.r;
-	w.snap = key.snap;
-	if (left && !key.lb.empty()) { auto b = g.bends.find(key.lb); if (b != g.bends.end()) w.bends = b->second; }
+	w.snap = left ? key.snapL : key.snapR;
+	const std::string& name = left ? key.lb : key.rb;
+	if (!name.empty()) { auto b = g.bends.find(name); if (b != g.bends.end()) w.bends = b->second; }
 	return w;
 }
 

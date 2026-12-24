@@ -173,6 +173,8 @@ class Rig:
         self.spent = kw.get("spent", {})
         self.kick = kw.get("kick", 1.0)
         self.fire_recoil_frames = kw.get("fire_recoil_frames", 2)
+        # steps: {"GLKEH": {part: pose}}: pictures with their own table (ep1forge/e1_reloads.py) go before every rule above
+        self.steps = kw.get("steps", {})
 
     def parts(self):
         return (list(self.recoil) + list(self.forward) + list(self.cycle) + list(self.cycle_hinge)
@@ -191,6 +193,8 @@ def _hinge(deg, h, axis, share):
 def pose_fn(rig, ctx, park_z):
     """pose(spr, L) -> {part: pose} and kick(spr, L) -> (m, deg) for build_job."""
     def pose(spr, L):
+        if spr + L in rig.steps:
+            return dict(rig.steps[spr + L])
         k, label, i, n, rank, after = ctx[(spr, L)]
         p = {}
         for part in list(rig.mags) + list(rig.spent):

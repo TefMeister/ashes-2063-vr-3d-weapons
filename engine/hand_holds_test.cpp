@@ -24,7 +24,7 @@ int main(int argc, char** argv)
 	const std::string text = "{\"free\":{\"pos\":[0.02,-0.12,0.05],\"rot\":[10,20,30],\"open\":" + many(1) + ",\"shut\":" + many(50) + "},"
 		"\"classes\":{\"Glock\":\"pistol\"},"
 		"\"guns\":{\"pistol\":{\"keep\":1,\"r\":{\"pos\":[0,-0.1,0.05],\"rot\":[0,0,0],\"bends\":" + many(10) + "},\"l\":{\"pos\":[-0.05,-0.1,-0.2],\"rot\":[0,90,0],\"bends\":" + many(20) + "},"
-		"\"bends\":{\"mag\":" + many(30) + "},\"frames\":{\"GLKEB\":{\"r\":[0,-0.09,0.06,2,0,0]},\"GLKEF\":{\"l\":[0,-0.3,0,0,0,0],\"lb\":\"mag\",\"snap\":1}}}}}";
+		"\"bends\":{\"mag\":" + many(30) + "},\"frames\":{\"GLKEB\":{\"r\":[0,-0.09,0.06,2,0,0]},\"GLKEF\":{\"l\":[0,-0.3,0,0,0,0],\"lb\":\"mag\",\"snap\":1},\"GLKEG\":{\"r\":[0,-0.2,0,0,0,0],\"rb\":\"mag\",\"l\":[0,-0.31,0,0,0,0],\"snap\":\"l\"}}}}}";
 	hho::Book book;
 	check(book.Add(text) == 1 && book.hasFree, "the file is read: one gun and the empty hand");
 	check(book.Add("{\"guns\":") == -1, "a broken file is refused");
@@ -40,6 +40,10 @@ int main(int argc, char** argv)
 	check(apart(hho::wanted(*g, true, "GLKEB").at.p, g->l.at.p) < 1e-9, "...and leaves the left one where it is said nothing about");
 	w = hho::wanted(*g, true, "glkef");
 	check(w.snap && apart(w.at.p, vec(0, -0.3, 0)) < 1e-9 && std::fabs(w.bends.a[0][0][0] - 30) < 1e-9, "a reload picture: place, fingers and the jump");
+	w = hho::wanted(*g, false, "GLKEG");
+	check(!w.snap && apart(w.at.p, vec(0, -0.2, 0)) < 1e-9 && std::fabs(w.bends.a[0][0][0] - 30) < 1e-9, "the right hand has fingers of its own and glides");
+	w = hho::wanted(*g, true, "GLKEG");
+	check(w.snap && std::fabs(w.bends.a[0][0][0] - 20) < 1e-9, "...while the left one jumps in the same picture, with its own fingers");
 
 	// turns: Rz Ry Rx, the same as the fitting tool
 	const brg::Basis b = bbn::to_basis(hho::turn_of(0, 90, 0));

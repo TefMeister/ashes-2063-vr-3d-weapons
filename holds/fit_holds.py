@@ -339,6 +339,61 @@ def picture(T, C, hands, out, title, metres=None):
     sheet(rows, out)
 
 
+def search(h, solid, spec, side):
+    """The best of a few ways round the line: (score, grasp, text)."""
+    tries = []
+
+    def cost(g, roll, reach):
+        return g.score + abs(roll) * 0.12 + abs(reach) * 200 + (abs(g.wrist[0]) * 400 if "trigger" in spec else 0)
+    for slide in spec.get("slides", (0,)):                                      # up the grip, toward the trigger
+        for roll in spec.get("rolls", (0,)):                                    # a few ways round it, the best two done with care
+            for reach in spec.get("reaches", (0,)):
+                for cant in spec.get("cants", (0,)):
+                    g = Grasp(h, solid, dict(spec, roll=spec.get("roll", 0) + roll, reach=spec.get("reach", 0.075) + reach, cant=spec.get("cant", 0) + cant))
+                    g.at = g.at + g.A * slide
+                    g.run(quick=True)
+                    tries.append((cost(g, roll, reach), len(tries), g, roll, reach, "%s: slide %.0f roll %+d reach %+.0f cant %+d" % (side, slide * 1000, roll, reach * 1000, cant)))
+    fine = []
+    for _, k, g, roll, reach, text in sorted(tries, key=lambda t: t[:2])[:2]:
+        text += ", " + g.run()
+        fine.append((cost(g, roll, reach), k, g, text))
+    score, _, g, text = min(fine, key=lambda t: t[:2])
+    return score, g, text
+
+
+def extra(name, body, out):
+    """The holds a reload needs (specs.EXTRA), written as data's <gun>.extra.json: {name: {hold, "pic", "part", "side"}}."""
+    t0, gun, ex, res = time.time(), Gun(os.path.join(specs.PACKS, name + ".pk3")), specs.EXTRA[name], {}
+    base = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", name + ".hold.json")))
+    hands = {s: Hand(body, s) for s in "RL"}
+    for key, sp in ex.items():
+        if key == "parts":
+            continue
+        side, pic = sp["side_"], sp.get("pic")
+        if "given" in sp:
+            hold = dict(sp["given"])
+        else:
+            T, C, M = gun.tris(pic[:4], pic[4])
+            keep = np.array([gun.names[i] != "flash" for i in M])
+            T = T[keep]
+            if sp.get("only"):
+                lo, hi = (np.asarray(v) for v in ex["parts"][sp["part"]])
+                M = M[keep]
+                c = T.mean(1)
+                T = T[((c > lo) & (c < hi)).all(1) & np.array([gun.names[i] == "mech" for i in M])]
+                assert len(T) > 50, (name, key, "nothing of the part there")
+            at = np.asarray(sp["at"], float)
+            other = "R" if side == "L" else "L"
+            others = [] if sp.get("only") else [pose(hands[other], base[other.lower()])[0]]
+            solid = Solid([T] + others, at - 0.13, at + 0.13, True, ())
+            score, g, text = search(hands[side], solid, sp, side)
+            print("%s %s: %s = %.0f" % (name, key, text, score), flush=True)
+            hold = g.hold()
+        res[key] = dict(hold, side=side.lower(), pic=pic, part=sp.get("part"))
+    json.dump(res, open(os.path.join(out, name + ".extra.json"), "w"), indent=1)
+    print("%s extras: %.0f s" % (name, time.time() - t0), flush=True)
+
+
 def fit(name, body, out):
     t0 = time.time()
     sp = specs.GUNS[name]
@@ -354,23 +409,8 @@ def fit(name, body, out):
         h, spec = Hand(body, side), sp[side.lower()]
         at = np.asarray(spec["at"], float)
         others = [d[0] for d in done if np.linalg.norm(d[2] - at) < 0.16]
-        solid, tries = Solid([T] + others, at - 0.13, at + 0.13, sp.get("bores", True), sp.get("bars", ())), []
-
-        def cost(g, roll, reach):
-            return g.score + abs(roll) * 0.12 + abs(reach) * 200 + (abs(g.wrist[0]) * 400 if "trigger" in spec else 0)
-        for slide in spec.get("slides", (0,)):                                  # up the grip, toward the trigger
-            for roll in spec.get("rolls", (0,)):                                # a few ways round it, the best two done with care
-                for reach in spec.get("reaches", (0,)):
-                    for cant in spec.get("cants", (0,)):
-                        g = Grasp(h, solid, dict(spec, roll=spec.get("roll", 0) + roll, reach=spec.get("reach", 0.075) + reach, cant=spec.get("cant", 0) + cant))
-                        g.at = g.at + g.A * slide
-                        g.run(quick=True)
-                        tries.append((cost(g, roll, reach), len(tries), g, roll, reach, "%s: slide %.0f roll %+d reach %+.0f cant %+d" % (side, slide * 1000, roll, reach * 1000, cant)))
-        fine = []
-        for _, k, g, roll, reach, text in sorted(tries)[:2]:
-            text += ", " + g.run()
-            fine.append((cost(g, roll, reach), k, g, text))
-        score, _, g, text = min(fine)
+        solid = Solid([T] + others, at - 0.13, at + 0.13, sp.get("bores", True), sp.get("bars", ()))
+        score, g, text = search(h, solid, spec, side)
         notes.append("%s = %.0f" % (text, score))
         holds[side.lower()] = g.hold()
         P, col = g.tris()
@@ -386,4 +426,4 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     b = Body()
     for n in [a for a in sys.argv[2:] if a[0] != "-"] or specs.GUNS:
-        fit(n, b, out)
+        (extra if "--extra" in sys.argv else fit)(n, b, out)

@@ -67,3 +67,63 @@ GUNS = {
                      "r": hand(AROUND, (0, -0.081, 0.095), lean=90, roll=12, cant=40),
                      "l": hand(UNDER, (0, -0.082, -0.005), lean=90)},
 }
+
+# The holds a reload needs besides the two on the gun (ep1forge/e1_reloads.py names them). `pic` = the picture it is laid on: the
+# part is where that picture has it, and the hold goes along with the part from there. `only` = nothing but that part is felt
+# for (a magazine out of the gun). `given` = not fitted, just placed: wrist, turn, bends. `parts` = the boxes at rest that pick
+# a loose part out of the moving model.
+UP, DOWN = ((-1, 0, 0), (0, 1, 0)), ((0, 0, 1), (0, -1, 0))                    # a left palm looking up, fingers ahead; looking down, fingers right
+PINCH = [[20, 0, 0], [22, 0, 0], [18, 0, 0]] + [[38, 0, 0], [48, 0, 0], [22, 0, 0]] * 2 + [[52, 0, 0], [62, 0, 0], [34, 0, 0]] * 2
+FLAT = [[6, 0, 0], [8, 0, 0], [6, 0, 0]] + [[14, 0, 0], [18, 0, 0], [10, 0, 0]] * 4
+
+
+def magazine(at, lean, **more):
+    return dict(hand(AROUND, at, lean=lean), side_="L", part="mag", only=True, **more)
+
+
+def plate(at, up=(0, 1, 0), **more):
+    return dict(hand({"reach": 0.075, "rolls": (0,), "reaches": (0, -0.012), "bar": ((-1, 0, 0), up)}, at, lean=0), side_="L", part="mag", **more)
+
+
+PISTOL_KNOB = dict(hand({"reach": 0.105, "rolls": (0,), "reaches": (0, -0.012), "bar": DOWN}, (0, 0.036, -0.022), lean=0), side_="L", part="knob")
+PISTOL_PARTS = {"mag": ((-0.05, -0.25, -0.12), (0.05, -0.064, -0.03)), "knob": ((-0.012, 0.022, -0.036), (0.014, 0.05, -0.008))}
+EXTRA = {
+    "e1_handgun": {
+        "parts": {"mag": ((-0.05, -0.25, -0.07), (0.05, -0.1045, 0.03)), "slide": ((-0.05, -0.0705, -0.25), (0.05, 0.0, 0.03))},
+        "mag": magazine((0, -0.176, -0.026), 20, pic="GLOKE"),
+        "push": plate((0, -0.190, -0.010), (0, 0.94, -0.35), pic="GLOKE"),
+        "slide": dict(hand({"reach": 0.085, "rolls": (0,), "reaches": (0, -0.012), "bar": DOWN}, (0, -0.030, -0.010), lean=0), side_="L", part="slide", pic="GLOKE")},
+    "e1_revolver": {
+        "parts": {"cylinder": ((-0.03, -0.064, -0.154), (0.03, -0.01, -0.0985))},
+        "cyl": dict(hand(AROUND, (0, -0.036, -0.127), lean=0), side_="L", part="cylinder", pic="REVRA"),
+        "eject": dict(hand({"reach": 0.075, "rolls": (0,), "reaches": (0, -0.012), "bar": ((0, 1, 0), (0, 0, 1))}, (-0.032, -0.043, -0.151), lean=0), side_="L", part="cylinder", pic="REVRD"),
+        "load": {"side_": "L", "part": "cylinder", "pic": "REVRD", "given": {"pos": [-0.066, -0.066, 0.058], "rot": [6, -12, -20], "bends": PINCH}}},
+    "e1_machine_pistol": {
+        "parts": PISTOL_PARTS, "mag": magazine((0, -0.172, -0.071), 0, pic="INGRN"), "push": plate((0, -0.187, -0.071), pic="INGRN"),
+        "knob": dict(PISTOL_KNOB, pic="INGRN")},
+    "e1_silenced_mp": {
+        "parts": PISTOL_PARTS, "mag": magazine((0, -0.172, -0.071), 0, pic="ING2A"), "push": plate((0, -0.187, -0.071), pic="ING2A"),
+        "knob": dict(PISTOL_KNOB, pic="ING2A")},
+    "e1_michonne_ultra": {
+        "parts": {"mag": PISTOL_PARTS["mag"]}, "mag": magazine((0, -0.165, -0.065), 0, pic="ING3A"), "push": plate((0, -0.178, -0.065), pic="ING3A"),
+        "knob": dict(PISTOL_KNOB, pic="ING3A", part=None, at=(0, 0.046, -0.055))},
+    "e1_sawed_off": {
+        "parts": {"barrels": ((-0.05, -0.08, -0.45), (0.05, 0.03, -0.183))},
+        "shells": {"side_": "R", "part": None, "given": {"pos": [0.058, 0.010, -0.075], "rot": [-22, 22, 40], "bends": PINCH}}},
+    "e1_pump_shotgun": {
+        "parts": {"pump": GUNS["e1_pump_shotgun"]["rides"], "shell": ((-0.02, -0.16, -0.275), (0.02, -0.1, -0.195))},
+        "shell": dict(hand({"reach": 0.115, "rolls": (0, 14), "reaches": (0, -0.012), "bar": ((0.8, 0, -0.6), (0, 1, 0))}, (0, -0.126, -0.232), lean=0), side_="R", part="shell", only=True, pic="GRIRS")},
+    "e1_classic_shotgun": {
+        "parts": {"pump": GUNS["e1_classic_shotgun"]["rides"], "shell": ((-0.02, -0.16, -0.275), (0.02, -0.1155, -0.195))},
+        "shell": dict(hand({"reach": 0.115, "rolls": (0, 14), "reaches": (0, -0.012), "bar": ((0.8, 0, -0.6), (0, 1, 0))}, (0, -0.130, -0.232), lean=0), side_="R", part="shell", only=True, pic="GR2RS")},
+    "e1_battle_rifle": {
+        "parts": {"mag": ((-0.05, -0.25, -0.26), (0.05, -0.045, -0.14))},
+        "mag": dict(hand(AROUND, (0, -0.128, -0.202), lean=-15), side_="L", part="mag", pic="FFARA")},
+    "e1_junker_musket": {
+        "parts": {"bolt": ((0.012, -0.04, -0.28), (0.07, 0.0, -0.195))},
+        "bolt": dict(hand({"reach": 0.095, "rolls": (0,), "reaches": (0, -0.012), "bar": ((-1, 0, 0), (0, -1, 0))}, (0.045, -0.012, -0.245), lean=0), side_="R", part="bolt", pic="MSKTC"),
+        "port": {"side_": "R", "part": None, "given": {"pos": [0.075, -0.030, -0.085], "rot": [-8, 16, 30], "bends": PINCH}}},
+    "e1_flamethrower": {
+        "parts": {},
+        "valve": dict(hand({"reach": 0.095, "rolls": (0, 12), "reaches": (0, -0.012)}, (-0.042, 0.0, -0.350), lean=0), side_="L", part=None, pic="NPLMA")},
+}

@@ -16,6 +16,7 @@ SPRITE3D = os.path.join(HERE, "..", "sprite3d")
 SET = os.path.join("D:" + os.sep, "Ashes 2063", "3D blender", "ep1 forge 2026-12-23")
 os.environ["ASHES_PARTS_DIR"] = os.path.join(SET, "blend")
 sys.path[:0] = [HERE, SPRITE3D]
+import e1_reloads  # noqa: E402
 import m2_make as M  # noqa: E402
 
 M.OUT = SET
@@ -24,7 +25,10 @@ M.SIZE_TUNE["classic_shotgun"] = M.SIZE_TUNE["pump_shotgun"]      # the same gun
 
 def design(gun):
     M._stub_blender()
-    return importlib.import_module("e1_" + gun)
+    d = importlib.import_module("e1_" + gun)
+    if "e1_" + gun in e1_reloads.GUNS:                                   # the reload, picture by picture
+        d.RIG.steps = e1_reloads.steps("e1_" + gun, d.RIG, M.PACK_SCALE * M.pack_size(gun)[0])
+    return d
 
 
 def build(gun):
