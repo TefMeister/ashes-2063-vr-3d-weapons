@@ -218,3 +218,20 @@ Trunk and limbs in cubes of 32, 16 and 8 mm, hands 16, 8 and 4 mm, fingers 8 and
 - **The smooth body is a thin skin, open at the collar and cuffs,** so it is filled slice by slice, with cracks closed over 21 slices
   (behind a knee); only the ring round the neck stays open.
 - Small faults left: the buckles, the arm badge and the crossed straps are blurred at this cube size; the belt's edge is ragged.
+
+## Body and guns together (2026-12-24, ASH-053, ASH-069)
+
+First run of the smooth Scavenger, the fourteen Episode 1 guns and the hand rules in one game, on the pretend headset
+`[verified-live 2026-12-24, simulator, n=1]`. `scav_sim.py` starts it once and leaves it running for many looks.
+
+- In the level after 13 s; the log says the body has 53 bones and the rig drives trunk, arms, legs, hands and fingers.
+- Drawn right from outside (jacket, straps, belt, jeans, boots) and from the wearer's own eyes (sleeves, zip, chest).
+- Graphics card with body and pistol: 1.0 ms in the middle, 1.9 ms worst 1 in 100. The simulator's 63 pictures a second is its own pace.
+- **The right hand floats 10 to 12 cm ahead of and above the pistol's grip**, fingers open; the left hand sits beside the gun, not on it.
+  Cause `[inferred-static]`: the hand follows the bare controller (straight ahead), the gun hangs from it tilted (`openvr_weaponRotate`) and lower.
+- Small: the cuffs are open tubes, dark inside when seen from the front.
+
+**How the hands get onto the guns (decided):** both hands follow the gun's own frame as it is drawn, two-handed line included. Per gun: a
+place and a turn for each hand in that frame, plus finger bends; the arms follow by themselves. Shipped as a file per gun, tuned by Tefa in
+the Enhanced VR Presence window (his hand poses, my docking). A reload is a list of left-hand places per game picture, glided between.
+On the game's hidden pictures inside a reload (F-570) the last model stays in the hand.

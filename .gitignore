@@ -13,6 +13,7 @@ sprite3d/meshy/*.blend
 enemies/**/out/
 *.pk3.tmp
 world/build/
+body/build/
 body/bones/build/
 body/quest-avatar/build/
 handrules/build/
