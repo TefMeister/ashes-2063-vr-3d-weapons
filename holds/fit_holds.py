@@ -361,6 +361,27 @@ def search(h, solid, spec, side):
     return score, g, text
 
 
+def pinched(h, bends, gap=0.017):
+    """The bends changed as little as it takes for the tips of the thumb and the first two fingers to meet round something `gap` thick."""
+    start = np.asarray(bends, float)
+    free = [(0, a) for a in range(3)] + [(1, 0), (2, 0), (3, 0), (4, 0), (6, 0), (7, 0)]        # thumb: all of its root, then curls; first and middle finger
+    lo, hi = np.array([-20, -45, -45, 0, 0, 5, 10, 10, 10]), np.array([60, 45, 45, 60, 70, 75, 80, 75, 80])
+    x0 = np.array([start[i] for i in free])
+
+    def full(x):
+        b = start.copy()
+        for i, v in zip(free, x):
+            b[i] = v
+        return b
+
+    def cost(x):
+        b = full(x)
+        t, i, m = (h.joint(b, f, 3)[0] for f in (0, 1, 2))
+        return np.concatenate([[(np.linalg.norm(t - i) - gap) * 1000, (np.linalg.norm(t - m) - gap * 1.35) * 1000], (x - x0) * 0.06])
+    r = optimize.least_squares(cost, np.clip(x0, lo + 0.1, hi - 0.1), bounds=(lo, hi))
+    return [[round(float(v), 1) for v in row] for row in full(r.x)]
+
+
 def extra(name, body, out):
     """The holds a reload needs (specs.EXTRA), written as data's <gun>.extra.json: {name: {hold, "pic", "part", "side"}}."""
     t0, gun, ex, res = time.time(), Gun(os.path.join(specs.PACKS, name + ".pk3")), specs.EXTRA[name], {}
@@ -370,8 +391,12 @@ def extra(name, body, out):
         if key == "parts":
             continue
         side, pic = sp["side_"], sp.get("pic")
-        if "given" in sp:
-            hold = dict(sp["given"])
+        if "pinch" in sp:                                     # thumb and first finger meet here; the wrist follows from the turn
+            h, turn = hands[side], euler(sp["rot"])
+            bends = pinched(h, sp["bends"])
+            tips = [h.joint(bends, f, 3)[0] for f in (0, 1)]
+            print("%s %s: placed, thumb and finger %.0f mm apart" % (name, key, np.linalg.norm(tips[0] - tips[1]) * 1000), flush=True)
+            hold = {"pos": [round(float(v), 4) for v in np.asarray(sp["pinch"]) - turn @ ((tips[0] + tips[1]) / 2)], "rot": list(sp["rot"]), "bends": bends}
         else:
             T, C, M = gun.tris(pic[:4], pic[4])
             keep = np.array([gun.names[i] != "flash" for i in M])

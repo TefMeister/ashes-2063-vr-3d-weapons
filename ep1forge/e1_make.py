@@ -44,7 +44,7 @@ M.design = design
 if __name__ == "__main__":
     what, names = sys.argv[1], sys.argv[2:]
     for gun in names if names != ["all"] else sorted(os.path.basename(p)[3:-3] for p in glob.glob(os.path.join(HERE, "e1_*.py"))
-                                                     if not p.endswith(("e1_make.py", "e1_kit.py"))):
+                                                     if not p.endswith(("e1_make.py", "e1_kit.py", "e1_reloads.py"))):
         if what in ("build", "all"):
             build(gun)
         if what in ("export", "all", "pack"):

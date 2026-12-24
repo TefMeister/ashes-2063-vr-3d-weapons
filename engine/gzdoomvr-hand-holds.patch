@@ -1,31 +1,13 @@
-From 51c8075dad3edaac6b8a5fd7bf6023ef0f51f04a Mon Sep 17 00:00:00 2001
-From: Tefa
-Date: Thu, 24 Dec 2026 16:46:04 +0200
-Subject: [PATCH] Both hands sit on the weapon and follow its recoil; a marked
- weapon stays in the hand on empty frames; a test zoom
-
----
- src/r_data/models.cpp                        |  15 +-
- src/r_data/models.h                          |   3 +
- src/rendering/gl/stereo3d/body_bones.h       |  17 +-
- src/rendering/gl/stereo3d/body_rig.h         |   4 +-
- src/rendering/gl/stereo3d/evp_zones.h        |   9 +-
- src/rendering/gl/stereo3d/gl_openvr.cpp      | 195 ++++++++++++++-
- src/rendering/gl/stereo3d/gl_openvr.h        |   3 +
- src/rendering/gl/stereo3d/hand_holds.h       | 236 +++++++++++++++++++
- src/rendering/hwrenderer/scene/hw_weapon.cpp |   4 +-
- 9 files changed, 467 insertions(+), 19 deletions(-)
- create mode 100644 src/rendering/gl/stereo3d/hand_holds.h
-
 diff --git a/src/r_data/models.cpp b/src/r_data/models.cpp
-index 4f4b53f..6b4d86a 100644
+index 4f4b53f..adbc57a 100644
 --- a/src/r_data/models.cpp
 +++ b/src/r_data/models.cpp
-@@ -1178,6 +1178,19 @@ FSpriteModelFrame * FindModelFrame(const AActor * thing, int sprite, int frame,
+@@ -1178,6 +1178,31 @@ FSpriteModelFrame * FindModelFrame(const AActor * thing, int sprite, int frame,
  //
  //===========================================================================
  
 +bool (*HUDModelKeep)(const PClass * weapon) = nullptr;
++bool (*HUDModelShow)(const PClass * weapon, char name[5], int * frame) = nullptr;
 +
 +FSpriteModelFrame * FindHUDModelFrame(DPSprite * psp)
 +{
@@ -33,6 +15,17 @@ index 4f4b53f..6b4d86a 100644
 +	static const PClass * lastOf = nullptr;
 +	FSpriteModelFrame * smf = FindModelFrame(psp->Caller, psp->GetSprite(), psp->GetFrame(), false);
 +	if (psp->GetID() != PSP_WEAPON || psp->Caller == nullptr) return smf;
++	char name[5] = {};
++	int frame = 0;
++	if (HUDModelShow != nullptr && HUDModelShow(psp->Caller->GetClass(), name, &frame))
++	{
++		for (unsigned i = 0; i < sprites.Size(); ++i) if (strncmp(sprites[i].name, name, 4) == 0)
++		{
++			FSpriteModelFrame * shown = FindModelFrame(psp->Caller, i, frame, false);
++			if (shown != nullptr) return shown;
++			break;
++		}
++	}
 +	if (smf != nullptr) { last = smf; lastOf = psp->Caller->GetClass(); return smf; }
 +	if (last != nullptr && lastOf == psp->Caller->GetClass() && HUDModelKeep != nullptr && strncmp(sprites[psp->GetSprite()].name, "TNT1", 4) == 0 && HUDModelKeep(lastOf)) return last;
 +	return nullptr;
@@ -41,7 +34,7 @@ index 4f4b53f..6b4d86a 100644
  bool IsHUDModelForPlayerAvailable (player_t * player)
  {
  	if (player == nullptr || player->psprites == nullptr)
-@@ -1186,7 +1199,7 @@ bool IsHUDModelForPlayerAvailable (player_t * player)
+@@ -1186,7 +1211,7 @@ bool IsHUDModelForPlayerAvailable (player_t * player)
  	// [MK] check that at least one psprite uses models
  	for (DPSprite *psp = player->psprites; psp != nullptr && psp->GetID() < PSP_TARGETCENTER; psp = psp->GetNext())
  	{
@@ -51,16 +44,18 @@ index 4f4b53f..6b4d86a 100644
  	return false;
  }
 diff --git a/src/r_data/models.h b/src/r_data/models.h
-index 4a71544..887fd75 100644
+index 4a71544..b8759d6 100644
 --- a/src/r_data/models.h
 +++ b/src/r_data/models.h
-@@ -65,6 +65,9 @@ enum
+@@ -65,6 +65,11 @@ enum
  FSpriteModelFrame * FindModelFrame(const AActor * thing, int sprite, int frame, bool dropped);
  FSpriteModelFrame * FindModelFrameRaw(const PClass * ti, int sprite, int frame, bool dropped);
  bool IsHUDModelForPlayerAvailable(player_t * player);
 +// The model for a weapon layer. On a frame without any picture (TNT1) a weapon that HUDModelKeep names goes on showing its last one.
 +FSpriteModelFrame * FindHUDModelFrame(class DPSprite * psp);
 +extern bool (*HUDModelKeep)(const PClass * weapon);
++// The posing window's say: the weapon is drawn as this picture instead (sprite name, letter), whatever it is doing. Null or false = no.
++extern bool (*HUDModelShow)(const PClass * weapon, char name[5], int * frame);
  
  // Check if circle potentially intersects with node AABB
  inline bool CheckBBoxCircle(float *bbox, float x, float y, float radiusSquared)
@@ -139,6 +134,276 @@ index a8dd1e4..d4b330e 100644
  			hand_up = h.b.y;
  		}
  		else
+diff --git a/src/rendering/gl/stereo3d/evp_link.h b/src/rendering/gl/stereo3d/evp_link.h
+index 53fb802..cd8f523 100644
+--- a/src/rendering/gl/stereo3d/evp_link.h
++++ b/src/rendering/gl/stereo3d/evp_link.h
+@@ -109,6 +109,9 @@ namespace evp
+ 		Pose gun, rhand, lhand;			// the weapon hand's controller, the right and the left controller
+ 		std::string zones;				// the weapon's zones, ready as json rows ({"id":..,"w":[..],"r":..}, comma between), "" = none
+ 		std::string spots;				// the body's spots (the right hip), the same shape
++		bool puppet = false, lg = false;	// the window has the off hand; its grip button counts as held
++		std::string zone;				// the row that hand is on
++		std::string more;				// the hands' spots, poses and bends and the weapon's moves, ready as json ("key":value, ...,)
+ 	};
+ 
+ 	inline std::string PoseJson(const char* key, const Pose& p)
+@@ -123,12 +126,13 @@ namespace evp
+ 	// world-to-room map is the room itself (the same choice as The Darkness's part made).
+ 	inline std::string StateJson(const State& st)
+ 	{
+-		char head[400];
++		char head[600];
+ 		std::snprintf(head, sizeof(head),
+-			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\",\"zones\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":false,\"fly\":%s,"
+-			"\"hands\":true,\"lg\":false,\"mag\":0,\"dock\":0,\"zone\":\"\",",
+-			GunNumber(st.gunname), Escaped(st.gunname).c_str(), st.fly ? "true" : "false");
++			"{\"game\":\"ashes-2063\",\"engine\":\"gzdoomvr\",\"tabs\":[\"freeze\",\"game\",\"zones\",\"poses\"],\"gun\":%u,\"gunname\":\"%s\",\"puppet\":%s,\"fly\":%s,"
++			"\"hands\":true,\"lg\":%s,\"mag\":0,\"dock\":0,\"zone\":\"%s\",",
++			GunNumber(st.gunname), Escaped(st.gunname).c_str(), st.puppet ? "true" : "false", st.fly ? "true" : "false", st.lg ? "true" : "false", Escaped(st.zone).c_str());
+ 		std::string out = head;
++		out += st.more;
+ 		out += PoseJson("cam_w", st.head_kept);
+ 		out += PoseJson("hmd_room", st.head_kept);
+ 		out += PoseJson("fly_w", st.head_real);
+diff --git a/src/rendering/gl/stereo3d/evp_poses.h b/src/rendering/gl/stereo3d/evp_poses.h
+new file mode 100644
+index 0000000..28056e0
+--- /dev/null
++++ b/src/rendering/gl/stereo3d/evp_poses.h
+@@ -0,0 +1,232 @@
++// evp_poses.h -- finger poses and a reload under the slider of the Enhanced VR Presence window, the game's half (2026-12-24).
++//
++// Plain C++17, no engine types (tested on its own: engine/run_evp_poses_test.bat in the Ashes repo). Read here:
++//   evp/evp.json        what the window says: "puppet" (the hand is the window's), "move", "step" 0..60, "zone", "lg",
++//                       "show_spot": {"hand": "l", "spot": "front grip"}. Older than two seconds = the window is gone.
++//   evp/tracks.json     { "<weapon number>": { "reload": { "steps": 60, "keys": [ {"at": 20, "pos": [x,y,z], "rot": [x,y,z]} ] } } }
++//                       how far the left hand is moved and turned at that point of the reload: metres and degrees in the
++//                       weapon's axes as the window means them (+x left, y up, z forward), straight from key to key.
++//   hand_poser/guns/<name>.json   { "joints": { "L_IndexF1": [rotate, separate, curl], ... } } degrees. The names: "<weapon>" the
++//                       right hand on the grip; "<weapon> @ trigger pulled"; "<weapon> @ front grip" the left hand on the weapon;
++//                       "<weapon> @ free"; "<weapon> @ reload" and "<weapon> @ reload @ 20" (at that key); "no gun @ empty hand".
++// A reload's own places and fingers come from HANDHOLD.json (hand_holds.h); what the window makes is laid over them as a
++// DIFFERENCE at each key, so a pose saved at a key shows exactly as saved there, and between keys the reload goes on.
++#pragma once
++
++#include "hand_holds.h"
++
++#include <algorithm>
++#include <cstdio>
++
++namespace evpo
++{
++	const double kSteps = 60;
++	const char* const kReload = "reload";				// the move's name and the spot's
++
++	struct Say
++	{
++		bool here = false, puppet = false, lg = false;
++		std::string move, zone, showHand, showSpot;
++		double step = 0;
++		bool Reload() const { return here && puppet && move == kReload; }
++	};
++
++	// ---- the pose file ----
++	inline const char* JointName(int f, int j)			// f: 0 = the thumb .. 4 = the little finger
++	{
++		static const char* const names[5][3] = { { "Thumb1", "Thumb2", "Thumb3" }, { "IndexF1", "IndexF2", "IndexF3" }, { "MiddleF1", "MiddleF2", "MiddleF3" },
++			{ "RingF1", "RingF2", "RingF3" }, { "PinkyF1", "PinkyF2", "PinkyF3" } };
++		return names[f][j];
++	}
++	// The file's x is our twist, y our spread, z our curl; the right hand's x and z have the other sign.
++	inline bool ReadPose(const std::string& text, bool left, hho::Bends& b)
++	{
++		auto n = evpz::Parse(text);
++		const evpz::Node* joints = n ? n->Kid("joints") : nullptr;
++		if (joints == nullptr) return false;
++		bool any = false;
++		const double s = left ? 1 : -1;
++		for (int f = 0; f < 5; ++f) for (int j = 0; j < 3; ++j)
++		{
++			double v[3];
++			if (!hho::Book::Numbers(joints->Kid(std::string(left ? "L_" : "R_") + JointName(f, j)), 3, v)) continue;
++			b.a[f][j][0] = s * v[2]; b.a[f][j][1] = v[1]; b.a[f][j][2] = s * v[0];
++			any = true;
++		}
++		return any;
++	}
++	// The 45 numbers of a hand for evp_state.json: index .. little finger, then the thumb.
++	inline std::string Joints(const hho::Bends& b, bool left)
++	{
++		std::string out = "[";
++		const double s = left ? 1 : -1;
++		for (int k = 0; k < 5; ++k)
++		{
++			const int f = (k + 1) % 5;
++			for (int j = 0; j < 3; ++j)
++			{
++				char t[64];
++				std::snprintf(t, sizeof(t), "%s%.1f,%.1f,%.1f", k + j ? "," : "", s * b.a[f][j][2], b.a[f][j][1], s * b.a[f][j][0]);
++				out += t;
++			}
++		}
++		return out + "]";
++	}
++	inline hho::Bends operator-(hho::Bends a, const hho::Bends& b) { for (int i = 0; i < 45; ++i) a.a[i / 9][(i / 3) % 3][i % 3] -= b.a[i / 9][(i / 3) % 3][i % 3]; return a; }
++	inline hho::Bends operator+(hho::Bends a, const hho::Bends& b) { for (int i = 0; i < 45; ++i) a.a[i / 9][(i / 3) % 3][i % 3] += b.a[i / 9][(i / 3) % 3][i % 3]; return a; }
++	inline hho::Bends none() { hho::Bends b; for (int i = 0; i < 45; ++i) b.a[i / 9][(i / 3) % 3][i % 3] = 0; return b; }
++
++	// ---- the keys ----
++	struct Key { double at = 0; double pos[3] = { 0, 0, 0 }, rot[3] = { 0, 0, 0 }; };
++	inline std::vector<Key> ReadKeys(const evpz::Node* tracks, unsigned gun, const char* move)
++	{
++		std::vector<Key> out;
++		const evpz::Node* g = tracks ? tracks->Kid(std::to_string(gun)) : nullptr;
++		const evpz::Node* m = g ? g->Kid(move) : nullptr;
++		const evpz::Node* keys = m ? m->Kid("keys") : nullptr;
++		if (keys == nullptr || !keys->isList) return out;
++		for (const auto& k : keys->list)
++		{
++			Key e;
++			const evpz::Node* at = k->Kid("at");
++			if (at == nullptr || !at->isNum || !hho::Book::Numbers(k->Kid("pos"), 3, e.pos)) continue;
++			e.at = at->num;
++			if (!hho::Book::Numbers(k->Kid("rot"), 3, e.rot)) e.rot[0] = e.rot[1] = e.rot[2] = 0;
++			out.push_back(e);
++		}
++		std::sort(out.begin(), out.end(), [](const Key& a, const Key& b) { return a.at < b.at; });
++		return out;
++	}
++	// Moved and turned by the keys at `step`: the window's axes (+x left, z forward) into the weapon's (x right, z back).
++	inline hho::Place Nudged(hho::Place p, const std::vector<Key>& keys, double step)
++	{
++		if (keys.empty()) return p;
++		size_t i = 0;
++		while (i + 1 < keys.size() && keys[i + 1].at <= step) i++;
++		const Key& a = keys[i]; const Key& b = keys[i + 1 < keys.size() ? i + 1 : i];
++		double t = b.at > a.at ? (step - a.at) / (b.at - a.at) : 0;
++		t = t < 0 ? 0 : t > 1 ? 1 : t;
++		double pos[3], rot[3];
++		for (int k = 0; k < 3; ++k) { pos[k] = a.pos[k] + (b.pos[k] - a.pos[k]) * t; rot[k] = a.rot[k] + (b.rot[k] - a.rot[k]) * t; }
++		p.p = p.p + brg::vec(-pos[0], pos[1], -pos[2]);
++		p.q = bbn::to_quat(bbn::mul(bbn::to_basis(hho::turn_of(-rot[0], rot[1], -rot[2])), bbn::to_basis(p.q)));
++		return p;
++	}
++	// Fingers laid over a move: at each key that has a pose of its own the difference to the move's own fingers there, straight
++	// between those keys, nothing at the ends unless they have one.
++	struct Laid { double at; hho::Bends diff; };
++	inline hho::Bends LaidOver(const hho::Bends& own, std::vector<Laid> keys, double step)
++	{
++		if (keys.empty()) return own;
++		std::sort(keys.begin(), keys.end(), [](const Laid& a, const Laid& b) { return a.at < b.at; });
++		if (keys.front().at > 0) keys.insert(keys.begin(), Laid{ 0, none() });
++		if (keys.back().at < kSteps) keys.push_back(Laid{ kSteps, none() });
++		size_t i = 0;
++		while (i + 2 < keys.size() && keys[i + 1].at <= step) i++;
++		const Laid& a = keys[i]; const Laid& b = keys[i + 1 < keys.size() ? i + 1 : i];
++		double t = b.at > a.at ? (step - a.at) / (b.at - a.at) : 0;
++		t = t < 0 ? 0 : t > 1 ? 1 : t;
++		return own + hho::blend(a.diff, b.diff, t);
++	}
++
++	// ---- the files, looked at a few times a second while the window is there, else now and then ----
++	class Files
++	{
++	public:
++		void SetProgramFolder(const std::filesystem::path& p) { evp_ = p / "evp"; guns_ = p / "hand_poser" / "guns"; }
++
++		// Every frame. True when the window's word changed.
++		bool Poll(double now)
++		{
++			if (evp_.empty() || now - last_ < 0.05) return false;
++			last_ = now;
++			const Say was = say_;
++			std::error_code ec;
++			const auto file = evp_ / "evp.json";
++			const auto when = std::filesystem::last_write_time(file, ec);
++			const bool here = !ec && std::chrono::duration<double>(std::filesystem::file_time_type::clock::now() - when).count() <= 2.0;
++			if (!here) say_ = Say();
++			else
++			{
++				const std::string text = Slurp(file);
++				if (auto n = evpz::Parse(text))						// half-written: the last word stands
++				{
++					Say s;
++					s.here = true;
++					Yes(text, "puppet", s.puppet); Yes(text, "lg", s.lg);
++					if (const evpz::Node* k = n->Kid("move")) s.move = k->str;
++					if (const evpz::Node* k = n->Kid("zone")) s.zone = k->str;
++					if (const evpz::Node* k = n->Kid("step")) if (k->isNum) s.step = k->num < 0 ? 0 : k->num > kSteps ? kSteps : k->num;
++					if (const evpz::Node* k = n->Kid("show_spot"))
++					{
++						if (const evpz::Node* h = k->Kid("hand")) s.showHand = h->str;
++						if (const evpz::Node* h = k->Kid("spot")) s.showSpot = h->str;
++					}
++					say_ = s;
++				}
++				else say_.here = true;
++			}
++			if (now - lastTracks_ >= (say_.here ? 0.1 : 5.0))
++			{
++				lastTracks_ = now;
++				const auto tf = evp_ / "tracks.json";
++				const auto tw = std::filesystem::last_write_time(tf, ec);
++				if (ec) { if (tracks_) { tracks_.reset(); rev_++; } haveTracks_ = false; }
++				else if (!haveTracks_ || tw != tracksWhen_)
++				{
++					auto n = evpz::Parse(Slurp(tf));
++					if (n) { tracks_ = std::move(n); tracksWhen_ = tw; haveTracks_ = true; rev_++; }
++				}
++			}
++			return was.here != say_.here || was.puppet != say_.puppet || was.move != say_.move || was.step != say_.step || was.showHand != say_.showHand || was.showSpot != say_.showSpot;
++		}
++
++		const Say& Said() const { return say_; }
++		const evpz::Node* Tracks() const { return tracks_.get(); }
++		int Rev() const { return rev_; }					// goes up whenever a pose or the keys were read anew
++
++		// A pose by its name for one hand, or null when there is no such file.
++		const hho::Bends* Pose(const std::string& name, bool left, double now)
++		{
++			if (guns_.empty() || name.empty()) return nullptr;
++			One& o = poses_[(left ? "L " : "R ") + name];
++			if (now - o.looked >= (say_.here ? 0.2 : 5.0))
++			{
++				o.looked = now;
++				std::error_code ec;
++				const auto file = guns_ / std::filesystem::u8path(Safe(name) + ".json");
++				const auto when = std::filesystem::last_write_time(file, ec);
++				if (ec) { if (o.have) { o.have = false; rev_++; } o.known = false; }
++				else if (!o.known || when != o.when)
++				{
++					hho::Bends b = none();
++					const std::string text = Slurp(file);
++					if (evpz::Parse(text)) { o.have = ReadPose(text, left, b); o.b = b; o.when = when; o.known = true; rev_++; }
++				}
++			}
++			return o.have ? &o.b : nullptr;
++		}
++
++	private:
++		struct One { double looked = -1e9; bool have = false, known = false; std::filesystem::file_time_type when; hho::Bends b; };
++		static std::string Safe(std::string s) { for (char& c : s) if (std::string("<>:\"/\\|?*").find(c) != std::string::npos) c = '_'; return s; }
++		static std::string Slurp(const std::filesystem::path& f) { std::ifstream i(f, std::ios::binary); std::stringstream ss; ss << i.rdbuf(); return ss.str(); }
++		static void Yes(const std::string& text, const char* key, bool& out)
++		{
++			size_t at = text.find(std::string("\"") + key + "\"");
++			if (at == std::string::npos) return;
++			at = text.find(':', at);
++			if (at == std::string::npos) return;
++			at = text.find_first_not_of(" \t\r\n", at + 1);
++			out = at != std::string::npos && text.compare(at, 4, "true") == 0;
++		}
++		std::filesystem::path evp_, guns_;
++		double last_ = -1e9, lastTracks_ = -1e9;
++		Say say_;
++		std::unique_ptr<evpz::Node> tracks_;
++		std::filesystem::file_time_type tracksWhen_;
++		bool haveTracks_ = false;
++		std::map<std::string, One> poses_;
++		int rev_ = 0;
++	};
++}
 diff --git a/src/rendering/gl/stereo3d/evp_zones.h b/src/rendering/gl/stereo3d/evp_zones.h
 index 29fe87f..386bcb0 100644
 --- a/src/rendering/gl/stereo3d/evp_zones.h
@@ -180,18 +445,21 @@ index 29fe87f..386bcb0 100644
  					if (at < s.size() && s[at] == ',') { at++; continue; }
  					if (at < s.size() && s[at] == ']') { at++; break; }
 diff --git a/src/rendering/gl/stereo3d/gl_openvr.cpp b/src/rendering/gl/stereo3d/gl_openvr.cpp
-index 41d1d8c..ad27a62 100644
+index 41d1d8c..9997827 100644
 --- a/src/rendering/gl/stereo3d/gl_openvr.cpp
 +++ b/src/rendering/gl/stereo3d/gl_openvr.cpp
-@@ -57,6 +57,7 @@
+@@ -55,8 +55,10 @@
+ #include "bonecomponents.h"	// the bone table the body rig writes
+ #include "stick_run.h"		// running by a click of the movement stick
  #include "i_time.h"
++#include "evp_poses.h"		// Tefa's finger poses and the reload under the window's slider
  #include "evp_link.h"		// the link to the Enhanced VR Presence window: its state file and the fly camera
  #include "evp_zones.h"		// its zone files, the body's turn, in a zone or not
 +#include "hand_holds.h"		// where the hands sit on the weapon, and how their fingers bend
  #include "p_effect.h"		// the zone spheres are drawn with the map's own particles
  #include <map>
  #include <vector>
-@@ -120,6 +121,9 @@ CVAR(Float, vr_body_preview, 0.f, 0)											// > 0: draw the body this many m
+@@ -120,6 +122,9 @@ CVAR(Float, vr_body_preview, 0.f, 0)											// > 0: draw the body this many m
  CVAR(Float, vr_body_preview_angle, 180.f, 0)									// how far the preview body is turned: 180 faces you, 90 shows its side
  // The body as ONE model with bones (BodyPart 11, body_bones.h):
  CVAR(Float, vr_body_hand_pitch, 0.f, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)		// the hand tipped about the controller's own x, degrees: how the glove sits on the controller
@@ -201,7 +469,7 @@ index 41d1d8c..ad27a62 100644
  CVAR(Bool, vr_body_fingers, true, CVAR_ARCHIVE | CVAR_GLOBALCONFIG)			// fingers close with the grip, the index finger with the trigger
  // How fast the measured walking speed follows the player (per second); it smooths the frame-to-frame steps of a
  // tic-rate position. A teleport or a level change reads faster than this and is ignored.
-@@ -862,6 +866,14 @@ namespace s3d
+@@ -862,6 +867,14 @@ namespace s3d
  	{
  		// Ignore those arguments and get the projection from the SDK
  		// VSMatrix vs1 = ShiftedEyePose::GetProjection(fov, aspectRatio, fovRatio);
@@ -216,24 +484,26 @@ index 41d1d8c..ad27a62 100644
  		return projectionMatrix;
  	}
  
-@@ -1051,6 +1063,8 @@ namespace s3d
+@@ -1051,6 +1064,9 @@ namespace s3d
  		}
  	}
  
 +	static bool KeepWeaponInHand(const PClass* cls);
++	static bool ShowWeaponPicture(const PClass* cls, char name[5], int* frame);
 +
  	OpenVRMode::OpenVRMode(OpenVREyePose eyes[2])
  		: VRMode(2, 1.f, 1.f, 1.f, eyes)
  		, vrSystem(nullptr)
-@@ -1063,6 +1077,7 @@ namespace s3d
+@@ -1063,6 +1079,8 @@ namespace s3d
  	{
  		//eye_ptrs.Push(&leftEyeView); // initially default behavior to Mono non-stereo rendering
  
 +		HUDModelKeep = KeepWeaponInHand;
++		HUDModelShow = ShowWeaponPicture;
  		leftEyeView = &eyes[0];
  		rightEyeView = &eyes[1];
  		mEyes[0] = &eyes[0];
-@@ -1245,7 +1260,7 @@ namespace s3d
+@@ -1245,7 +1263,7 @@ namespace s3d
  	//
  	// Anything missing at all means "return false", and the caller falls back to the one-handed
  	// transform, so the worst case here is exactly the behaviour the engine had before.
@@ -242,7 +512,7 @@ index 41d1d8c..ad27a62 100644
  	{
  		const int rearHand = openvr_rightHanded ? 1 : 0;
  		const int frontHand = openvr_rightHanded ? 0 : 1;
-@@ -1262,7 +1277,6 @@ namespace s3d
+@@ -1262,7 +1280,6 @@ namespace s3d
  
  		thp::Result r;
  		r.used = false;
@@ -250,7 +520,7 @@ index 41d1d8c..ad27a62 100644
  
  		if (refused == nullptr)
  		{
-@@ -1318,10 +1332,13 @@ namespace s3d
+@@ -1318,10 +1335,13 @@ namespace s3d
  			}
  		}
  
@@ -267,7 +537,7 @@ index 41d1d8c..ad27a62 100644
  			return false;
  		if (!openvr_rightHanded)
  			out->scale(-1.0f, 1.0f, 1.0f);
-@@ -1348,6 +1365,167 @@ namespace s3d
+@@ -1348,10 +1368,277 @@ namespace s3d
  		return b;
  	}
  
@@ -289,6 +559,20 @@ index 41d1d8c..ad27a62 100644
 +			}
 +		}
 +		return book;
++	}
++
++	// Tefa's poses and the reload under the window's slider (evp_poses.h), and what the window is told about the hands.
++	static evpo::Files evpPoses;
++	static std::string evpShowPicture;			// the picture the window holds the weapon on, "" = none
++	static std::string evpHandsJson;
++
++	static bool ShowWeaponPicture(const PClass*, char name[5], int* frame)
++	{
++		if (evpShowPicture.size() != 5) return false;
++		memcpy(name, evpShowPicture.c_str(), 4);
++		name[4] = 0;
++		*frame = evpShowPicture[4] - 'A';
++		return true;
 +	}
 +
 +	// F-570: some weapons have moments without a picture inside a reload, which empties the hand in VR.
@@ -333,7 +617,7 @@ index 41d1d8c..ad27a62 100644
 +	bool OpenVRMode::HandsOnWeapon(brg::Input& in, double dt) const
 +	{
 +		const hho::Book& book = HoldBook();
-+		if (!vr_body_holds || !book.hasFree) return false;
++		if (!vr_body_holds || !book.hasFree) { evpShowPicture.clear(); evpHandsJson.clear(); return false; }
 +		const int gunHand = openvr_rightHanded ? 1 : 0, offHand = 1 - gunHand;
 +		auto player = (r_viewpoint.camera != nullptr) ? r_viewpoint.camera->player : nullptr;
 +
@@ -355,9 +639,33 @@ index 41d1d8c..ad27a62 100644
 +				stateSec = psp->GetState()->GetTics() / (double)TICRATE;
 +			}
 +		}
-+		if (gun != gunWas) { onGun[0].Forget(); onGun[1].Forget(); }
-+		const bool anew = frame != frameWas;
++		const double now = I_msTimeF() / 1000.0;
++		static bool posesFolderSet = false;
++		if (!posesFolderSet) { evpPoses.SetProgramFolder(std::filesystem::u8path(progdir.GetChars())); posesFolderSet = true; }
++		evpPoses.Poll(now);
++		const evpo::Say say = vr_evp ? evpPoses.Said() : evpo::Say();
++		const std::string weapon = gun != nullptr ? player->ReadyWeapon->GetClass()->TypeName.GetChars() : "";
++		// how far the reload is, 0..60: under the window's slider, or by the picture that plays (a reload starts at its start)
++		static double step = 0;
++		if (gun != gunWas) step = 0;
++		const bool puppet = gun != nullptr && gun->reload.Ok() && say.Reload();
++		if (puppet) { step = say.step; frame = gun->reload.At(step); }
++		else if (gun != nullptr && gun->reload.Ok() && frame != frameWas)
++		{
++			const double at = gun->reload.Of(frame, step);
++			step = at < 0 || (step <= 0 && at > 25) ? 0 : at;
++		}
++		else if (gun == nullptr) step = 0;
++		const bool inReload = puppet || step > 0;
++		evpShowPicture = puppet ? frame : std::string();
++		static int posesRev = 0;
++		const auto reloadKeys = inReload ? evpo::ReadKeys(evpPoses.Tracks(), evp::GunNumber(weapon), evpo::kReload) : std::vector<evpo::Key>();
++
++		if (gun != gunWas || puppet) { onGun[0].Forget(); onGun[1].Forget(); }
++		const bool anew = frame != frameWas || evpPoses.Rev() != posesRev;
++		posesRev = evpPoses.Rev();
 +		gunWas = gun; frameWas = frame;
++		std::string spotSaid[2], poseSaid[2], jointsSaid[2];		// [left, right]
 +
 +		brg::Basis gunB; brg::Vec gunP;
 +		const bool haveGun = gun != nullptr && WeaponRoomFrame(gunB, gunP);
@@ -365,7 +673,9 @@ index 41d1d8c..ad27a62 100644
 +		{
 +			const int h = k == 0 ? gunHand : offHand;
 +			const bool left = h == 0;
-+			if (!in.hand[h].valid) { holds[k] = 0; continue; }
++			const bool shown = puppet && k == 1;					// the window has this hand
++			if (!in.hand[h].valid && !shown) { holds[k] = 0; continue; }
++			in.hand[h].valid = true;
 +
 +			// the hand by itself: a gun-holding hand's place in its own controller's frame, so it does not jump when it lets go
 +			const hho::Place own = left ? hho::mirrored(book.free) : book.free;
@@ -376,21 +686,47 @@ index 41d1d8c..ad27a62 100644
 +			trig = trig < 0 ? 0 : trig > 1 ? 1 : trig; grip = grip < 0 ? 0 : grip > 1 ? 1 : grip;
 +			if (!vr_body_fingers) trig = grip = 0;
 +			if (k == 0 && gun == nullptr && player != nullptr && player->ReadyWeapon != nullptr) grip = 1;		// something without a hold of its own is in it
-+			hho::Bends bends;
++			hho::Bends bends, open = book.freeOpen;
++			std::string spot = weapon.empty() ? "empty hand" : "free";
++			std::string pose = (weapon.empty() ? std::string("no gun") : weapon) + " @ " + spot;
++			if (const hho::Bends* p = evpPoses.Pose(pose, left, now)) open = left ? hho::mirrored(*p) : *p; else pose.clear();
 +			for (int f = 0; f < 5; ++f)
 +			{
 +				const double shut = f == 0 ? (trig > grip ? trig : grip) : f == 1 ? (trig > grip * 0.3 ? trig : grip * 0.3) : grip;
 +				for (int j = 0; j < 3; ++j) for (int a = 0; a < 3; ++a)
-+					bends.a[f][j][a] = book.freeOpen.a[f][j][a] + (book.freeShut.a[f][j][a] - book.freeOpen.a[f][j][a]) * shut;
++					bends.a[f][j][a] = open.a[f][j][a] + (book.freeShut.a[f][j][a] - open.a[f][j][a]) * shut;
 +			}
 +
-+			const hho::Want want = haveGun ? hho::wanted(*gun, k == 1, frame) : hho::Want();
-+			const bool holding = want.ok && (k == 0 || !vr_grip_hold || !evpGripRuns || evpGripHeld);
++			// the starting holds; a pose Tefa saved takes the place of the fingers, and his keys are laid over a reload
++			hho::Want want = haveGun ? hho::wanted(*gun, k == 1, frame) : hho::Want();
++			std::string holdPose;
++			const bool ownFingers = want.ok && memcmp(want.bends.a, (k == 1 ? gun->l : gun->r).bends.a, sizeof(want.bends.a)) == 0;
++			if (want.ok && k == 1 && inReload)
++			{
++				want.at = evpo::Nudged(want.at, reloadKeys, step);
++				std::vector<evpo::Laid> laid;
++				auto lay = [&](double at) {
++					const std::string name = weapon + " @ " + evpo::kReload + (at > 0 ? " @ " + std::to_string((int)(at + 0.5)) : "");
++					const hho::Bends* p = evpPoses.Pose(name, true, now);
++					if (p == nullptr) return;
++					laid.push_back({ at, evpo::operator-(*p, hho::wanted(*gun, true, gun->reload.At(at)).bends) });
++					if (std::fabs(at - step) < 0.5) holdPose = name;
++				};
++				lay(0);
++				for (const auto& key : reloadKeys) if (key.at > 0) lay(key.at);
++				want.bends = evpo::LaidOver(want.bends, laid, step);
++			}
++			else if (want.ok && ownFingers)
++			{
++				const std::string name = k == 1 ? weapon + " @ front grip" : weapon;
++				if (const hho::Bends* p = evpPoses.Pose(name, k == 1, now)) { want.bends = *p; holdPose = name; }
++			}
++			const bool holding = want.ok && (k == 0 || shown || !vr_grip_hold || !evpGripRuns || evpGripHeld);
 +			const double was = holds[k];
 +			holds[k] += (holding ? 1 : -1) * dt / hho::kLetGoSec;
 +			if (holds[k] < 0) holds[k] = 0;
 +			if (holds[k] > 1) holds[k] = 1;
-+			if (k == 0) holds[k] = want.ok ? 1 : 0;				// the weapon hand is simply on it
++			if (k == 0 || shown) holds[k] = want.ok ? 1 : 0;		// the weapon hand is simply on it
 +			if (want.ok)
 +			{
 +				if (was <= 0 && holds[k] > 0) onGun[k].Forget();	// taking hold: straight to where the hold is now
@@ -400,7 +736,15 @@ index 41d1d8c..ad27a62 100644
 +			{
 +				hho::Place g = onGun[k].now;
 +				hho::Bends b = onGun[k].b;
-+				if (k == 0) { b.a[1][1][0] += 16 * trig; b.a[1][2][0] += 10 * trig; }		// the trigger finger pulls
++				if (k == 0 && trig > 0 && ownFingers)										// the trigger finger pulls
++				{
++					const hho::Bends* p = evpPoses.Pose(weapon + " @ trigger pulled", false, now);
++					if (p != nullptr) b = hho::blend(b, *p, trig);
++					else { b.a[1][1][0] += 16 * trig; b.a[1][2][0] += 10 * trig; }
++					if (p != nullptr && trig > 0.5) holdPose = weapon + " @ trigger pulled";
++				}
++				spot = k == 1 ? (inReload ? evpo::kReload : "front grip") : trig > 0.5 ? "trigger pulled" : "grip";
++				pose = holdPose;
 +				if (!openvr_rightHanded) { g = hho::mirrored(g); b = hho::mirrored(b); }		// the weapon is drawn mirrored too
 +				const double t = hho::ease(holds[k]);
 +				at = hho::blend(at, hho::in_frame(gunB, gunP, g), t);
@@ -408,6 +752,24 @@ index 41d1d8c..ad27a62 100644
 +				bends = hho::blend(bends, b, t);
 +			}
 +			else if (left) bends = hho::mirrored(bends);
++
++			// the window shows a spot's fingers on this hand wherever it is
++			if (say.here && !say.showSpot.empty() && say.showHand == (left ? "l" : "r"))
++			{
++				const std::string& s = say.showSpot;
++				const std::string name = s == "grip" ? weapon : (weapon.empty() ? std::string("no gun") : weapon) + " @ " + s;
++				if (const hho::Bends* p = evpPoses.Pose(name, left, now)) { bends = *p; pose = name; }
++				else
++				{
++					pose.clear();
++					if (gun != nullptr && s == "front grip") bends = gun->l.bends;
++					else if (gun != nullptr && (s == "grip" || s == "trigger pulled")) bends = gun->r.bends;
++					else if (s == "free" || s == "empty hand") bends = left ? hho::mirrored(book.freeOpen) : book.freeOpen;
++				}
++				spotSaid[h] = s;
++			}
++			else spotSaid[h] = spot;
++			if (say.here) { poseSaid[h] = pose; jointsSaid[h] = evpo::Joints(bends, left); }
 +
 +			in.hand[h].wrist_set = true;
 +			in.hand[h].wrist = at.p;
@@ -418,6 +780,18 @@ index 41d1d8c..ad27a62 100644
 +				bodyExtra.spread[h][f][j] = bends.a[f][j][1];
 +				bodyExtra.twist[h][f][j] = bends.a[f][j][2];
 +			}
++		}
++		evpHandsJson.clear();
++		if (say.here)
++		{
++			auto text = [](const char* key, const std::string& v) { return std::string("\"") + key + "\":\"" + evp::Escaped(v) + "\","; };
++			evpHandsJson = text("lspot", spotSaid[0]) + text("rspot", spotSaid[1]) + text("lpose", poseSaid[0]) + text("rpose", poseSaid[1]);
++			if (!jointsSaid[0].empty()) evpHandsJson += "\"lj\":" + jointsSaid[0] + ",";
++			if (!jointsSaid[1].empty()) evpHandsJson += "\"rj\":" + jointsSaid[1] + ",";
++			char t[160];
++			snprintf(t, sizeof(t), "\"steps\":60,\"step\":%.2f,\"part\":{\"joint\":\"reload\",\"ok\":%s,\"p\":%.3f,\"by\":\"%s\"},", step, inReload ? "true" : "false", step / evpo::kSteps, puppet ? "window" : "game");
++			evpHandsJson += t;
++			if (gun != nullptr && gun->reload.Ok()) evpHandsJson += "\"partmoves\":[{\"row\":\"grip\",\"move\":\"reload\",\"title\":\"Reload\",\"spot\":\"reload\"}],";
 +		}
 +		if (vr_body_debug)
 +		{
@@ -435,7 +809,13 @@ index 41d1d8c..ad27a62 100644
  	void OpenVRMode::UpdateBodyRig(const HmdMatrix34_t& hmdPose) const
  	{
  		if (!vr_body)
-@@ -1415,17 +1593,21 @@ namespace s3d
+ 		{
++			evpShowPicture.clear();			// nobody holds the weapon on a picture any more
++			evpHandsJson.clear();
+ 			for (int i = 0; i < brg::kPartCount; ++i) bodyRig.parts[i].valid = false;
+ 			return;
+ 		}
+@@ -1415,17 +1702,21 @@ namespace s3d
  		p.stride = vr_body_stride > 0.1f ? vr_body_stride : 0.1f;
  		p.step_height = vr_body_step_height;
  
@@ -458,7 +838,7 @@ index 41d1d8c..ad27a62 100644
  			// Fingers, until pose files drive them: relaxed when nothing is pressed, the index finger closing with the
  			// trigger, the other three with the grip, the thumb with either. Degrees per joint, + = closing.
  			double trig = 0, grip = 0;
-@@ -2291,6 +2473,7 @@ namespace s3d
+@@ -2291,6 +2582,7 @@ namespace s3d
  					const unsigned gunNo = evp::GunNumber(player->ReadyWeapon->GetClass()->TypeName.GetChars());
  					evpz::Zone builtIn;
  					builtIn.x = 0; builtIn.y = vr_grip_zone_up; builtIn.z = vr_grip_zone_fwd; builtIn.r = vr_grip_zone_size;
@@ -466,6 +846,17 @@ index 41d1d8c..ad27a62 100644
  					const evpz::Zone z = evpz::Lookup(windowHere ? zoneFiles.Zones() : nullptr, gunNo, "grip", builtIn);
  					// the window's axes (+x left, z forward) into the hand's (x right, z back), tilted as the weapon is, then into the room
  					const double a = DEG2RAD((float)openvr_weaponRotate);
+@@ -2342,6 +2634,10 @@ namespace s3d
+ 				st.gun = openvr_rightHanded ? st.rhand : st.lhand;
+ 				st.zones = evpZonesJson;
+ 				st.spots = evpSpotsJson;
++				st.more = evpHandsJson;
++				st.puppet = !evpShowPicture.empty();
++				st.lg = evpPoses.Said().lg;
++				st.zone = st.puppet ? evpPoses.Said().zone : std::string();
+ 				const double evpNow = I_msTimeF() / 1000.0;
+ 				evpLink.Write(evpNow, st);
+ 				EVP_BridgeFrame(evpNow, gamestate == GS_LEVEL);
 diff --git a/src/rendering/gl/stereo3d/gl_openvr.h b/src/rendering/gl/stereo3d/gl_openvr.h
 index 5985cdd..7c22d65 100644
 --- a/src/rendering/gl/stereo3d/gl_openvr.h
@@ -482,10 +873,10 @@ index 5985cdd..7c22d65 100644
  	virtual bool RenderPlayerSpritesCrossed() const { return true; }
 diff --git a/src/rendering/gl/stereo3d/hand_holds.h b/src/rendering/gl/stereo3d/hand_holds.h
 new file mode 100644
-index 0000000..f1506f9
+index 0000000..acd9a73
 --- /dev/null
 +++ b/src/rendering/gl/stereo3d/hand_holds.h
-@@ -0,0 +1,236 @@
+@@ -0,0 +1,291 @@
 +// hand_holds.h -- where the player's hands sit on the weapon, and how their fingers bend (2026-12-24, ASH-069).
 +//
 +// The guns were tuned in the headset to the player's real palm, which sits about 10 cm below the controller's own zero
@@ -504,10 +895,12 @@ index 0000000..f1506f9
 +//     "guns":    { "<gun>": { "keep": 1,                                                 stays in the hand on frames without a picture
 +//                             "r": { "pos", "rot", "bends": [45] }, "l": { ... },
 +//                             "bends":  { "<name>": [45] },
++//                             "reload": { "pics": ["GLKED", ..], "tics": [1, ..], "alias": { "GLOK": "GLKE" } },   its order
 +//                             "frames": { "GLKEB": { "r": [6], "l": [6], "lb": "<name>", "snap": 1 } } } } }
 +//   rot: degrees, turned about x first, then y, then z. 45 = thumb, index .. little finger, three joints each, curl spread twist.
 +//   A frame's "r" / "l" (place, turn) take the place of the gun's own while that picture of the weapon shows: the recoil, and
-+//   the left hand's way through a reload. "snap": the hand jumps with the part it carries instead of gliding there.
++//   a hand's way through a reload. "lb" / "rb": the fingers for it, by name. "snap": the hand jumps with the part it carries
++//   instead of gliding there (1 = both hands, "l" or "r" = that one).
 +//
 +// Pure C++17, no engine types; tested on its own by engine/run_hand_holds_test.bat in the Ashes repo.
 +#pragma once
@@ -516,6 +909,8 @@ index 0000000..f1506f9
 +#include <map>
 +#include <string>
 +#include <cctype>
++#include <utility>
++#include <vector>
 +
 +namespace hho {
 +
@@ -572,11 +967,45 @@ index 0000000..f1506f9
 +}
 +inline Hold mirrored(Hold h) { h.at = mirrored(h.at); h.bends = mirrored(h.bends); return h; }
 +
-+struct Key { bool hasR = false, hasL = false, snap = false; Place r, l; std::string lb; };
++struct Key { bool hasR = false, hasL = false, snapR = false, snapL = false; Place r, l; std::string rb, lb; };
++
++// The pictures of a weapon's reload in the order and for as long as they play: a point of the reload 0..60 is a picture and back.
++struct Reload
++{
++	std::vector<std::pair<std::string, double>> pics;		// picture, where it begins (0..60)
++	std::map<std::string, std::string> alias;				// the same moment in other pictures: a whole set ("GLOK" as "GLKE") or one ("FFARF" as "FFARK")
++	bool Ok() const { return !pics.empty(); }
++	std::string At(double step) const
++	{
++		size_t i = 0;
++		while (i + 1 < pics.size() && pics[i + 1].second <= step + 1e-9) i++;
++		return pics.empty() ? "" : pics[i].first;
++	}
++	// Where picture `pic` is; the first one at or after `last` when it comes more than once. -1 = not of the reload.
++	double Of(const std::string& pic, double last) const
++	{
++		for (int turn = 0; turn < 2; ++turn)
++		{
++			std::string p = pic;
++			if (turn)
++			{
++				auto a = alias.find(pic);
++				if (a != alias.end()) p = a->second;
++				else if ((a = alias.find(pic.substr(0, 4))) != alias.end()) p = a->second + pic.substr(4);
++				else return -1;
++			}
++			double first = -1;
++			for (const auto& k : pics) if (k.first == p) { if (k.second >= last - 1e-9) return k.second; if (first < 0) first = k.second; }
++			if (first >= 0) return first;
++		}
++		return -1;
++	}
++};
 +
 +struct Gun
 +{
 +	bool keep = false;
++	Reload reload;
 +	Hold r, l;
 +	std::map<std::string, Bends> bends;
 +	std::map<std::string, Key> frames;
@@ -614,8 +1043,24 @@ index 0000000..f1506f9
 +				key.hasR = ReadSix(e.second->Kid("r"), key.r);
 +				key.hasL = ReadSix(e.second->Kid("l"), key.l);
 +				const evpz::Node* lb = e.second->Kid("lb"); if (lb && lb->isStr) key.lb = lb->str;
-+				const evpz::Node* sn = e.second->Kid("snap"); key.snap = sn && sn->isNum && sn->num != 0;
++				const evpz::Node* rb = e.second->Kid("rb"); if (rb && rb->isStr) key.rb = rb->str;
++				if (const evpz::Node* sn = e.second->Kid("snap"))
++				{
++					key.snapR = (sn->isNum && sn->num != 0) || (sn->isStr && sn->str == "r");
++					key.snapL = (sn->isNum && sn->num != 0) || (sn->isStr && sn->str == "l");
++				}
 +				gun.frames[upper(e.first)] = key;
++			}
++			if (const evpz::Node* r = k.second->Kid("reload"))
++			{
++				const evpz::Node* pics = r->Kid("pics"); const evpz::Node* tics = r->Kid("tics");
++				if (pics && tics && pics->isList && tics->isList && pics->list.size() == tics->list.size() && !pics->list.empty())
++				{
++					double all = 0, at = 0;
++					for (const auto& t : tics->list) all += t->num;
++					for (size_t i = 0; i < pics->list.size() && all > 0; ++i) { gun.reload.pics.push_back({ upper(pics->list[i]->str), 60.0 * at / all }); at += tics->list[i]->num; }
++				}
++				if (const evpz::Node* a = r->Kid("alias")) for (const auto& e : a->kids) gun.reload.alias[upper(e.first)] = upper(e.second->str);
 +			}
 +			guns[k.first] = gun;
 +			count++;
@@ -679,8 +1124,9 @@ index 0000000..f1506f9
 +	if (!w.ok || k == g.frames.end()) return w;
 +	const Key& key = k->second;
 +	if (left ? key.hasL : key.hasR) w.at = left ? key.l : key.r;
-+	w.snap = key.snap;
-+	if (left && !key.lb.empty()) { auto b = g.bends.find(key.lb); if (b != g.bends.end()) w.bends = b->second; }
++	w.snap = left ? key.snapL : key.snapR;
++	const std::string& name = left ? key.lb : key.rb;
++	if (!name.empty()) { auto b = g.bends.find(name); if (b != g.bends.end()) w.bends = b->second; }
 +	return w;
 +}
 +

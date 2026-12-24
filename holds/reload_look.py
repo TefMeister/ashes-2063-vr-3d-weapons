@@ -1,6 +1,8 @@
 """A whole reload as the engine will show it, both hands on the gun, without the game:
 
-    python reload_look.py <HANDHOLD.json> <gun> <PICTURELETTERS,...> <out.png> [from]      from: left (default), wearer, right, below
+    python reload_look.py <HANDHOLD.json> <gun> <PICTURELETTERS,...> <out.png> [from [x,y,z,size]]
+
+from: left (default), wearer, right, below. x,y,z,size: the middle of the picture on the gun and how much of it is seen, metres.
 
 Reads the very file the engine reads, so a wrong place in the data shows here."""
 import json
@@ -28,7 +30,8 @@ if __name__ == "__main__":
     g = json.load(open(path))["guns"][name]
     gun, body = Gun(os.path.join(specs.PACKS, name + ".pk3")), Body()
     hands = {"r": Hand(body, "R"), "l": Hand(body, "L")}
-    tiles, mid = [], None
+    look = [float(v) for v in sys.argv[6].split(",")] if len(sys.argv) > 6 else [-0.04, -0.13, -0.09, 0.56]
+    tiles, mid = [], np.array(look[:3])
     for w in seq.split(","):
         for pic in [w[:4] + c for c in w[4:]]:
             T, C, M = gun.tris(pic[:4], pic[4])
@@ -37,7 +40,5 @@ if __name__ == "__main__":
             for s in "rl":
                 h = g[s]
                 things.append(pose(hands[s], e.get(s, h["pos"] + h["rot"]), g["bends"][e[s + "b"]] if s + "b" in e else h["bends"]))
-            if mid is None:
-                mid = np.array([-0.04, -0.13, -0.09])
-            tiles.append(shot(things, to, up, mid, 0.56, (330, 300), "%s %s %s" % (pic, e.get("lb", ""), e.get("rb", "")), n=120000))
+            tiles.append(shot(things, to, up, mid, look[3], (330, 300), "%s %s %s" % (pic, e.get("lb", ""), e.get("rb", "")), n=120000))
     sheet([tiles[i:i + 6] for i in range(0, len(tiles), 6)], out)

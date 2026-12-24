@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import zipfile
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -153,8 +154,10 @@ def gun(name):
 
 def build(path, names=None):
     guns, classes = {}, {}
-    for name in names or specs.GUNS:
-        g, cl, n, off = gun(name)
+    names = list(names or specs.GUNS)
+    with ProcessPoolExecutor(min(7, len(names))) as ex:
+        built = list(ex.map(gun, names))
+    for name, (g, cl, n, off) in zip(names, built):
         guns[name] = g
         for c in cl:
             classes[c] = name

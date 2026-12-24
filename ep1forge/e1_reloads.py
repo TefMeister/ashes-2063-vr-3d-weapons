@@ -148,7 +148,7 @@ GUNS = {
         ("ING3", "I3E2"), "I3GR", ("C", "D", "E", "F", "GHI", "J", "K", "L", "MNR"), ("OPQ", "STU"),
         lambda s: ("knob", (0, 0, 16 * s)))},                                    # its knob is one piece with the gun
     # The left hand stays on the fore-end and tips the barrels; the right one brings two shells.
-    "e1_sawed_off": {"steps": table(
+    "e1_sawed_off": {"rides": "barrels", "steps": table(
         row("SAWR", "A", barrels=0),
         row("SAWR", "B", barrels=0.45),
         row("SAWR SAWS", "CD", barrels=1),

@@ -21,6 +21,7 @@ class Moves:
         self.gun = Gun(os.path.join(specs.PACKS, name + ".pk3"))
         self.rest = specs.GUNS[name]["frame"]
         self.part = {v: k for k, v in self.gun.names.items()}
+        self.seen, self.moved = {}, {}
 
     def box(self, name, lo, hi, model="mech", at=None):
         """A part of its own out of the moving model: its points between two corners in picture `at` (else at rest)."""
@@ -29,10 +30,17 @@ class Moves:
         P = np.concatenate([self.gun.place(v[self.gun.index[(s, l, i)]]) for _, _, v in self.gun.data[i]])
         self.part[name] = i
         self.only = getattr(self, "only", {})
+        self.seen, self.moved = {}, {}
         self.only[name] = np.flatnonzero(((P > np.asarray(lo)) & (P < np.asarray(hi))).all(1))
         return len(self.only[name])
 
     def points(self, part, frame):
+        key = (part, frame[0], frame[1])
+        if key not in self.seen:
+            self.seen[key] = self._points(part, frame)
+        return self.seen[key]
+
+    def _points(self, part, frame):
         i = self.part[part]
         f = self.gun.index.get((frame[0], frame[1], i))
         if f is None:
@@ -52,11 +60,16 @@ class Moves:
                 return P
 
     def of(self, part, frame):
-        Q = self.points(part, frame)
-        if Q is None:
+        """None = not drawn. Worked out once per different shape of the part: most pictures share one."""
+        i = self.part[part]
+        f = self.gun.index.get((frame[0], frame[1], i))
+        if f is None:
             return None
-        R, t, miss = move(self.built(part), Q)
-        return (R, t, miss)
+        key = (part, f)
+        if key not in self.moved:
+            Q = self.points(part, frame)
+            self.moved[key] = None if Q is None else move(self.built(part), Q)
+        return self.moved[key]
 
 
 def angle(R):
