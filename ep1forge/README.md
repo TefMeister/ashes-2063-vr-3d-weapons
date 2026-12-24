@@ -16,10 +16,26 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 | 4. cubes | `e1_make.py all <gun>` with a design `e1_<gun>.py` (`e1_kit.py` loads the master) | one pack per gun, the same smudge look as the November set |
 | 4a. look inside | `slice_cubes.py <gun> <x> <y0:y1> <z0:z1>` | one slice of the finished cubes in letters and in brightness |
 | 4b. look at it moving | `pose_look.py <gun.pk3> <out.png> REVG:A REVR:D` | the packed gun in the game's own frames, no game needed: a part that moves wrong shows here (it caught the jackhammer's upright handle going along with the hammer) |
+| other way: Forge2 | `f2_jackhammer.py` (the model, in Blender), `f2_paint.py` (its wear, ordinary Python), `f2_to_glb.py` (a master for the cubes), `f2_kit.py` (cubes from a gun of closed solids) | a smooth, detailed gun with its moving parts apart. Forge2 is presidentkoopa's workshop, on this PC only; nothing of it is in here |
+| second set | `ck_make.py all <gun>` (`ck_design.py`, `ck_blocky.py`) | the same guns in visibly mixed cubes, in a folder of their own (ASH-071) |
 | body | `../tools/iqm_export.py` | a body with bones, from Blender to the game's file, checked against `../body/STANDARDS.md` |
 
 ## Found out so far
 
+- **The second, blockier set** (ASH-071) `[compile-verified 2026-12-24]`: all fourteen guns packed as `ck_<gun>`, not run, not worn.
+  Main lessons: a cube's colour must come from the skin that is SEEN (a barrel's dark lining made black "holes" in its top);
+  27 mm cubes wreck a gun's shape, 13.6 mm is the biggest that keeps it; big cubes stay out of a barrel and the bore is cut
+  again afterwards; scratches are cut last, fine, into the big cubes. A gun fills in seconds once its fine model is kept.
+- **The Scavenger in cubes** (`../body/cube_body.py`) `[compile-verified 2026-12-24]`: 84,178 triangles with both gloves (the smooth one: 59,800).
+  His smooth body is a thin skin, open at collar and cuffs, so it is filled slice by slice. Fill first, give each whole cube its
+  bone after: filling bone by bone made a seam of crumbs at every joint and three times the triangles.
+
+- **The game's jackhammer (Tefa's Stun Ram) with Forge2** (ASH-070) `[measured 2026-12-24, pictures from six angles]`: 249 closed pieces,
+  60,108 triangles, shape read off Tefa's own model on the grid. The piston is one piece with the head and starts 20 cubes
+  inside the collar, so a strike of 16 cubes leaves no gap; the present one opens 10 to 16 cubes. Chips and scratches show
+  dulled steel (0.40 of clean), or they read as white lines. Forge2's own hand-finding step found no hold on the raw model:
+  it wants marked places. Inside Blender it needs pillow, scipy and shapely, fetched to a folder of their own.
+- **The red jackhammer of 2026-12-23 is dropped** (Tefa 2026-12-24); its design is in `archive/`, its pack out of the set.
 - **FLUX.1 schnell ignores the game's picture** `[measured 2026-12-23, 10 guns]`: the sawed-off came out as a pump gun, the
   machine pistol as rifles, the crowbar as axes. Usable from that batch: revolver, handgun, pump and classic shotgun.
   `ep1_pictures.py` is that old step; its memory guard and picture sheet are still used. **FLUX.2 klein 4B** (Apache 2.0)

@@ -36,6 +36,8 @@ def build(todo, folder):
             mat = trimesh.visual.material.PBRMaterial(baseColorTexture=build_body.paint(glb, 2048), roughnessFactor=0.9, metallicFactor=0)
             m = trimesh.Trimesh(Q[:, [1, 2, 0]], z["tris"], process=False, visual=trimesh.visual.TextureVisuals(uv=z["uv"], material=mat))
             same = np.unique(P.round(5), axis=0, return_inverse=True)[1].ravel()       # smooth over the paint's cuts
+            if "flat" in z.files:
+                same = np.arange(len(P))
             n = np.zeros((same.max() + 1, 3))
             for k in range(3):
                 np.add.at(n, same[z["tris"][:, k]], m.face_normals * m.area_faces[:, None])

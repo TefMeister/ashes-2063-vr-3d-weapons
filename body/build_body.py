@@ -19,7 +19,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "tools"), os.path.join(HERE, "bones")]
 import build_body_bones as standin  # noqa: E402
 from iqm_write import write_iqm  # noqa: E402
 
-BUDGET = {"glove": 10500, "body": 40500, "standin": 40500}
+BUDGET = {"glove": 10500, "body": 40500, "standin": 40500, "cubes": 90000}         # cubes: body, both gloves and the joints in one
 FOLDER = "models/ashes2063/body"
 
 
@@ -35,6 +35,8 @@ def piece(path):
     z = np.load(path)
     P, F, uv, keep, share = z["points"], z["tris"], z["uv"], z["bones"], z["shares"]
     _, same = np.unique(P.round(5), axis=0, return_inverse=True)
+    if "flat" in z.files:                                           # cubes (cube_body.py): every face keeps its own light
+        same = np.arange(len(P))
     same = same.ravel()
     face_n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])
     N = np.zeros((same.max() + 1, 3))
@@ -74,7 +76,7 @@ def main():
             what, npz, glb, size = (drive + ["2048"])[:4] if len(drive) < 5 else drive[:4]
             npz, glb = npz.replace("|/", ":/"), glb.replace("|/", ":/")
             v, t = piece(npz)
-            kind = "glove" if "glove" in what else "body"
+            kind = "glove" if "glove" in what else "cubes" if what == "cubes" else "body"
             pic = ("glove" if kind == "glove" else what) + ".png"
             if pic not in pics:
                 paint(glb, int(size)).save(os.path.join(out, pic))
