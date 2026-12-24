@@ -58,18 +58,29 @@ shell. `sh redo.sh <gun> ...` fits a gun's reload holds again and writes the dat
 `reload_look.py <json> <gun> <PICTURES> <out.png> [left|wearer|right|below] [x,y,z,size]` draws a reload with both hands.
 `build_holds.py` stops when a pack is more than 2 mm off the table.
 
-State 2026-12-24 17:28: engine built, 28 + 23 + 18 checks pass, all eleven packs within 0.1 mm of the table; NOT yet seen in the game.
+State 2026-12-24: all eleven packs within 0.1 mm of the table; seen in the game, below.
 
 ## Seen in the game (pretend headset, 2026-12-24, n=1 each)
 
 - Both hands sit on all fourteen guns. All eleven reloads were filmed as they really play (fire, press B, a quarter of the speed), and nine were also walked
   through with the Reload slider. Magazines, shells, slug, rounds, valve and knob travel with the hand. `[verified-live 2026-12-24, n=1]`
-- The gun stays in the hand on the game's empty frames (F-570): seen on the handgun, both of its empty moments.
+- The gun stays in the hand on the game's empty frames (F-570): seen on the handgun, both of its empty moments, and on the junker musket. The sawed-off and
+  the machine pistols go by the same rule; no picture caught one of theirs.
 - Letting go with the left grip: the gun turns back to one hand, the hand goes to its own place, and it takes hold again. Seen on the battle rifle.
-- Found there and changed (second look owed): a hand that brings a round, a shell or a slug now JUMPS with it (`build_holds.py`, `LOOSE`); before, the round
+- Found there and changed (seen right on the revolver and the musket at a tenth of the speed): a hand that brings a round, a shell or a slug now JUMPS with it (`build_holds.py`, `LOOSE`); before, the round
   showed first and the hand glided after it. The handgun's reload ends with the pictures of its beginning, so the table names the picture with which the
   hands' work is over (`"done": "GLOKT"`).
 - Holds of the kind `pinch` (`specs.py`) are placed by where the fingertips meet, the thumb and two fingers solved to stand 17 mm apart (`pinched()`).
+
+- The junker musket stands empty after its shot and waits for B; it does not reload by itself `[verified-live 2026-12-24, n=1]`.
+
+## Posing the hands (Tefa's part): `body/pose_session.py`, the Desktop icon "Ashes EVP test"
+
+One double click: Ashes on the pretend headset, both hands on the handgun, Enhanced VR Presence open on it, and a numbered gun list in the black window.
+GRIP ZONES, the Front Grip row, has the RELOAD slider; HAND POSES has the fingers. A saved pose is in the game at once `[verified-live 2026-12-24, n=1 each: a pose
+at the front grip, one at step 15 of a reload, a key made and taken away]`. At the end the poses go to the headset launcher's engine folder, to a shared folder
+beside the hand rules pack, and to `holds/poses/` here; the play folder posed in last wins, what it replaces is kept in "poses before <date>".
+None of Tefa's poses exist yet: what is on the guns is the fitter's starting hold.
 
 ### Looking at it: `body/scav_sim.py`
 

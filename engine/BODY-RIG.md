@@ -148,4 +148,6 @@ New settings from these runs: `vr_body_preview` (metres ahead, 0 = off) and `vr_
    (`vr_weapon_in_world`, on): the arm hides the gun. The other side of it: a wall now hides a gun pushed into it, as it hides the hand. `[verified-live 2026-12-24, n=1]`
 3. **The sleeve wrung thin at the elbow** with the palm up under a long gun: 150 to 160 degrees of twist, all at the elbow `[measured, all fourteen guns]`. Now
    the shoulder takes a fifth, the elbow two fifths, the wrist two fifths (`body_bones.h`, `shared_twist`), fading out on the far side where no arm can go, so nothing
-   jumps when a hand is turned all the way round `[verified-numerically]`. Not seen in the game yet.
+   jumps when a hand is turned all the way round `[verified-numerically]`. Sleeves full from shoulder to glove on eight guns. `[verified-live 2026-12-24, n=1]`
+
+Still to do: a few small dark chips on the left sleeve near the shoulder while that arm reaches across to the junker musket's bolt (on the fault list).

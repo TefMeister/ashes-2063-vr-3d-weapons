@@ -58,7 +58,7 @@ HANDS = os.path.join("D:" + os.sep, "Ashes 2063", "3D blender", "hand rules")
 # test's, with the gun's tilt Tefa tuned in the headset (-50; the body test still had -40) and the two-handed settings on.
 EPISODES["ep1body"] = dict(
     EPISODES["ep1new"], packs=EPISODES["ep1new"]["packs"], bat="Play Ashes 2063 VR (Scavenger and new Episode 1 guns)",
-    lnk="Ashes 2063 VR - Scavenger and new Episode 1 guns", engine="gzdoomvr-quest", ini="ashes-vr-scavenger.ini",
+    lnk="Ashes 2063 VR - Scavenger and new Episode 1 guns", engine="gzdoomvr-scavenger", ini="ashes-vr-scavenger.ini",
     ini_from=("ashes-vr-questavatar.ini", {"openvr_weaponRotate": "-50", "vr_two_handed_draw": "true", "vr_two_handed_max_disagree": "180",
                                            "vr_two_handed_min_sep": "0", "vr_weapon_glide": "false", "snd_musicvolume": "0"}),
     after=[os.path.join(EP1NEW, "body", "pack", "scavenger.pk3"), os.path.join(HANDS, "Ashes2063_hand_rules_test.pk3"),

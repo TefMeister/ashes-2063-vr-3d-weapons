@@ -1,6 +1,7 @@
 """The Scavenger with the new Episode 1 guns on the pretend headset, one start for many looks (2026-12-24, ASH-053, ASH-069).
 
-    python body/scav_sim.py start [more.pk3 ...]     starts the game and leaves it running (ASK TEFA before every start)
+    python body/scav_sim.py start [more.pk3 ...] [slow=0.1]     starts the game and leaves it running (ASK TEFA before every start);
+                                                     slow = the game's speed, for films; WEAR=1 before it = the wear launcher's settings
     python body/scav_sim.py do "gun Glock; hands; own ahead; shot a; cam right; shot b"
     python body/scav_sim.py stop                     closes it by its window, puts the pretend headset away, prints problems
 
@@ -119,7 +120,7 @@ def arg_list(extra):
         shutil.copy(os.path.join(B.DEV, "ashes-sim-questavatar.ini"), cfg)
     if os.environ.get("WEAR"):                                                # a copy of the settings Tefa's own launcher uses
         cfg = os.path.join(B.DEV, "ashes-sim-scavwear.ini")
-        shutil.copy(os.path.join(B.RES, "..", "gzdoomvr-quest", "ashes-vr-scavenger.ini"), cfg)
+        shutil.copy(os.path.join(L.GAME, L.EPISODES["ep1body"]["engine"], "ashes-vr-scavenger.ini"), cfg)
     return ["-iwad", os.path.join(B.RES, "freedoom-0.12.1", "freedoom2.wad"), "-file", *files, "-config", cfg,
             "+vr_mode", "10", "+vid_fullscreen", "0", "+win_w", str(WINDOW[0]), "+win_h", str(WINDOW[1]), "+set", "language", "enu",
             "-skill", "3", "+map", "MAP01", "+snd_musicvolume", "0", "+i_pauseinbackground", "0", "+vid_activeinbackground", "1",
@@ -140,6 +141,10 @@ def start(extra):
     os.makedirs(OUT, exist_ok=True)
     if os.path.exists(STATE):
         raise SystemExit("already running (or stop was never called): " + STATE)
+    clash = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(B.VRBENCH[-1]))), "clash.py")
+    held = subprocess.run([sys.executable, clash], capture_output=True, text=True).stdout.strip() if os.path.exists(clash) else ""
+    if held and "nothing held" not in held:                                   # another window's game has this PC's one place for a game
+        raise SystemExit("not started, another window has the game place: " + held.splitlines()[0])
     if not os.path.isdir(ENGINE):
         shutil.copytree(os.path.join(B.DEV, "engine-oc"), ENGINE)
     shutil.copy(os.path.join(B.BUILD_OUT, "gzdoom.exe"), os.path.join(ENGINE, "gzdoomvr.exe"))
