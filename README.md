@@ -39,7 +39,7 @@ the download as patches. From here on each weapon is improved one at a time.
 ## Where it stands (2026-12-23)
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2026-12-23):** Restarting from the player's body: Enhanced VR Presence, zone spheres, a right-hip weapon swap, the left hand's hold on every weapon, long guns that spray when held in one hand and running on a stick click all work in our engine on the pretend headset (not yet worn); about 250 cube models wait for review.
+**Newest (2026-12-23):** Restarting from the player's body: Enhanced VR Presence, zone spheres, a right-hip weapon swap, the left hand's hold on every weapon, long guns that spray when held in one hand and running on a stick click all work in our engine on the pretend headset (not yet worn). All fourteen Episode 1 weapons are remade in cubes from the game's own pictures, and the Scavenger's own body is built with bones and gloves; neither has been tried in the game yet. About 250 cube models wait for review.
 <!-- /where it stands -->
 
 - **Starting again from the player's body**, so that hands, holsters and weapons all hang on it. In our own build of the
