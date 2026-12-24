@@ -49,4 +49,13 @@ Still rough: right thumb and trigger finger on the battle rifle (20 mm off the t
 model, so both hands go along with the recoil and the left one with the pump, and cannot drift off the part they are on.
 Weapons marked `keep` in `specs.py` stay in the hand on the pictures the game leaves empty inside a reload (F-570).
 
-State 2026-12-24: compiles, 21 of 21 checks pass; NOT yet seen in the game. Next: the left hand's way through each reload.
+## The reloads
+
+`../ep1forge/e1_reloads.py` says, picture by picture, where every loose part is and which hold each hand uses; the packer reads the
+same table, so gun and hands cannot drift apart. The extra holds (on the magazine, the slide, the bolt, a shell ...) are `EXTRA` in
+`specs.py`: a line to close round (`at` ...), or `pinch` = the place where thumb and first finger meet, for a hand that brings a
+shell. `sh redo.sh <gun> ...` fits a gun's reload holds again and writes the data file (seconds; all eleven about 40 s).
+`reload_look.py <json> <gun> <PICTURES> <out.png> [left|wearer|right|below] [x,y,z,size]` draws a reload with both hands.
+`build_holds.py` stops when a pack is more than 2 mm off the table.
+
+State 2026-12-24 17:28: engine built, 28 + 23 + 18 checks pass, all eleven packs within 0.1 mm of the table; NOT yet seen in the game.
