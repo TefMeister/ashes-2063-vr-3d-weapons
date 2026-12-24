@@ -90,6 +90,7 @@ struct Params {
 	// arms
 	double upper_arm = 0.32;             // shoulder joint to elbow
 	double forearm   = 0.27;             // elbow to wrist
+	double shoulder_reach = 0.09;        // how far a shoulder comes along towards a hand that is too far away
 	double wrist_back_of_controller = 0.06;   // the controller's origin is in the palm; the wrist is behind it...
 	double wrist_below_controller   = 0.02;   // ...and a little below it
 	double elbow_out  = 0.6;             // where the elbow bends to, as a direction in the body's frame:
@@ -129,7 +130,7 @@ struct Rig {
 	Vec neck, hip_centre;
 	Vec shoulder[2], elbow[2], wrist[2]; // [Left], [Right]
 	Vec hip[2], knee[2], ankle[2];
-	bool arm_straight[2];                // the controller was out of reach; the forearm points at it and stops short
+	bool arm_straight[2];                // the hand is further away than arm and shoulder reach: the rest of the way is a gap at the ELBOW, inside the sleeve
 	double walk_phase = 0.0, walk_amp = 0.0;
 	double foot_lift[2];                 // how high each foot is off the floor this frame
 };
@@ -272,6 +273,9 @@ inline void update(const Input& in, const Params& p, double dt, State& st, Rig& 
 		{
 			out.wrist[side] = h.wrist_set ? h.wrist : h.pos + h.b.z * (p.wrist_back_of_controller * s) - h.b.y * (p.wrist_below_controller * s);
 			hand_up = h.b.y;
+			const Vec way = out.wrist[side] - out.shoulder[side];
+			const double over = len(way) - (p.upper_arm + p.forearm) * s;
+			if (over > 0) out.shoulder[side] = out.shoulder[side] + unit(way) * (over < p.shoulder_reach * s ? over : p.shoulder_reach * s);
 		}
 		else
 		{
@@ -280,6 +284,8 @@ inline void update(const Input& in, const Params& p, double dt, State& st, Rig& 
 		}
 		Vec pole = out.body_right * (sgn * p.elbow_out) + down * p.elbow_down - out.body_forward * p.elbow_back;
 		out.elbow[side] = two_bone(out.shoulder[side], out.wrist[side], p.upper_arm * s, p.forearm * s, pole, down, &out.arm_straight[side]);
+		// never a gap at the wrist: the glove would be pulled out between sleeve and fingers (seen 2026-12-24 on the long guns)
+		if (out.arm_straight[side]) out.elbow[side] = out.wrist[side] - unit(out.wrist[side] - out.shoulder[side]) * (p.forearm * s);
 		const int ua = (side == Right) ? UpperArmR : UpperArmL;
 		const int fa = (side == Right) ? ForearmR : ForearmL;
 		out.parts[ua].valid = true; out.parts[ua].pos = out.shoulder[side];

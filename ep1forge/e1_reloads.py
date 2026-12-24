@@ -101,7 +101,8 @@ def pump_gun(s):
 
 GUNS = {
     # Empty: the slide stays back until the new magazine is in. Loaded or empty, the left hand racks it at the end (GLOK Q R S).
-    "e1_handgun": {"way": (0, -0.94, 0.35), "steps": table(
+    # Done = the slide is home: the pictures of the beginning play once more after it, and the hand must not go back to the magazine.
+    "e1_handgun": {"way": (0, -0.94, 0.35), "done": "GLOKT", "steps": table(
         row("GLKE", "DE", slide=1),
         row("GLKE", "FG", left="push@mag~", mag=0, slide=1),
         row("GLKE", "H", left="mag@mag", mag=40, slide=1),
@@ -255,7 +256,10 @@ def order(gun, there):
         else:
             pics.append(p)
             tics.append(t)
-    return {"pics": pics, "tics": tics, "alias": alias}
+    out = {"pics": pics, "tics": tics, "alias": alias}
+    if "done" in GUNS[gun]:
+        out["done"] = GUNS[gun]["done"]
+    return out
 
 
 def shift_of(gun, part, value):

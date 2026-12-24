@@ -16,7 +16,7 @@
 //     "guns":    { "<gun>": { "keep": 1,                                                 stays in the hand on frames without a picture
 //                             "r": { "pos", "rot", "bends": [45] }, "l": { ... },
 //                             "bends":  { "<name>": [45] },
-//                             "reload": { "pics": ["GLKED", ..], "tics": [1, ..], "alias": { "GLOK": "GLKE" } },   its order
+//                             "reload": { "pics": ["GLKED", ..], "tics": [1, ..], "alias": { "GLOK": "GLKE" }, "done": "GLOKT" },   its order
 //                             "frames": { "GLKEB": { "r": [6], "l": [6], "lb": "<name>", "snap": 1 } } } } }
 //   rot: degrees, turned about x first, then y, then z. 45 = thumb, index .. little finger, three joints each, curl spread twist.
 //   A frame's "r" / "l" (place, turn) take the place of the gun's own while that picture of the weapon shows: the recoil, and
@@ -95,7 +95,14 @@ struct Reload
 {
 	std::vector<std::pair<std::string, double>> pics;		// picture, where it begins (0..60)
 	std::map<std::string, std::string> alias;				// the same moment in other pictures: a whole set ("GLOK" as "GLKE") or one ("FFARF" as "FFARK")
+	std::string done;										// the picture with which the hands' work is over: pictures that come again after it move no hand
 	bool Ok() const { return !pics.empty(); }
+	// The picture whose hold counts at this point: the one that shows, or `done` once that has played.
+	std::string Holds(const std::string& pic, double step) const
+	{
+		if (!done.empty()) for (const auto& k : pics) if (k.first == done) return step >= k.second - 1e-9 && step > 0 ? done : pic;
+		return pic;
+	}
 	std::string At(double step) const
 	{
 		size_t i = 0;
@@ -181,6 +188,7 @@ public:
 					for (const auto& t : tics->list) all += t->num;
 					for (size_t i = 0; i < pics->list.size() && all > 0; ++i) { gun.reload.pics.push_back({ upper(pics->list[i]->str), 60.0 * at / all }); at += tics->list[i]->num; }
 				}
+				if (const evpz::Node* d = r->Kid("done")) gun.reload.done = upper(d->str);
 				if (const evpz::Node* a = r->Kid("alias")) for (const auto& e : a->kids) gun.reload.alias[upper(e.first)] = upper(e.second->str);
 			}
 			guns[k.first] = gun;

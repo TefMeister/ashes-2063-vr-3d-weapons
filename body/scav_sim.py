@@ -8,11 +8,16 @@ Steps for `do`, split by ";" :
     gun <class> [loaded n]      take that weapon in hand (every one is given at the start)
     hands [rx ry rz lx ly lz] [letgo] [trigger] [b]     both controllers, metres, as if facing -z (nothing said: the usual hold)
     own <pitch> [yaw]           your own eyes, the head that way
-    cam <side> [metres] [on right|left|gun]    the flying camera, looking at a hand: right, left, front, back, top, under, rq, lq
+    cam <side> [metres] [a<metres>] [on right|left]    the flying camera, looking at the gun in the hand (a0.2 = that far ahead of
+                                its grip) or at a controller; sides: right, left, front, back, top, under, rq, lq, rf, lf
     shot <name>                 the picture (left eye, cut to the middle) -> <out>/<name>.png
     set <console setting> <value>       over the engine's own pipe
     zoom <degrees>              narrows the view (half its width), 0 puts it back
     sheet <name> <picture> ...  those pictures side by side
+    press trigger|b [times] [seconds between]        a button pressed and let go, the hands where they are
+    pose <0..60>|off            the posing window's Reload slider: the gun held on that moment of its reload
+    strip <name> <gun file> [PICS]      the slider walked through that gun's reload, one picture each, as a sheet
+    film <name> <seconds>       pictures as fast as they come, each with the game's own weapon picture, as a sheet
     wait <seconds> | log <text> [n] | perf [seconds]
 
 The engine is a copy of the pretend-headset engine folder, refreshed from this PC's engine build at `start`; the installed
@@ -42,6 +47,8 @@ STATE = os.path.join(OUT, "running.json")
 CONSOLE = os.path.join(OUT, "console.log")
 EVP = os.path.join(ENGINE, "evp")
 BODY = os.path.join(L.EP1NEW, "body", "pack", "scavenger.pk3")
+HOLDS = os.path.join(HERE, "build", "hand_holds.json")
+LEVEL = 40                                   # the controllers tip up this far, so that a gun tilted by -40 lies level
 EYE, WINDOW = B.EYE, (2200, 1100)
 RIGHT, LEFT = (0.14, 1.28, -0.34), (-0.06, 1.30, -0.62)
 GUNS = L.EPISODES["ep1new"]["give"].split()
@@ -65,7 +72,7 @@ class ScavSimHandler : EventHandler
 			for (int i = 0; i < ammo.Size(); i++) { class<Inventory> c = ammo[i]; if (c) p.GiveInventory(c, 999); }
 		}
 		int ask = CVar.FindCVar('sim_gun').GetInt();
-		if (ask != lastAsk && ask > 0 && ask <= guns.Size())
+		if (Level.maptime > 5 && ask != lastAsk && ask > 0 && ask <= guns.Size())
 		{
 			lastAsk = ask;
 			class<Inventory> c = guns[ask - 1];
@@ -98,7 +105,7 @@ def arg_list(extra):
         z.writestr("zscript.txt", SIM_ZS % dict(guns=names(GUNS), ammo=names(e["ammo"].split())))
         z.writestr("cvarinfo.txt", "server int sim_gun = 0;\n")
         z.writestr("mapinfo.txt", 'GameInfo\n{\n\tAddEventHandlers = "ScavSimHandler"\n}\n')
-    files += [rules, *extra, sim]
+    files += [rules, *(os.path.abspath(f) for f in extra), sim]               # the game runs in another folder
     for f in files:
         if not os.path.exists(f):
             raise SystemExit("NOT FOUND: " + f)
@@ -116,7 +123,7 @@ def arg_list(extra):
 def set_hands(right=RIGHT, left=LEFT, letgo=False, trigger=0.0, b=False):
     inp = B.I.Input().mode(poses="set", buttons="set")
     for hand, pos in ((B.S.HAND_RIGHT, right), (B.S.HAND_LEFT, left)):
-        pose, r = B.I.pose_from_ypr(B.turned(pos), B.FACE, 0, 0), hand == B.S.HAND_RIGHT
+        pose, r = B.I.pose_from_ypr(B.turned(pos), B.FACE, LEVEL, 0), hand == B.S.HAND_RIGHT
         inp.hand(hand, grip=pose, aim=pose, trigger=trigger if r else 0.0, squeeze=0.0 if r else float(letgo), b=b and r)
     B.I.write(inp)
 
@@ -160,12 +167,15 @@ SIDES = {"right": (1, 0.1, 0), "left": (-1, 0.1, 0), "front": (0.15, 0.1, -1), "
 
 
 class Run:
+    at, letgo = (RIGHT, LEFT), False
+
     def __init__(self):
         got = json.load(open(STATE))
         self.pid, self.h = got["pid"], got["window"]
-        self.win = V.Window(EVP)
+        self.win = Slider(EVP)
         self.win.on = True
         self.win.start()
+        self.at = (RIGHT, LEFT)
         self.state = os.path.join(EVP, "evp_state.json")
         time.sleep(0.9)
 
@@ -180,7 +190,8 @@ class Run:
         elif what == "hands":
             flags = {w for w in rest if w in ("letgo", "trigger", "b")}
             n = [float(w) for w in rest if w not in flags]
-            set_hands(tuple(n[:3]) if n else RIGHT, tuple(n[3:6]) if len(n) > 3 else LEFT, "letgo" in flags, float("trigger" in flags), "b" in flags)
+            self.at, self.letgo = (tuple(n[:3]) if n else RIGHT, tuple(n[3:6]) if len(n) > 3 else LEFT), "letgo" in flags
+            set_hands(*self.at, "letgo" in flags, float("trigger" in flags), "b" in flags)
             time.sleep(0.5)
         elif what == "own":
             self.win.fly = False
@@ -198,10 +209,26 @@ class Run:
         elif what == "shot":
             self.shot(rest[0])
         elif what == "set":
-            print("  ", rest[0], "->", (self.ask("set %s %s" % (rest[0].replace("_", ".", 1), rest[1])) or [["no answer"]])[0][-1])
+            say = "set %s %s" % (rest[0].replace("_", ".", 1), rest[1])
+            print("  ", rest[0], "->", (self.ask(say, say) or [["no answer"]])[0][-1])      # twice: it is carried out at the next word
             time.sleep(0.4)
         elif what == "sheet":
             sheet(rest[1:], rest[0])
+        elif what == "press":
+            keys = {"trigger": float(rest[0] == "trigger"), "b": rest[0] == "b"}
+            for _ in range(int(rest[1]) if len(rest) > 1 else 1):
+                set_hands(*self.at, letgo=self.letgo, **keys)
+                time.sleep(0.12)
+                set_hands(*self.at, letgo=self.letgo)
+                time.sleep(float(rest[2]) if len(rest) > 2 else 0.5)
+        elif what == "pose":
+            self.win.step = None if rest[0] == "off" else float(rest[0])
+            self.win.say()
+            time.sleep(0.6)
+        elif what == "strip":
+            self.strip(*rest)
+        elif what == "film":
+            self.film(rest[0], float(rest[1]))
         elif what == "wait":
             time.sleep(float(rest[0]))
         elif what == "log":
@@ -222,7 +249,8 @@ class Run:
             time.sleep(0.9)
         st = V.read_state(self.state)
         r, l = st["rhand_w"][:3], st["lhand_w"][:3]
-        at = l if "left" in rest[1:] else r if "right" in rest[1:] else [(a + b) / 2 for a, b in zip(r, l)]
+        ahead = next((float(w[1:]) for w in rest[1:] if w[0] == "a" and w[1:].replace(".", "").isdigit()), 0.05)
+        at = l if "left" in rest[1:] else r if "right" in rest[1:] else [a + b for a, b in zip(r, B.turned((0, -0.09, -ahead)))]
         n = math.sqrt(sum(v * v for v in side))
         off = B.turned(tuple(v / n * dist for v in side))
         x, y, z = (a + b for a, b in zip(at, off))
@@ -231,7 +259,33 @@ class Run:
         B.vb_sim.head(x, y, z, yaw, pitch)
         time.sleep(1.0)
 
-    def shot(self, name):
+    def strip(self, name, gun, pics=""):
+        """The Reload slider put in the middle of every picture of the reload (or of those named by their letters)."""
+        r = json.load(open(HOLDS))["guns"][gun]["reload"]
+        at, total, names = 0.0, float(sum(r["tics"])), []
+        for i, (pic, tics) in enumerate(zip(r["pics"], r["tics"])):
+            mid, at = (at + tics / 2.0) / total * 60.0, at + tics
+            if pics and pic[4] not in pics:
+                continue
+            self.win.step = mid
+            self.win.say()
+            time.sleep(0.55)
+            names.append("%s_%02d_%s" % (name, i, pic))
+            self.shot(names[-1], quiet=True)
+        self.win.step = None
+        self.win.say()
+        sheet(names, name, cols=6, size=330)
+
+    def film(self, name, seconds):
+        t0, names = time.time(), []
+        while time.time() - t0 < seconds:
+            said = V.last_lines(CONSOLE, "SIM: t", 1)
+            names.append("%s_%04.0f_%s" % (name, (time.time() - t0) * 1000, "".join(said[-1].split()[4:6]) if said else ""))
+            self.shot(names[-1], quiet=True)
+        print("   film", name, len(names), "pictures")
+        sheet(names, name, cols=8, size=250)
+
+    def shot(self, name, quiet=False):
         from PIL import Image
         path = os.path.join(OUT, name + ".png")
         B.mirror_shot(self.h, path)
@@ -242,7 +296,27 @@ class Run:
         lift = 0.62 / max(float(np.percentile(a, 97)), 0.2)
         eye = Image.fromarray((np.clip(a * lift, 0, 1) ** 0.75 * 255).astype("uint8"))
         eye.save(path)
-        print("   picture", name, eye.size)
+        if not quiet:
+            print("   picture", name, eye.size)
+
+
+class Slider(V.Window):
+    """The window's part with its Reload slider: evp.json as Link.cs writes it."""
+    step = None
+
+    def run(self):
+        while not self.stop:
+            self.say()
+            time.sleep(0.25)
+
+    def say(self):
+        on = self.step is not None
+        try:
+            with open(self.path, "w") as f:
+                json.dump({"puppet": on, "fly": self.fly, "lg": False, "move": "reload" if on else "", "zone": "reload" if on else "",
+                           "step": self.step or 0}, f)
+        except OSError:
+            pass
 
 
 def sheet(names, out, cols=4, size=480):
@@ -263,7 +337,7 @@ def do(text):
             if part.split():
                 run.step(part.split())
     finally:
-        run.win.fly = False
+        run.win.fly, run.win.step = False, None
         time.sleep(0.4)
         run.win.stop = True
 

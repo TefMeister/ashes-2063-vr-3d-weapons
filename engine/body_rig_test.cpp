@@ -227,7 +227,24 @@ int main(int argc, char** argv)
 		update(in, p, 1.0 / 90, st, r);
 		check(r.arm_straight[Right], "out of reach: the right arm is reported straight");
 		Vec axis = unit(r.wrist[Right] - r.shoulder[Right]);
-		check(near_v(r.elbow[Right], r.shoulder[Right] + axis * (p.upper_arm * s), tol), "out of reach: the elbow is one upper arm along the line to the hand");
+		check(near_v(r.elbow[Right], r.wrist[Right] - axis * (p.forearm * s), tol), "out of reach: the forearm stays with the hand, the gap is at the elbow");
+		const Vec home = r.neck + r.body_right * (p.shoulder_half_width * s) + vec(0, -1, 0) * (p.shoulder_below_neck * s);
+		check(near(len(r.shoulder[Right] - home), p.shoulder_reach * s, tol), "out of reach: the shoulder has come as far along as it goes");
+		// a little too far: the shoulder does it alone, and nothing jumps on the way there
+		double worst = 0; Vec elbowWas = vec(0, 0, 0), shoulderWas = vec(0, 0, 0);
+		for (int i = 0; i <= 400; ++i)
+		{
+			State sa; Rig ra;
+			const double z = -0.30 - 0.001 * i;
+			in = standing();
+			in.hand[Right] = hand_at(0.25, 1.35, z);
+			update(in, p, 1.0 / 90, sa, ra);
+			if (i > 0) { worst = std::fmax(worst, len(ra.elbow[Right] - elbowWas)); worst = std::fmax(worst, len(ra.shoulder[Right] - shoulderWas)); }
+			elbowWas = ra.elbow[Right]; shoulderWas = ra.shoulder[Right];
+			if (!ra.arm_straight[Right] && !near(len(ra.wrist[Right] - ra.elbow[Right]), p.forearm * s, tol)) worst = 9;
+		}
+		char b2[120]; std::snprintf(b2, sizeof(b2), "reaching out by a millimetre at a time, elbow and shoulder never jump: at most 2 cm, just before the arm is straight (%.4f)", worst);
+		check(worst < 0.020, b2);
 		check(near_v(forward_of(r.parts[ForearmR].b), axis, tol), "out of reach: the forearm points at the hand");
 		in = standing();
 		in.hand[Left].valid = false;

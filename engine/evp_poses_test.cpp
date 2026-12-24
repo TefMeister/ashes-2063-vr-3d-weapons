@@ -89,6 +89,13 @@ int main()
 	check(f.Poll(7) && !f.Said().here && !f.Said().Reload(), "the window gone: the hand is the player's again");
 	std::filesystem::remove_all(dir, ec);
 
+	{	// the handgun: after the slide is home the pictures of the beginning play once more, and no hand goes back to the magazine
+		hho::Book book;
+		book.Add("{\"guns\":{\"g\":{\"reload\":{\"pics\":[\"AAAAF\",\"AAAAH\",\"AAAAT\",\"AAAAF\"],\"tics\":[1,1,1,1],\"done\":\"AAAAT\"}}},\"classes\":{\"G\":\"g\"}}");
+		const hho::Gun* g = book.Find("G");
+		check(g != nullptr && g->reload.Holds("AAAAF", 1) == "AAAAF" && g->reload.Holds("AAAAH", 16) == "AAAAH", "before the reload's work is done every picture has its own hold");
+		check(g != nullptr && g->reload.Holds("AAAAF", 46) == "AAAAT" && g->reload.Holds("AAAAF", 0) == "AAAAF", "after it the hands stay on the gun; the next reload starts fresh");
+	}
 	std::printf("%d of %d passed\n", n - fails, n);
 	return fails ? 1 : 0;
 }
