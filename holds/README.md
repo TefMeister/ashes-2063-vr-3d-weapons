@@ -73,7 +73,7 @@ State 2026-12-24 17:28: engine built, 28 + 23 + 18 checks pass, all eleven packs
 
 ### Looking at it: `body/scav_sim.py`
 
-`strip` = the slider, one picture per step; `film` = a real reload. The camera takes one picture a second, so slow the game first: `set vr_test_slow 0.25`,
-ONCE after a start. The game's clock stands still for up to 40 seconds after a change, then runs steadily; going back to 1 makes it stutter, so start again instead.
+`strip` = the slider, one picture per step; `film` = a real reload. The camera takes one picture a second, so start the game slow for a film:
+`python scav_sim.py start build/hand_holds.pk3 slow=0.25`. Never change the speed of a running game: its clock stood still for 40 to more than 100 seconds each time.
 `gun <class>` now stops with an error when the game holds another gun: Ashes takes the plain pump shotgun and machine pistol out of the bag when
 their better models are there, and two sheets of the first round showed the wrong gun because of it.

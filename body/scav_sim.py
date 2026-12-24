@@ -117,6 +117,9 @@ def arg_list(extra):
     cfg = os.path.join(B.DEV, "ashes-sim-scav.ini")
     if not os.path.exists(cfg):
         shutil.copy(os.path.join(B.DEV, "ashes-sim-questavatar.ini"), cfg)
+    if os.environ.get("WEAR"):                                                # a copy of the settings Tefa's own launcher uses
+        cfg = os.path.join(B.DEV, "ashes-sim-scavwear.ini")
+        shutil.copy(os.path.join(B.RES, "..", "gzdoomvr-quest", "ashes-vr-scavenger.ini"), cfg)
     return ["-iwad", os.path.join(B.RES, "freedoom-0.12.1", "freedoom2.wad"), "-file", *files, "-config", cfg,
             "+vr_mode", "10", "+vid_fullscreen", "0", "+win_w", str(WINDOW[0]), "+win_h", str(WINDOW[1]), "+set", "language", "enu",
             "-skill", "3", "+map", "MAP01", "+snd_musicvolume", "0", "+i_pauseinbackground", "0", "+vid_activeinbackground", "1",
@@ -144,7 +147,10 @@ def start(extra):
     exe = os.path.join(ENGINE, "gzdoomvr.exe")
     if os.path.exists(CONSOLE):
         os.remove(CONSOLE)
-    args = arg_list(extra)
+    slow = next((w[5:] for w in extra if w.startswith("slow=")), None)
+    args = arg_list([w for w in extra if not w.startswith("slow=")])
+    if slow:                                                                  # slow from the first frame on: a change later makes the game's clock stand still
+        args += ["+vr_test_slow", slow]
     print("bench:", subprocess.run(B.VRBENCH + ["start", exe], capture_output=True, text=True).stdout.strip()[-120:])
     set_hands()
     B.head(EYE, 0, -20)
@@ -162,7 +168,7 @@ def start(extra):
         return
     if front and ctypes.windll.user32.GetForegroundWindow() != front:
         B.g.fg(front)
-    json.dump({"pid": proc.pid, "window": h}, open(STATE, "w"))
+    json.dump({"pid": proc.pid, "window": h, "slow": float(slow or 1)}, open(STATE, "w"))
     time.sleep(8)
     print("in the level after %.0f s, pretend headset in the game: %s" % (time.time() - t0, B.vb_sim.loaded_in(proc.pid)))
 
@@ -177,9 +183,11 @@ class Run:
     def __init__(self):
         got = json.load(open(STATE))
         self.pid, self.h = got["pid"], got["window"]
+        self.press = 0.12 / got.get("slow", 1)                                # a press must last one of the game's ticks
         self.win = Slider(EVP)
         self.win.on = True
-        self.win.start()
+        if not os.environ.get("EVP_REAL"):                                    # the real window writes evp.json itself: no flying, no slider from here
+            self.win.start()
         self.at = (RIGHT, LEFT)
         self.state = os.path.join(EVP, "evp_state.json")
         time.sleep(0.9)
@@ -224,7 +232,7 @@ class Run:
             say = "set %s %s" % (rest[0].replace("_", ".", 1), rest[1])
             print("  ", rest[0], "->", (self.ask(say, say) or [["no answer"]])[0][-1])      # twice: it is carried out at the next word
             if rest[0] == "vr_test_slow":
-                self.press = 0.12 / float(rest[1])              # a press must last one of the game's ticks. Set it once per start: the game's clock stutters after a change back to 1
+                raise SystemExit("start the game with slow=0.25 instead: its clock stands still for minutes after a change")
             time.sleep(0.4)
         elif what == "sheet":
             sheet(rest[1:], rest[0])
