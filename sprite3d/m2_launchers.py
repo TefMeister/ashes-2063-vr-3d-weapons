@@ -1,7 +1,9 @@
 """Writes the three test launchers for the 2026-11-27 Meshy set (one per episode) into the game folder, and their
 shortcuts into the desktop "ashes tests" folder (Tefa: every new Ashes test launcher gets one there).
-    python m2_launchers.py [ep1 afterglow hardreset ep1new]        (nothing named: the first three)
+    python m2_launchers.py [ep1 afterglow hardreset ep1new ep1cubes]        (nothing named: the first three)
 ep1new = the Episode 1 weapons remade on 2026-12-23 (ep1forge/, ASH-069), every one of them, in their own launcher.
+ep1cubes = the same fourteen in big mixed Voxel CubeKit cubes (2026-12-24, ASH-071). Never both sets at once: the models
+have the same names inside.
 Tefa: "remove all weapons from the game that we have used before, lantern as well": each launcher loads only the new
 packs of its own episode (pk3/<episode>/), the new lantern, and the helpers that are not guns (fire lights, VR fixes,
 two-handed aim), on our GZDoomVR build (the off-hand lantern needs it). Every first-version weapon of the episode is
@@ -44,6 +46,13 @@ EPISODES["ep1new"] = dict(
     about=["Every gun made again from the game's own pictures, in cubes; no hands yet.",
            "You start with the sawed-off; the others are on their usual slots."],
     extra="+snd_musicvolume 0 ")
+EP1CUBES = os.path.join("D:" + os.sep, "Ashes 2063", "3D blender", "ep1 cubekit 2026-12-24")
+EPISODES["ep1cubes"] = dict(
+    EPISODES["ep1new"], packs=os.path.join(EP1CUBES, "pk3", "ep1"), out=EP1CUBES,
+    bat="Play Ashes 2063 VR (Episode 1 guns in mixed cubes)", lnk="Ashes 2063 VR - Episode 1 guns in mixed cubes",
+    heading="ALL FOURTEEN EPISODE 1 GUNS IN MIXED CUBES (2026-12-24)",
+    about=["The same guns as the launcher new Episode 1 guns, in bigger cubes of four sizes; no hands yet.",
+           "You start with the sawed-off; the others are on their usual slots."])
 
 
 def packs_of(ep):

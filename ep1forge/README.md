@@ -23,6 +23,8 @@ the reference pictures are the game's): `D:/Ashes 2063/3D blender/ep1 forge 2026
 ## Found out so far
 
 - **The second, blockier set** (ASH-071) `[compile-verified 2026-12-24]`: all fourteen guns packed as `ck_<gun>`, not run, not worn.
+  Every gun has the same frames as the first set and its parts travel the same way (outline within 1.1 % of the gun's length); 25 to 74 % fewer
+  triangles there `[measured 2026-12-24]`. Launcher "Episode 1 guns in mixed cubes" (`../sprite3d/m2_launchers.py ep1cubes`).
   Main lessons: a cube's colour must come from the skin that is SEEN (a barrel's dark lining made black "holes" in its top);
   27 mm cubes wreck a gun's shape, 13.6 mm is the biggest that keeps it; big cubes stay out of a barrel and the bore is cut
   again afterwards; scratches are cut last, fine, into the big cubes. A gun fills in seconds once its fine model is kept.

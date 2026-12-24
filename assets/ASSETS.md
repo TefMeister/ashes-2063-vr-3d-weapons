@@ -4,7 +4,7 @@ Made by `tools/asset_ids.py scan`; do not edit by hand. IDs: ASH-IMG picture, AS
 ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was made from.
 `python tools/asset_ids.py show <ID>` prints the whole line back to the picture with its prompt and seed.
 
-3234 items. Per kind: picture 1109, 3D model (before cubes) 669, cube model 1441, sound 2, animation 13.
+3275 items. Per kind: picture 1109, 3D model (before cubes) 673, cube model 1478, sound 2, animation 13.
 
 ## ashes blaster sprite / sharp / export
 
@@ -1127,6 +1127,119 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-MDL-0085 |  | vulture-thug_rest.glb | meshy |
 
+## ep1 cubekit 2026-12-24 / body
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0680 |  | cubes.glb |  |
+
+## ep1 cubekit 2026-12-24 / export / ck_battle_rifle
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1745 |  | m2_battle_rifle_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1746 | ASH-MDL-0673 | m2_battle_rifle_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1747 |  | m2_battle_rifle_ep1_flash.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_classic_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1753 |  | m2_classic_shotgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1754 | ASH-MDL-0673 | m2_classic_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1757 |  | m2_classic_shotgun_ep1_mech.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_crowbar
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1776 | ASH-MDL-0673 | m2_crowbar_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_flamethrower
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1742 |  | m2_flamethrower_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1743 | ASH-MDL-0673 | m2_flamethrower_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1744 |  | m2_flamethrower_ep1_flash.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_handgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1767 | ASH-MDL-0673 | m2_handgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1768 |  | m2_handgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1769 |  | m2_handgun_ep1_mech.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_jackhammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1752 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1756 | ASH-MDL-0673 | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_junker_musket
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1739 |  | m2_junker_musket_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1740 | ASH-MDL-0673 | m2_junker_musket_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1741 |  | m2_junker_musket_ep1_flash.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_machine_pistol
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1761 |  | m2_machine_pistol_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1762 |  | m2_machine_pistol_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1763 | ASH-MDL-0673 | m2_machine_pistol_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_michonne_ultra
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1770 |  | m2_michonne_ultra_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1771 |  | m2_michonne_ultra_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1772 | ASH-MDL-0673 | m2_michonne_ultra_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_pipe_bomb
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1777 | ASH-MDL-0673 | m2_pipe_bomb_ep1_body.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_pump_shotgun
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1748 | ASH-MDL-0673 | m2_pump_shotgun_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1749 |  | m2_pump_shotgun_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1750 |  | m2_pump_shotgun_ep1_mech.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_revolver
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1773 |  | m2_revolver_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1774 | ASH-MDL-0673 | m2_revolver_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1775 |  | m2_revolver_ep1_flash.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_sawed_off
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1758 | ASH-MDL-0673 | m2_sawed_off_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1759 |  | m2_sawed_off_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1760 |  | m2_sawed_off_ep1_flash.md3 | Voxel CubeKit |
+
+## ep1 cubekit 2026-12-24 / export / ck_silenced_mp
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-CUB-1764 |  | m2_silenced_mp_ep1_flash.md3 | Voxel CubeKit |
+| ASH-CUB-1765 |  | m2_silenced_mp_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1766 | ASH-MDL-0673 | m2_silenced_mp_ep1_body.md3 | Voxel CubeKit |
+
 ## ep1 forge 2026-12-23 / body
 
 | ID | from | file | made by |
@@ -1189,8 +1302,8 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 
 | ID | from | file | made by |
 | --- | --- | --- | --- |
-| ASH-CUB-1715 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
-| ASH-CUB-1716 | ASH-MDL-0673 | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
+| ASH-CUB-1751 |  | m2_jackhammer_ep1_mech.md3 | Voxel CubeKit |
+| ASH-CUB-1755 | ASH-MDL-0673 | m2_jackhammer_ep1_body.md3 | Voxel CubeKit |
 
 ## ep1 forge 2026-12-23 / export / e1_junker_musket
 
@@ -1260,6 +1373,14 @@ ASH-CUB cube model, ASH-SND sound, ASH-ANM animation. "from" is the item it was 
 | --- | --- | --- | --- |
 | ASH-CUB-1698 |  | revolver_old.md3 | Voxel CubeKit |
 | ASH-CUB-1699 |  | revolver_old_edge_left.md3 | Voxel CubeKit |
+
+## ep1 forge 2026-12-23 / masters / f2_jackhammer
+
+| ID | from | file | made by |
+| --- | --- | --- | --- |
+| ASH-MDL-0677 |  | f2_jackhammer_master_parts.glb |  |
+| ASH-MDL-0678 |  | f2_jackhammer_master.glb |  |
+| ASH-MDL-0679 |  | f2_jackhammer_master_struck.glb |  |
 
 ## ep1 forge 2026-12-23 / models / battle_rifle
 

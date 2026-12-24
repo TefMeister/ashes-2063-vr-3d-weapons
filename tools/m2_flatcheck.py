@@ -1,5 +1,5 @@
 """Flat load check of the 2026-11-27 Meshy set, one episode per run (Build PC):
-    python tools/m2_flatcheck.py ep1|afterglow|hardreset|ep1new
+    python tools/m2_flatcheck.py ep1|afterglow|hardreset|ep1new|ep1cubes
 Starts the episode exactly as its "meshy set" launcher does, but flat and windowed, selects every first-version weapon
 in turn, takes a picture of each in the hand, quits through the console (so the log is written) and lists every line
 of the log that looks like a load problem. It proves the packs load and the models show; it cannot judge VR placement

@@ -1,4 +1,4 @@
-# The Scavenger's body: the plan (2026-12-16, board row ASH-053). AGREED by Tefa 2026-12-17; the smooth body made 2026-12-23 (last section), not in the game yet
+# The Scavenger's body: the plan (2026-12-16, board row ASH-053). AGREED by Tefa 2026-12-17; the smooth body made 2026-12-23, the cube one 2026-12-24 (last two sections), neither in the game yet
 
 What Tefa asked for: the body with bones, arm and leg IK, three-joint fingers, legs that step with the player's speed,
 **headless with a neck** (*"looking down still shows a neck"*), the **hood down behind the neck** (thick, oversized,
@@ -198,5 +198,23 @@ head nods, so nobody looks into the jacket; straight down shows the zip, the cro
 the belt and the boots unless you lean. Small faults left: two dark nicks behind the knees, a thigh buckle that sticks out, slivers
 of skin inside the collar. The bump picture is made but the pack does not use it yet.
 
-Next: Tefa's word on the picture; the cube version on the same skeleton (step 5); the body and the new guns together on the pretend
+Next: ~~Tefa's word on the picture; the cube version on the same skeleton (step 5)~~ (both done 2026-12-24, below); the body and the new guns together on the pretend
 headset (ask Tefa before any start), then the wear. Hand poses are Tefa's.
+
+### The body in cubes (step 5, 2026-12-24, ASH-071)
+
+Tefa on the smooth one: *"Scavenger looks great!"*, then *"re-do all the forge2 guns, and the scavenger with our cubekit ... make sure to
+save them separately"*. The smooth pack stays as it was. Seen in pictures only, **never in the game, never worn**. Picture for Tefa:
+`scavenger_for_tefa.png` in the work folder `ep1 cubekit 2026-12-24`; pack `body/pack/scavenger_cubes.pk3` there.
+
+`cube_body.py` makes it from the fitted smooth body and the two gloves, then `build_body.py` packs it as piece `cubes:<npz>:<glb>`.
+Trunk and limbs in cubes of 32, 16 and 8 mm, hands 16, 8 and 4 mm, fingers 8 and 4 mm, every cube one colour.
+**84,178 triangles** `[measured 2026-12-24]` against 59,800 for the smooth one; whether VR carries that is not known yet.
+
+- **Bones:** a limb's cube belongs whole to one bone, so it never bends. A trunk cube carries a mix of the trunk's bones in quarters,
+  the same for all eight corners: it moves as one block, and the chest turns without tearing.
+- **Joints:** a ball of cubes sits inside each joint on the upper bone, so a bent elbow or knee opens on cubes, not on air.
+- **Fill first, bones after.** Filling bone by bone made a seam of tiny cubes at every joint: 280,722 triangles, now 84,178.
+- **The smooth body is a thin skin, open at the collar and cuffs,** so it is filled slice by slice, with cracks closed over 21 slices
+  (behind a knee); only the ring round the neck stays open.
+- Small faults left: the buckles, the arm badge and the crossed straps are blurred at this cube size; the belt's edge is ragged.
